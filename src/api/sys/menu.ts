@@ -3,7 +3,7 @@ import request from "@/utils/request";
 export interface Menu {
   id?: number;
   parentId: number;
-  menuName: string;
+  name: string;
   menuType: string; // "DIR" | "MENU" | "BUTTON"
   path?: string;
   component?: string;
@@ -13,7 +13,7 @@ export interface Menu {
 }
 
 export function getMenuTree() {
-  return request.get("/sys/menu/list");
+  return request.get("/sys/menu/tree");
 }
 
 export function getMenuList() {

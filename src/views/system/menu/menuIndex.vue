@@ -13,11 +13,11 @@
         default-expand-all
         :tree-props="{ children: 'children' }"
       >
-        <el-table-column prop="menuName" label="菜单名称" />
+        <el-table-column prop="name" label="菜单名称" />
         <el-table-column label="类型" width="120">
           <template #default="{ row }">
-            <el-tag v-if="row.menuType === 'DIR'" type="info">目录</el-tag>
-            <el-tag v-else-if="row.menuType === 'MENU'" type="success">菜单</el-tag>
+            <el-tag v-if="row.type === 0" type="info">目录</el-tag>
+            <el-tag v-else-if="row.type === 1" type="success">菜单</el-tag>
             <el-tag v-else type="warning">按钮</el-tag>
           </template>
         </el-table-column>
@@ -56,8 +56,8 @@ import MenuForm from "./MenuForm.vue";
 // 定义菜单项类型
 interface MenuItem {
   id: number;
-  menuName: string;
-  menuType: 'DIR' | 'MENU' | 'BUTTON';
+  name: string;
+  type: 'DIR' | 'MENU' | 'BUTTON';
   path?: string;
   component?: string;
   sort: number;

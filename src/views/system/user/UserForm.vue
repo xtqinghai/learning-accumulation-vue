@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { addUser, updateUser, getUser } from '@/api/sys/user'
+import { addUser, getUser, updateUser } from '@/api/sys/user'
 import { ElMessage } from 'element-plus'
 
 const visible = ref(false)
@@ -14,13 +14,13 @@ const form = ref<UserForm>({
   nickname: '',
   mobile: '',
   status: 1,
-  deptId: null
+  deptId: null,
 })
 
 const rules = ref({
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }],
-  mobile: [{ required: true, message: '请输入手机号', trigger: 'blur' }]
+  mobile: [{ required: false, message: '请输入手机号', trigger: 'blur' }],
 })
 
 const formRef = ref()
@@ -31,8 +31,7 @@ const open = async (mode: 'add' | 'edit', id?: string) => {
   title.value = isEdit.value ? '编辑用户' : '新增用户'
 
   if (isEdit.value && id) {
-    const { data } = await getUser(id)
-    form.value = data
+    form.value = await getUser(id)
   } else {
     form.value = {
       id: '',
@@ -41,7 +40,7 @@ const open = async (mode: 'add' | 'edit', id?: string) => {
       nickname: '',
       mobile: '',
       status: 1,
-      deptId: null
+      deptId: null,
     }
   }
 }
@@ -70,9 +69,7 @@ defineExpose({ open })
 
 <template>
   <el-dialog v-model="visible" :title="title" width="500px">
-
     <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
-
       <el-form-item label="用户名" prop="username">
         <el-input v-model="form.username" />
       </el-form-item>
@@ -99,13 +96,11 @@ defineExpose({ open })
           <el-option label="禁用" :value="0" />
         </el-select>
       </el-form-item>
-
     </el-form>
 
     <template #footer>
       <el-button @click="visible = false">取消</el-button>
       <el-button type="primary" @click="submit">确定</el-button>
     </template>
-
   </el-dialog>
 </template>

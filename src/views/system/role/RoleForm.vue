@@ -78,8 +78,8 @@ async function submitForm() {
     await addRole(form);
   }
   visible.value = false;
-  emit("success");
+  emit("refresh");
 }
-
+const emit = defineEmits(['refresh'])
 defineExpose({ open });
 </script>

@@ -9,23 +9,23 @@
           :data="menuTree"
           check-strictly
           placeholder="请选择上级菜单"
-          :props="{ label: 'menuName', children: 'children', value: 'id' }"
+          :props="{ label: 'name', children: 'children', value: 'id' }"
         />
       </el-form-item>
 
-      <el-form-item label="菜单名称" prop="menuName">
-        <el-input v-model="form.menuName" />
+      <el-form-item label="菜单名称" prop="name">
+        <el-input v-model="form.name" />
       </el-form-item>
 
-      <el-form-item label="类型" prop="menuType">
-        <el-radio-group v-model="form.menuType">
+      <el-form-item label="类型" prop="type">
+        <el-radio-group v-model="form.type">
           <el-radio label="DIR">目录</el-radio>
           <el-radio label="MENU">菜单</el-radio>
           <el-radio label="BUTTON">按钮</el-radio>
         </el-radio-group>
       </el-form-item>
 
-      <template v-if="form.menuType !== 'BUTTON'">
+      <template v-if="form.type !== 'BUTTON'">
         <el-form-item label="路由路径" prop="path">
           <el-input v-model="form.path" />
         </el-form-item>
@@ -73,8 +73,8 @@ const menuTree = ref([]);
 const form = reactive({
   id: undefined,
   parentId: 0,
-  menuName: "",
-  menuType: "MENU",
+  name: "",
+  type: 4,
   path: "",
   component: "",
   icon: "",
@@ -83,27 +83,26 @@ const form = reactive({
 });
 
 const rules = {
-  menuName: [{ required: true, message: "请输入菜单名称", trigger: "blur" }],
-  menuType: [{ required: true }],
+  name: [{ required: true, message: "请输入菜单名称", trigger: "blur" }],
+  type: [{ required: true }],
   parentId: [{ required: true }]
 };
 
 async function open(id?: number) {
   visible.value = true;
   const treeData = await getMenuTree();
-  menuTree.value = [{ id: 0, menuName: "顶级菜单", children: treeData.data }];
+  menuTree.value = [{ id: 0, name: "顶级菜单", children: treeData }];
 
   if (id) {
     isEdit.value = true;
-    const res = await getMenu(id);
-    Object.assign(form, res.data);
+    Object.assign(form, await getMenu(id));
   } else {
     isEdit.value = false;
     Object.assign(form, {
       id: undefined,
       parentId: 0,
-      menuName: "",
-      menuType: "MENU",
+      name: "",
+      type: 4,
       path: "",
       component: "",
       icon: "",

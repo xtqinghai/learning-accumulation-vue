@@ -22,7 +22,7 @@ export function listUser(params: UserQuery) {
 
 // 查询详情
 export function getUser(id: string) {
-  return request.get(`/system/user/${id}`)
+  return request.get(`/sys/user/${id}`)
 }
 
 export function addUser(data: SysUser) {

@@ -43,5 +43,7 @@ export function getRoleMenuIds(roleId: number) {
 
 // 保存角色菜单
 export function saveRoleMenus(roleId: number, menuIds: number[]) {
-  return request.post(`/sys/role/${roleId}/menus`, menuIds);
+  return request.post(`/sys/role/${roleId}/menus`, menuIds, {
+    headers: { 'Content-Type': 'application/json' }}
+  );
 }

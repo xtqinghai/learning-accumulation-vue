@@ -103,7 +103,7 @@ onMounted(getList)
         </el-form-item>
 
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" clearable placeholder="状态">
+          <el-select v-model="queryParams.status" clearable placeholder="状态" style="width: 100px;">
             <el-option label="正常" value="1" />
             <el-option label="禁用" value="0" />
           </el-select>

@@ -87,7 +87,7 @@ const roadmap = ref<string[]>([
 onMounted(async () => {
   // 从后端获取首页数据
   /*try {
-    const data = await request.get("/api/system/dashboard");
+    const data = await request.get("/api/name/dashboard");
     // 后端 R<T> 拦截器已自动返回 data
     systemInfo.value.startTime = data.startTime;
     changelog.value = data.changelog;

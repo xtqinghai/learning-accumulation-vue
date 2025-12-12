@@ -30,6 +30,11 @@
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@/store/user';
+import CryptoJS from 'crypto-js';
+
+// 固定密钥（生产环境建议后端接口动态返回，避免硬编码）
+const AES_KEY = CryptoJS.enc.Utf8.parse('438704315@qq.com');
+
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -44,6 +49,21 @@ const rules = {
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 };
 
+/**
+ * AES加密（ECB模式，适配后端解密）
+ * @param {string} password 明文密码
+ * @returns {string} 加密后的Base64字符串
+ */
+const encryptPassword = (password) => {
+  // 加密：明文 → AES-ECB → Base64字符串
+  const encrypted = CryptoJS.AES.encrypt(
+    CryptoJS.enc.Utf8.parse(password),
+    AES_KEY,
+    { mode: CryptoJS.mode.ECB, padding: CryptoJS.pad.Pkcs7 }
+  );
+  return encrypted.toString(); // 直接返回Base64加密串
+};
+
 const formRef = ref();
 
 const handleLogin = () => {
@@ -52,6 +72,7 @@ const handleLogin = () => {
 
     // await loginApi(form);
     // 使用 userStore.login() 方法处理登录
+    form.password = encryptPassword(form.password);
     await userStore.login(form); // ✅ 调用 login 方法
     ElMessage.success('登录成功');
     await router.push('/');

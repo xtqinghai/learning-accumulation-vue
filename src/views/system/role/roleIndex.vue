@@ -1,7 +1,21 @@
 <template>
   <div class="page-container">
     <el-card>
+      <!-- 搜索区域 -->
+      <el-card class="mb-2">
+        <el-form :inline="true" :model="queryParams">
 
+          <el-form-item label="角色名称">
+            <el-input v-model="queryParams.name" placeholder="角色名称" />
+          </el-form-item>
+
+          <el-form-item>
+            <el-button type="primary" @click="handleSearch">查询</el-button>
+            <el-button @click="handleReset">重置</el-button>
+          </el-form-item>
+
+        </el-form>
+      </el-card>
       <div class="toolbar">
         <el-button type="primary" @click="handleAdd">新增角色</el-button>
       </div>
@@ -38,14 +52,14 @@
         background
         layout="prev, pager, next"
         :total="tableData.total"
-        :page-size="query.size"
-        @current-change="(p:number)=>{query.page=p; loadData();}"
+        :page-size="queryParams.size"
+        @current-change="(p:number)=>{queryParams.page=p; loadData();}"
       />
 
     </el-card>
 
-    <RoleForm ref="formRef" @success="loadData" />
-    <RoleMenu ref="menuRef" @success="loadData" />
+    <RoleForm ref="formRef" @refresh="loadData" />
+    <RoleMenu ref="menuRef" @refresh="loadData" />
   </div>
 </template>
 
@@ -64,19 +78,22 @@ interface Role {
   sort: number;
   status: number; // 1 表示正常，0 表示禁用
 }
-
-const query = reactive({
+const queryParams = ref({
   pageNum: 1,
-  pageSize: 10
-});
+  pageSize: 10,
+  name: '',
+})
 
 const tableData = reactive({
   records: [],
   total: 0
 });
-
+const handleSearch = () => {
+  queryParams.value.pageNum = 1
+  loadData()
+}
 async function loadData() {
-  const res = await getRolePage(query);
+  const res = await getRolePage(queryParams.value);
   tableData.records = res.records;
   tableData.total = res.total;
 }
