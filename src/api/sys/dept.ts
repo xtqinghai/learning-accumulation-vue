@@ -9,7 +9,7 @@ export interface Dept {
 }
 
 export function getDeptTree() {
-  return request.get("/sys/dept/list");
+  return request.get("/sys/dept/tree");
 }
 
 export function addDept(data: Dept) {

@@ -34,5 +34,7 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
+    // 额外：确保 SVG 被正确处理（Vite 内置支持，无需额外 loader）
+    assetsInclude: ['**/*.svg']
   },
 });

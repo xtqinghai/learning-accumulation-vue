@@ -19,6 +19,10 @@ const staticRoutes: RouteRecordRaw[] = [
     name: 'Root',
     component: Layout,
     redirect: '/dashboard',
+    meta: {
+      title: '首页',
+      icon: 'Home'
+    },
     children: [
       {
         path: 'dashboard',

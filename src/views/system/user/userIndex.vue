@@ -112,19 +112,16 @@ onMounted(getList)
         <el-form-item>
           <el-button type="primary" @click="handleSearch">查询</el-button>
           <el-button @click="handleReset">重置</el-button>
+          <!-- 操作按钮 -->
+          <el-button type="primary" @click="handleAdd">新增用户</el-button>
         </el-form-item>
 
       </el-form>
     </el-card>
 
-    <!-- 操作按钮 -->
-    <el-card class="mb-2">
-      <el-button type="primary" @click="handleAdd">新增用户</el-button>
-    </el-card>
-
     <!-- 列表 -->
     <el-card>
-      <el-table :data="tableData" v-loading="loading">
+      <el-table :data="tableData" border v-loading="loading" height="calc(100vh - 255px)">
 
         <el-table-column type="index" width="50" />
 

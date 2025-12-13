@@ -10,6 +10,7 @@
           :data="deptTree"
           check-strictly
           placeholder="请选择上级机构"
+          :props="{ label: 'name', children: 'children', value: 'id' }"
         />
       </el-form-item>
 
@@ -39,7 +40,7 @@
 
 <script setup lang="ts">
 import { ref, reactive } from "vue";
-import { addDept, updateDept } from "@/api/sys/dept";
+import { addDept, updateDept ,getDeptTree} from "@/api/sys/dept";
 import type { Dept } from "@/api/sys/dept";
 import { ElTreeSelect } from 'element-plus';
 
@@ -62,10 +63,11 @@ const rules = {
   parentId: [{ required: true, message: "请选择上级机构", trigger: "change" }]
 };
 
-function open(row: Dept | null, tree: TreeNodeData[]) {
+async function open(row: Dept | null) {
   visible.value = true;
-  deptTree.value = tree;
-
+  // deptTree.value = tree;
+  const treeData =  await getDeptTree();
+  deptTree.value = [{ id: 0, name: "顶级机构", children: treeData }];
   if (row) {
     isEdit.value = true;
     Object.assign(form, row);

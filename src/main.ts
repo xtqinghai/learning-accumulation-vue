@@ -11,6 +11,9 @@ import router from './router'
 // 权限指令
 import permission from './directives/permission';
 
+// 导入 Element Plus 中文语言包
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+
 const app = createApp(App)
 
 // 全局注册 ElMessage
@@ -25,5 +28,7 @@ app.use(createPinia())
 app.use(router)
 // 权限指令
 app.directive('perm', permission);
-app.use(ElementPlus); // ✅ 全局注册 Element Plus
+app.use(ElementPlus, {
+  locale: zhCn, // 设置全局语言为中文
+}); // ✅ 全局注册 Element Plus
 app.mount('#app')

@@ -1,6 +1,5 @@
 <template>
   <div class="page-container">
-    <el-card>
       <!-- 搜索区域 -->
       <el-card class="mb-2">
         <el-form :inline="true" :model="queryParams">
@@ -12,15 +11,14 @@
           <el-form-item>
             <el-button type="primary" @click="handleSearch">查询</el-button>
             <el-button @click="handleReset">重置</el-button>
+            <el-button type="primary" @click="handleAdd">新增角色</el-button>
           </el-form-item>
 
         </el-form>
       </el-card>
-      <div class="toolbar">
-        <el-button type="primary" @click="handleAdd">新增角色</el-button>
-      </div>
-
-      <el-table :data="tableData.records" border style="width: 100%">
+    <el-card>
+      <el-table :data="tableData.records" border style="width: 100%" height="calc(100vh - 255px)">
+        <el-table-column type="index" width="50" />
         <el-table-column prop="name" label="角色名称" />
         <el-table-column prop="code" label="角色编码" />
         <el-table-column prop="sort" label="排序" width="80" />
@@ -50,7 +48,7 @@
 
       <el-pagination
         background
-        layout="prev, pager, next"
+        layout="total, prev, pager, next"
         :total="tableData.total"
         :page-size="queryParams.size"
         @current-change="(p:number)=>{queryParams.page=p; loadData();}"
@@ -120,7 +118,7 @@ onMounted(loadData);
 
 <style scoped>
 .page-container {
-  padding: 20px;
+  padding: 0;
 }
 .toolbar {
   margin-bottom: 10px;

@@ -1,12 +1,10 @@
 <template>
   <div class="layout-container">
-
     <div class="sidebar">
       <Sidebar />
     </div>
     <div class="main-container">
       <Navbar />
-
       <div class="content-container">
         <router-view />
       </div>
@@ -23,35 +21,38 @@ import Navbar from './components/Navbar.vue';
 .layout-container {
   display: flex;
   height: 100vh;
-  width: 100vw; /* 确保布局容器占满整个视窗宽度 */
+  width: 100vw;
+  overflow: hidden; /* 防止整体溢出 */
 }
 
 .main-container {
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-width: 0; /* 允许主容器收缩 */
+  min-width: 0;
+}
+
+.sidebar {
+  width: 220px;
+  height: 100vh;
+  border-right: 1px solid var(--color-border);
+  flex-shrink: 0;
+  background-color: var(--color-background-soft);
 }
 
 .content-container {
   flex: 1;
   padding: 15px;
   overflow-y: auto;
-  width: 100%; /* 确保内容容器占满可用宽度 */
-  box-sizing: border-box; /* 包含padding在内计算宽度 */
-}
-
-.sidebar {
-  width: 220px;
-  height: 100vh;
-  border-right: 1px solid #dcdfe6;
-  flex-shrink: 0; /* 防止侧边栏在空间不足时收缩 */
+  overflow-x: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* 响应式优化 */
 @media (max-width: 768px) {
   .sidebar {
-    width: 60px; /* 移动端折叠侧边栏 */
+    width: 60px;
   }
 }
 </style>

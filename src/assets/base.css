@@ -1,5 +1,14 @@
 /* color palette from <https://github.com/vuejs/theme> */
 :root {
+  --color-text-light: #303133;
+  --color-text-dark: #f5f7fa;
+
+  --theme-primary: #409eff;
+  --theme-success: #67c23a;
+  --theme-warning: #e6a235;
+  --theme-danger: #f56c6c;
+  --theme-info: #909399;
+
   --vt-c-white: #ffffff;
   --vt-c-white-soft: #f8f8f8;
   --vt-c-white-mute: #f2f2f2;
