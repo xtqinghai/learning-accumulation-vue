@@ -251,4 +251,22 @@ onMounted(() => {
 :deep(.right-click-menu .menu-item:hover) {
   background: #f5f7fa;
 }
+
+:deep .el-tabs--card>.el-tabs__header .el-tabs__nav {
+  border: 0 !important;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  box-sizing: border-box;
+}
+
+:deep .el-tabs--card>.el-tabs__header {
+  border: 0 !important;
+  box-sizing: border-box;
+  height: var(--el-tabs-header-height);
+}
+:deep .el-tabs--card>.el-tabs__header {
+   border: 0 !important;
+   box-sizing: border-box;
+   height: var(--el-tabs-header-height);
+ }
 </style>

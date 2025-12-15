@@ -1,25 +1,25 @@
 import request from '@/utils/request'
 
 export function listDictType() {
-  return request.get('/sysDictType/list')
+  return request.get('/sys/dict/list')
 }
 
 export function saveDictType(data) {
-  return request.post('/sysDictType/save', data)
+  return request.post('/sys/dict', data)
 }
 
 export function deleteDictType(id) {
-  return request.delete(`/sysDictType/${id}`)
+  return request.delete(`/sys/dict/${id}`)
 }
 
 export function listDictData(typeCode) {
-  return request.get(`/sysDictData/list/${typeCode}`)
+  return request.get(`/sys/dict/item/list/${typeCode}`)
 }
 
 export function saveDictData(data) {
-  return request.post('/sysDictData/save', data)
+  return request.post('/sys/dict/item', data)
 }
 
 export function deleteDictData(id) {
-  return request.delete(`/sysDictData/${id}`)
+  return request.delete(`/sys/dict/item/${id}`)
 }

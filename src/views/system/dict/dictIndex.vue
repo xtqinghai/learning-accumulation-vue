@@ -11,12 +11,12 @@
 
           <el-table
             :data="dictTypeList"
-            height="680"
+            height="calc(100vh - 155px)"
             highlight-current-row
             @current-change="onTypeSelect"
           >
-            <el-table-column prop="name" label="名称" />
-            <el-table-column prop="code" label="编码" width="120" />
+            <el-table-column prop="dictName" label="名称" />
+            <el-table-column prop="dictType" label="编码" width="120" />
             <el-table-column label="操作" width="120">
               <template #default="scope">
                 <el-button link type="primary" @click="openTypeDialog(scope.row)">编辑</el-button>
@@ -32,7 +32,7 @@
         <el-card>
           <template #header>
             <div class="header">
-              <span>字典数据（{{ currentType?.name || '未选择字典类型' }}）</span>
+              <span>字典数据（{{ currentType?.dictName || '未选择字典类型' }}）</span>
               <el-button
                 type="primary"
                 size="small"
@@ -44,7 +44,7 @@
             </div>
           </template>
 
-          <el-table :data="dictDataList" height="680">
+          <el-table :data="dictDataList" height="calc(100vh - 190px)">
             <el-table-column prop="label" label="名称" width="200" />
             <el-table-column prop="value" label="值" width="160" />
             <el-table-column prop="sort" label="排序" width="80" />
@@ -70,17 +70,17 @@
     <el-dialog v-model="typeDialog.visible" title="字典类型" width="480px">
       <el-form :model="typeDialog.form" label-width="80px">
         <el-form-item label="名称">
-          <el-input v-model="typeDialog.form.name" />
+          <el-input v-model="typeDialog.form.dictName" />
         </el-form-item>
         <el-form-item label="编码">
-          <el-input v-model="typeDialog.form.code" />
+          <el-input v-model="typeDialog.form.dictType" />
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model="typeDialog.form.remark" type="textarea" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="typeDialog.visible=false">取消</el-button>
+        <el-button @click="typeDialog.visible = false">取消</el-button>
         <el-button type="primary" @click="saveType()">确定</el-button>
       </template>
     </el-dialog>
@@ -102,7 +102,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dataDialog.visible=false">取消</el-button>
+        <el-button @click="dataDialog.visible = false">取消</el-button>
         <el-button type="primary" @click="saveData()">确定</el-button>
       </template>
     </el-dialog>
@@ -112,12 +112,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import {
-  listDictType,
-  saveDictType,
+  deleteDictData,
   deleteDictType,
   listDictData,
+  listDictType,
   saveDictData,
-  deleteDictData
+  saveDictType,
 } from '@/api/sys/dict'
 
 // 数据
@@ -128,25 +128,29 @@ const currentType = ref(null)
 // Dialog 状态
 const typeDialog = ref({
   visible: false,
-  form: {}
+  form: {},
 })
 
 const dataDialog = ref({
   visible: false,
-  form: {}
+  form: {},
 })
 
 /* 加载字典类型 */
 const loadTypes = async () => {
   const res = await listDictType()
-  dictTypeList.value = res.data
+  dictTypeList.value = res
 }
 
 /* 切换类型，加载字典数据 */
 const onTypeSelect = async (row) => {
-  currentType.value = row
-  const res = await listDictData(row.code)
-  dictDataList.value = res.data
+  if(row=== null){
+    currentType.value = null
+    dictDataList.value = []
+  }else {
+    currentType.value = row
+    dictDataList.value = await listDictData(row.id)
+  }
 }
 
 /* 类型：新增/编辑 */
@@ -166,6 +170,7 @@ const saveType = async () => {
 const deleteType = async (id) => {
   await deleteDictType(id)
   loadTypes()
+  onTypeSelect(null)
 }
 
 /* 数据：新增/编辑 */
@@ -178,6 +183,7 @@ const openDataDialog = (row) => {
 
 /* 保存数据 */
 const saveData = async () => {
+  dataDialog.value.form.dictId = currentType.value.id
   await saveDictData(dataDialog.value.form)
   dataDialog.value.visible = false
   onTypeSelect(currentType.value)
