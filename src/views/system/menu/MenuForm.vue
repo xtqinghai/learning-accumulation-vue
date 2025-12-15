@@ -19,13 +19,13 @@
 
       <el-form-item label="类型" prop="type">
         <el-radio-group v-model="form.type">
-          <el-radio label="DIR">目录</el-radio>
-          <el-radio label="MENU">菜单</el-radio>
-          <el-radio label="BUTTON">按钮</el-radio>
+          <el-radio label="0">目录</el-radio>
+          <el-radio label="1">菜单</el-radio>
+          <el-radio label="2">按钮</el-radio>
         </el-radio-group>
       </el-form-item>
 
-      <template v-if="form.type !== 'BUTTON'">
+      <template v-if="form.type !== 2">
         <el-form-item label="路由路径" prop="path">
           <el-input v-model="form.path" />
         </el-form-item>
@@ -63,6 +63,9 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import { getMenuTree, addMenu, updateMenu, getMenu } from "@/api/sys/menu";
+
+// 添加这一行来声明自定义事件
+const emit = defineEmits(['success']); // 👈 添加这行
 
 const visible = ref(false);
 const isEdit = ref(false);

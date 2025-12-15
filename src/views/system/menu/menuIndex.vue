@@ -1,7 +1,6 @@
 <template>
   <div class="page-container">
     <el-card>
-
       <div class="toolbar">
         <el-button type="primary" @click="handleAdd">新增菜单</el-button>
       </div>
@@ -31,7 +30,7 @@
         <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-              {{ row.status === 1 ? "正常" : "禁用" }}
+              {{ row.status === 1 ? '正常' : '禁用' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -42,9 +41,7 @@
             <el-button text type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
-
       </el-table>
-
     </el-card>
 
     <MenuForm ref="formRef" @success="loadData" />
@@ -52,43 +49,43 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { getMenuTree, deleteMenu } from "@/api/sys/menu";
-import MenuForm from "./MenuForm.vue";
+import { onMounted, ref } from 'vue'
+import { deleteMenu, getMenuTree } from '@/api/sys/menu'
+import MenuForm from './MenuForm.vue'
+
 // 定义菜单项类型
 interface MenuItem {
-  id: number;
-  name: string;
-  type: 'DIR' | 'MENU' | 'BUTTON';
-  path?: string;
-  component?: string;
-  sort: number;
-  status: 0 | 1;
-  children?: MenuItem[];
+  id: number
+  name: string
+  type: 0 | 1 | 2
+  path?: string
+  component?: string
+  sort: number
+  status: 0 | 1
+  children?: MenuItem[]
 }
 
 function handleEdit(row: MenuItem) {
-  formRef.value.open(row.id);
+  formRef.value.open(row.id)
 }
 
-const formRef = ref();
-const menuData = ref([]);
+const formRef = ref()
+const menuData = ref([])
 
 async function loadData() {
-  const res = await getMenuTree();
-  menuData.value = res;
+  menuData.value = await getMenuTree()
 }
 
 function handleAdd() {
-  formRef.value.open();
+  formRef.value.open()
 }
 
 async function handleDelete(row: MenuItem) {
-  await deleteMenu(row.id);
-  await loadData();
+  await deleteMenu(row.id)
+  await loadData()
 }
 
-onMounted(loadData);
+onMounted(loadData)
 </script>
 
 <style scoped>

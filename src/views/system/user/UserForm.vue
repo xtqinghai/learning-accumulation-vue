@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import { addUser, getUser, updateUser } from '@/api/sys/user'
 import { ElMessage } from 'element-plus'
 
+const emit = defineEmits(['refresh'])
+
 const visible = ref(false)
 const title = ref('')
 
@@ -61,8 +63,6 @@ const submit = () => {
     emit('refresh')
   })
 }
-
-const emit = defineEmits(['refresh'])
 
 defineExpose({ open })
 </script>

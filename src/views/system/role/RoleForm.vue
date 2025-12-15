@@ -35,6 +35,8 @@ import { reactive, ref } from "vue";
 import { addRole, updateRole } from "@/api/sys/role";
 import type { Role } from "@/api/sys/role";
 
+const emit = defineEmits(['refresh'])
+
 const visible = ref(false);
 const isEdit = ref(false);
 const formRef = ref();
@@ -80,6 +82,6 @@ async function submitForm() {
   visible.value = false;
   emit("refresh");
 }
-const emit = defineEmits(['refresh'])
+
 defineExpose({ open });
 </script>

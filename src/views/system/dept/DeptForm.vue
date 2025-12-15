@@ -44,6 +44,9 @@ import { addDept, updateDept ,getDeptTree} from "@/api/sys/dept";
 import type { Dept } from "@/api/sys/dept";
 import { ElTreeSelect } from 'element-plus';
 
+// 添加这一行来声明自定义事件
+const emit = defineEmits(['success']); // 👈 添加这行
+
 const visible = ref(false);
 const isEdit = ref(false);
 const deptTree = ref([]);
