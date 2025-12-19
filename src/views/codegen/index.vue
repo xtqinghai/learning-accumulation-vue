@@ -352,9 +352,9 @@
                 >
                   <el-option
                     v-for="item in dictOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"
+                    :key="item.dictType"
+                    :label="item.dictName"
+                    :value="item.dictType"
                   />
                 </el-select>
                 <span v-else>-</span>
@@ -537,7 +537,7 @@ import GeneratorAPI, {
 } from "@/api/codegen/codegen-api";
 import { ElLoading } from "element-plus";
 
-import { listDictData as DictAPI } from '@/api/sys/dict'
+import { listDictType as DictAPI } from '@/api/sys/dict'
 import {getMenuList as MenuAPI} from "@/api/sys/menu";
 
 interface TreeNode {
@@ -839,11 +839,11 @@ async function handleOpenDialog(tableName: string) {
   dialog.visible = true;
   active.value = 0;
 
-  menuOptions.value = await MenuAPI;
+  menuOptions.value = await MenuAPI();
 
   currentTableName.value = tableName;
   // 获取字典数据
-    dictOptions.value = await DictAPI;
+    dictOptions.value = await DictAPI();
     loading.value = true;
     GeneratorAPI.getGenConfig(tableName)
       .then((data) => {
