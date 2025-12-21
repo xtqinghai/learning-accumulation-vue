@@ -190,6 +190,7 @@
                   :render-after-expand="false"
                   filterable
                   clearable
+                  :props="{ label: 'name', children: 'children', value: 'id' }"
                 />
               </el-form-item>
             </el-col>
@@ -538,7 +539,7 @@ import GeneratorAPI, {
 import { ElLoading } from "element-plus";
 
 import { listDictType as DictAPI } from '@/api/sys/dict'
-import {getMenuList as MenuAPI} from "@/api/sys/menu";
+import { getMenuTree as MenuAPI } from '@/api/sys/menu'
 
 interface TreeNode {
   label: string;

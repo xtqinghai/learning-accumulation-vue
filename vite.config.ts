@@ -9,6 +9,20 @@ import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 export default defineConfig({
+  server: {
+    // 主机地址
+    host: "0.0.0.0",
+    // 端口号
+    port: 5173,
+    // 是否自动在浏览器中打开
+    open: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true
+      }
+    }
+  },
   plugins: [
     vue(),
     vueJsx(),

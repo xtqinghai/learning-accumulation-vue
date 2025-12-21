@@ -8,7 +8,7 @@ export interface R<T = unknown> {
 }
 
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE || 'http://localhost:8080/api',
+  baseURL: '/api',
   timeout: 50000,
   headers: { "Content-Type": "application/json;charset=utf-8" },
 });

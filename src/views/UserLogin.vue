@@ -1,28 +1,67 @@
 <template>
   <div class="login-container">
-    <el-card class="login-card">
-      <h2>系统登录</h2>
+    <el-splitter>
+      <el-splitter-panel size="60%">
+          <el-card class="photo-card">
+            <el-carousel :interval="4000" type="card" height="650px">
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/1.png" alt=""></el-image>
+              </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/2.jpg" alt=""></el-image>
+              </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/3.jpg" alt=""></el-image>
+              </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/4.jpg" alt=""></el-image>
+              </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/5.jpeg" alt=""></el-image>
+              </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/6.jpg" alt=""></el-image>
+              </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/7.png" alt=""></el-image>
+              </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/8.jpeg" alt=""></el-image>
+              </el-carousel-item>
+            <el-carousel-item>
+              <el-image src="/img/login-carousel/9.jpeg" alt=""></el-image>
+            </el-carousel-item>
+              <el-carousel-item>
+                <el-image src="/img/login-carousel/10.jpg" alt=""></el-image>
+              </el-carousel-item>
+            </el-carousel>
+          </el-card>
+      </el-splitter-panel>
+      <el-splitter-panel :min="400">
+        <el-card class="login-card">
+          <h2>系统登录</h2>
+          <el-form :model="form" :rules="rules" ref="formRef">
+            <el-form-item prop="username">
+              <el-input v-model="form.username" placeholder="用户名" />
+            </el-form-item>
 
-      <el-form :model="form" :rules="rules" ref="formRef">
-        <el-form-item prop="username">
-          <el-input v-model="form.username" placeholder="用户名" />
-        </el-form-item>
+            <el-form-item prop="password">
+              <el-input
+                v-model="form.password"
+                type="password"
+                placeholder="密码"
+              />
+            </el-form-item>
 
-        <el-form-item prop="password">
-          <el-input
-            v-model="form.password"
-            type="password"
-            placeholder="密码"
-          />
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" @click="handleLogin" class="login-btn">
-            登录
-          </el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+            <el-form-item>
+              <el-button type="primary" @click="handleLogin" class="login-btn">
+                登录
+              </el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
+      </el-splitter-panel>
+    </el-splitter>
   </div>
 </template>
 
@@ -81,6 +120,12 @@ const handleLogin = () => {
 </script>
 
 <style>
+.photo-card{
+  margin-top: 10vh;
+  margin-left: 5vh;
+  margin-right: 5vh;
+}
+
 .login-container {
   width: 100%;
   height: 100%;
@@ -89,10 +134,28 @@ const handleLogin = () => {
   align-items: center;
 }
 .login-card {
-  margin-top: 30vh;
+  margin-top: 40vh;
+  margin-left: 20vh;
   width: 350px;
 }
 .login-btn {
   width: 100%;
+}
+
+//
+.el-carousel__item h3 {
+  color: #475669;
+  opacity: 0.75;
+  line-height: 600px;
+  margin: 0;
+  text-align: center;
+}
+
+.el-carousel__item:nth-child(2n) {
+  background-color: #99a9bf;
+}
+
+.el-carousel__item:nth-child(2n + 1) {
+  background-color: #d3dce6;
 }
 </style>

@@ -1,4 +1,5 @@
 import request from "@/utils/request";
+import {download as downloadAPI} from "@/utils/request";
 
 const GENERATOR_BASE_URL = "/v1/codegen";
 
@@ -51,26 +52,13 @@ const GeneratorAPI = {
    * @param url
    * @param fileName
    */
-  download(tableName: string, pageType?: "classic" | "curd") {
-    return request({
+  download(tableName: string, pageType?: 'classic' | 'curd') {
+    return downloadAPI({
       url: `${GENERATOR_BASE_URL}/${tableName}/download`,
-      method: "get",
       params: pageType ? { pageType } : undefined,
-      responseType: "blob",
-    }).then((response) => {
-      const fileName = decodeURI(
-        response.headers["content-disposition"].split(";")[1].split("=")[1]
-      );
-
-      const blob = new Blob([response.data], { type: "application/zip" });
-      const a = document.createElement("a");
-      const url = window.URL.createObjectURL(blob);
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      window.URL.revokeObjectURL(url);
+      fileName: tableName  + '.zip'
     });
-  },
+  }
 };
 
 export default GeneratorAPI;

@@ -111,7 +111,7 @@ router.beforeEach(async (to, from, next) => {
     console.error('[路由错误] 动态路由注册失败：', error);
     isLoading = false;
     isDynamicRoutesAdded = false;
-    userStore.clearToken();
+    userStore.logout();
     next('/login');
   }
 });
