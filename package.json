@@ -33,6 +33,7 @@
     "@prettier/plugin-oxc": "^0.0.5",
     "@tsconfig/node24": "^24.0.3",
     "@types/codemirror": "^5.60.17",
+    "@types/crypto-js": "^4.2.2",
     "@types/node": "^24.10.1",
     "@types/sortablejs": "^1.15.9",
     "@vitejs/plugin-vue": "^6.0.2",

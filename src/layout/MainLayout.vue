@@ -6,7 +6,11 @@
     <div class="main-container">
       <Navbar />
       <div class="content-container">
-        <router-view />
+        <router-view v-slot="{ Component, route }">
+          <keep-alive :include="cachedViews">
+            <component :is="Component" :key=routeKey />
+          </keep-alive>
+        </router-view>
       </div>
     </div>
   </div>
@@ -15,6 +19,13 @@
 <script lang="ts" setup>
 import Sidebar from './components/Sidebar.vue';
 import Navbar from './components/Navbar.vue';
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+const route = useRoute();
+
+const routeKey = computed(() => {
+  return route.path + (route.query._t || '');
+});
 </script>
 
 <style scoped>

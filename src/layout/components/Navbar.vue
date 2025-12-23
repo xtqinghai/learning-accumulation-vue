@@ -131,7 +131,7 @@ const handleRightClick = (event: MouseEvent) => {
     item.addEventListener('click', () => {
       const action = item.getAttribute('data-action') as string;
       switch (action) {
-        case 'refresh': router.go(0); break;
+        case 'refresh': refreshCurrentTab(); break;
         case 'close': handleTabRemove(currentTab.path); break;
         case 'close-others':
           visitedTabs.value = visitedTabs.value.filter(t => t.path === currentTab.path);
@@ -158,7 +158,16 @@ const handleCommand = (command: string) => {
     router.push('/login');
   }
 };
-
+const refreshCurrentTab = () => {
+  const { path, query } = router.currentRoute.value;
+  router.replace({
+    path,
+    query: {
+      ...query,
+      _t: Date.now() // 强制改变 key
+    }
+  });
+};
 // 监听路由变化（彻底排除首页）
 watch(
   () => route.path,

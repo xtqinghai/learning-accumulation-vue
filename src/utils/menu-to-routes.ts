@@ -28,11 +28,9 @@ export function buildRoutesFromMenus(menus: SysMenu[]): RouteRecordRaw[] {
     }
     usedRouteNames.add(menu.name);
 
-    // 统一处理路径（移除开头的 /，确保是相对路径）
-    const cleanPath = menu.path.replace(/^\/+/, '');
-
-    // 核心：组件匹配逻辑（目录=空容器，叶子=业务组件）
+    // 核心：组件匹配逻辑（目录=空容器，叶子=业务组件，链接=iframe组件）
     let component: RouteRecordRaw['component'] = () => import('@/views/404.vue');
+
     if (menu.type === 0 || (menu.children && menu.children.length > 0)) {
       // 目录/有子菜单 → 空容器（避免重复 Layout）
       component = EmptyLayout;
@@ -46,11 +44,13 @@ export function buildRoutesFromMenus(menus: SysMenu[]): RouteRecordRaw[] {
       } catch (e) {
         console.error(`[路由错误] 解析组件失败：${menu.component}`, e);
       }
+    } else if (menu.type === 3) {
+      // 外部链接 → iframe组件
+      //component = () => import('@/layout/ExternalLink.vue');
     }
 
     // 基础路由配置
     const route: RouteRecordRaw = {
-      // path: cleanPath,
       path: menu.path,
       name: menu.name,
       component,

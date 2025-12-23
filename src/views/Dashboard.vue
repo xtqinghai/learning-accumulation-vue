@@ -59,10 +59,10 @@ defineOptions({
 });
 // 系统概况
 const systemInfo = ref({
-  name: "后台管理系统",
+  name: "h-boot后台管理系统",
   version: "v1.0.0",
   backend: "Spring Boot 3 + Spring Security 6 + JWT",
-  frontend: "Vue3 + Vite + Element Plus",
+  frontend: "Vue3 + Vite + Element Plus +TypeScript + Pinia",
   startTime: ""
 });
 // 定义更新记录项的类型

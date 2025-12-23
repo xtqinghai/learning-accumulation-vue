@@ -2,8 +2,17 @@
   <div class="login-container">
     <el-splitter>
       <el-splitter-panel size="60%">
+        <el-switch
+          v-model="showPtoto"
+          class="ml-2"
+          width="120"
+          inline-prompt
+          active-text="显示图集"
+          inactive-text="不显示图集"
+          style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949"
+        />
           <el-card class="photo-card">
-            <el-carousel :interval="4000" type="card" height="650px">
+            <el-carousel :interval="4000" type="card" height="650px" v-show="showPtoto">
               <el-carousel-item>
                 <el-image src="/img/login-carousel/1.png" alt=""></el-image>
               </el-carousel-item>
@@ -87,6 +96,8 @@ const rules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 };
+
+const showPtoto = ref(false);
 
 /**
  * AES加密（ECB模式，适配后端解密）

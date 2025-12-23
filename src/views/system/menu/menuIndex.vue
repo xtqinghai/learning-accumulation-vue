@@ -19,7 +19,8 @@
           <template #default="{ row }">
             <el-tag v-if="row.type === 0" type="info">目录</el-tag>
             <el-tag v-else-if="row.type === 1" type="success">菜单</el-tag>
-            <el-tag v-else type="warning">按钮</el-tag>
+            <el-tag v-else-if="row.type === 2" type="success">按钮</el-tag>
+            <el-tag v-else type="warning">链接</el-tag>
           </template>
         </el-table-column>
 
@@ -57,7 +58,7 @@ import MenuForm from './MenuForm.vue'
 interface MenuItem {
   id: number
   name: string
-  type: 0 | 1 | 2
+  type: 0 | 1 | 2 | 3
   path?: string
   component?: string
   sort: number

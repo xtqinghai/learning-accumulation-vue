@@ -19,9 +19,10 @@
 
       <el-form-item label="类型" prop="type">
         <el-radio-group v-model="form.type">
-          <el-radio label="0">目录</el-radio>
-          <el-radio label="1">菜单</el-radio>
-          <el-radio label="2">按钮</el-radio>
+          <el-radio :label="0">目录</el-radio>
+          <el-radio :label="1">菜单</el-radio>
+          <el-radio :label="2">按钮</el-radio>
+          <el-radio :label="3">链接(iframe)</el-radio>
         </el-radio-group>
       </el-form-item>
 
@@ -30,7 +31,7 @@
           <el-input v-model="form.path" />
         </el-form-item>
 
-        <el-form-item label="组件路径" prop="component">
+        <el-form-item label="组件路径" prop="component" v-if="form.type !== 0">
           <el-input v-model="form.component" />
         </el-form-item>
 
@@ -77,7 +78,7 @@ const form = reactive({
   id: undefined,
   parentId: 0,
   name: "",
-  type: 4,
+  type: 1,
   path: "",
   component: "",
   icon: "",
@@ -105,7 +106,7 @@ async function open(id?: number) {
       id: undefined,
       parentId: 0,
       name: "",
-      type: 4,
+      type: 1,
       path: "",
       component: "",
       icon: "",
