@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
       <!-- 搜索区域 -->
-      <el-card class="mb-2">
+      <el-card class="mb-2" style="margin-bottom: 6px;height: 70px;">
         <el-form :inline="true" :model="queryParams">
 
           <el-form-item label="角色名称">
@@ -11,13 +11,13 @@
           <el-form-item>
             <el-button type="primary" @click="handleSearch">查询</el-button>
             <el-button @click="handleReset">重置</el-button>
-            <el-button type="primary" @click="handleAdd">新增角色</el-button>
+            <el-button type="success" @click="handleAdd">新增角色</el-button>
           </el-form-item>
 
         </el-form>
       </el-card>
     <el-card>
-      <el-table :data="tableData.records" border style="width: 100%" height="calc(100vh - 255px)">
+      <el-table :data="tableData.records" border style="width: 100%" height="calc(100vh - 235px)">
         <el-table-column type="index" width="50" />
         <el-table-column prop="name" label="角色名称" />
         <el-table-column prop="code" label="角色编码" />
@@ -47,11 +47,15 @@
       </el-table>
 
       <el-pagination
-        background
-        layout="total, prev, pager, next"
-        :total="tableData.total"
-        :page-size="queryParams.size"
-        @current-change="(p:number)=>{queryParams.page=p; loadData();}"
+        v-model:total="tableData.total"
+        v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize"
+        :size="queryParams.pageSize"
+        :disabled="disabled"
+        :background="background"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="(val)=>{queryParams.pageSize=val;loadData();}"
+        @current-change="(val)=>{queryParams.pageNum=val;loadData();}"
       />
 
     </el-card>

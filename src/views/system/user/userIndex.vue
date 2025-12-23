@@ -91,7 +91,7 @@ onMounted(getList)
   <div class="page-container">
 
     <!-- 搜索区域 -->
-    <el-card class="mb-2">
+    <el-card class="mb-2" style="margin-bottom: 6px;height: 70px;">
       <el-form :inline="true" :model="queryParams">
 
         <el-form-item label="用户名">
@@ -113,7 +113,7 @@ onMounted(getList)
           <el-button type="primary" @click="handleSearch">查询</el-button>
           <el-button @click="handleReset">重置</el-button>
           <!-- 操作按钮 -->
-          <el-button type="primary" @click="handleAdd">新增用户</el-button>
+          <el-button type="success" @click="handleAdd">新增用户</el-button>
         </el-form-item>
 
       </el-form>
@@ -121,7 +121,7 @@ onMounted(getList)
 
     <!-- 列表 -->
     <el-card>
-      <el-table :data="tableData" border v-loading="loading" height="calc(100vh - 255px)">
+      <el-table :data="tableData" border v-loading="loading" height="calc(100vh - 235px)">
 
         <el-table-column type="index" width="50" />
 
@@ -149,11 +149,14 @@ onMounted(getList)
 
       <!-- 分页 -->
       <el-pagination
-        class="mt-2"
-        background
-        layout="total, prev, pager, next"
-        :total="total"
-        :page-size="queryParams.pageSize"
+        v-model:total="total"
+        v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize"
+        :size="queryParams.pageSize"
+        :disabled="disabled"
+        :background="background"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="(val)=>{queryParams.pageSize=val;getList();}"
         @current-change="(val)=>{queryParams.pageNum=val;getList();}"
       />
     </el-card>

@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <div class="search-container">
-      <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+    <el-card class="mb-2" style="margin-bottom: 6px;height: 70px;">
+      <el-form ref="queryFormRef" :model="queryParams" :inline="true" >
             <el-form-item label="用户名" prop="username">
                       <el-input
                           v-model="queryParams.username"
@@ -15,10 +15,10 @@
           <el-button icon="refresh" @click="handleResetQuery">重置</el-button>
         </el-form-item>
       </el-form>
-    </div>
+    </el-card>
 
     <el-card shadow="never">
-      <div class="mb-10px">
+<!--      <div class="mb-10px">
         <el-button
             v-hasPerm="['system:login-log:add']"
             type="success"
@@ -32,7 +32,7 @@
             icon="delete"
             @click="handleDelete()"
         >删除</el-button>
-      </div>
+      </div>-->
 
       <el-table
         ref="dataTableRef"
@@ -40,66 +40,73 @@
         :data="pageData"
         highlight-current-row
         border
+        height="calc(100vh - 235px)"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="55" align="center" />
-              <el-table-column
-                key="username"
-                label="用户名"
-                prop="username"
-                min-width="150"
-                align="center"
-              />
-              <el-table-column
-                key="ip"
-                label="登录IP"
-                prop="ip"
-                min-width="150"
-                align="center"
-              />
-              <el-table-column
-                key="location"
-                label="IP归属地"
-                prop="location"
-                min-width="150"
-                align="center"
-              />
-              <el-table-column
-                key="browser"
-                label="浏览器"
-                prop="browser"
-                min-width="150"
-                align="center"
-              />
-              <el-table-column
-                key="os"
-                label="操作系统"
-                prop="os"
-                min-width="150"
-                align="center"
-              />
-              <el-table-column
-                key="status"
-                label="0失败 1成功"
-                prop="status"
-                min-width="150"
-                align="center"
-              />
-              <el-table-column
-                key="msg"
-                label="提示信息"
-                prop="msg"
-                min-width="150"
-                align="center"
-              />
-              <el-table-column
-                key="loginTime"
-                label="登录时间"
-                prop="loginTime"
-                min-width="150"
-                align="center"
-              />
-        <el-table-column fixed="right" label="操作" width="220">
+<!--        <el-table-column type="selection" width="55" align="center" />-->
+          <el-table-column
+            key="username"
+            label="用户名"
+            prop="username"
+            min-width="150"
+            align="center"
+          />
+          <el-table-column
+            key="ip"
+            label="登录IP"
+            prop="ip"
+            min-width="150"
+            align="center"
+          />
+          <el-table-column
+            key="location"
+            label="IP归属地"
+            prop="location"
+            min-width="150"
+            align="center"
+          />
+          <el-table-column
+            key="browser"
+            label="浏览器"
+            prop="browser"
+            min-width="180"
+            align="center"
+          />
+          <el-table-column
+            key="os"
+            label="操作系统"
+            prop="os"
+            min-width="180"
+            align="center"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            key="status"
+            label="状态"
+            prop="status"
+            min-width="110"
+            align="center">
+            <template #default="scope">
+              <el-tag v-if="scope.row.status === 1" type="success">成功</el-tag>
+              <el-tag v-else type="danger">失败</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column
+            key="msg"
+            label="提示信息"
+            prop="msg"
+            min-width="150"
+            align="center"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            key="loginTime"
+            label="登录时间"
+            prop="loginTime"
+            min-width="150"
+            align="center"
+          />
+<!--        <el-table-column fixed="right" label="操作" width="220">
           <template #default="scope">
             <el-button
                 v-hasPerm="['system:login-log:edit']"
@@ -122,15 +129,19 @@
               删除
             </el-button>
           </template>
-        </el-table-column>
+        </el-table-column>-->
       </el-table>
 
-      <pagination
-          v-if="total > 0"
+      <el-pagination
           v-model:total="total"
           v-model:page="queryParams.pageNum"
           v-model:limit="queryParams.pageSize"
-          @pagination="handleQuery()"
+          :size="queryParams.pageSize"
+          :disabled="disabled"
+          :background="background"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="(val)=>{queryParams.pageSize=val;handleQuery();}"
+          @current-change="(val)=>{queryParams.pageNum=val;handleQuery();}"
       />
     </el-card>
 
@@ -255,7 +266,9 @@ import { ref, reactive,onMounted } from 'vue'
     loading.value = true;
           LoginLogAPI.getPage(queryParams)
         .then((data) => {
-          pageData.value = data.list;
+          console.log("getPage")
+          console.log(data)
+          pageData.value = data.records;
           total.value = data.total;
         })
         .finally(() => {
