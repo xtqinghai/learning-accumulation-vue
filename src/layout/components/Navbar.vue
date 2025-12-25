@@ -16,7 +16,7 @@
         type="card"
         @tab-click="handleTabClick"
         @tab-remove="handleTabRemove"
-        @contextmenu.prevent="(e) => handleRightClick(e)"
+        @contextmenu.prevent="handleRightClick"
         class="custom-tabs"
       >
         <!-- 固定首页标签（不可关闭） -->
@@ -47,12 +47,32 @@
       </el-dropdown>
     </div>
   </div>
+
+  <!-- 右键菜单（官方虚拟触发） -->
+  <el-dropdown
+    ref="contextMenuRef"
+    trigger="manual"
+    :virtual-ref="virtualTrigger"
+    virtual-triggering
+    @command="handleContextCommand"
+  >
+    <template #dropdown>
+      <el-dropdown-menu>
+        <el-dropdown-item command="refresh">刷新</el-dropdown-item>
+        <el-dropdown-item command="close">关闭</el-dropdown-item>
+        <el-dropdown-item command="close-others">关闭其他</el-dropdown-item>
+        <el-dropdown-item divided command="close-all">关闭所有</el-dropdown-item>
+      </el-dropdown-menu>
+    </template>
+  </el-dropdown>
+
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted , } from 'vue';
 import { useUserStore } from '@/store/user';
 import { useRouter, useRoute, type RouteLocationNormalized } from 'vue-router';
+import type { DropdownInstance } from 'element-plus';
 
 defineOptions({
   name: "NavbarBar"
@@ -61,6 +81,26 @@ defineOptions({
 const userStore = useUserStore();
 const router = useRouter();
 const route = useRoute();
+
+const contextMenuRef = ref<DropdownInstance>();
+const currentContextTab = ref<{ path: string; title: string }>({
+  path: '/',
+  title: '首页'
+});
+
+//虚拟触发对象
+const virtualTrigger = ref({
+  getBoundingClientRect: () => ({
+    x: 0,
+    y: 0,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: 0,
+    height: 0
+  })
+});
 
 // 已访问标签（严格排除首页）
 const visitedTabs = ref<Array<{ path: string; title: string }>>([]);
@@ -103,53 +143,57 @@ const handleTabClick = (tab: { name: string }) => {
 const handleRightClick = (event: MouseEvent) => {
   const tabNode = (event.target as HTMLElement).closest('.el-tabs__item');
   if (!tabNode) return;
-  const tabPath = tabNode.getAttribute('aria-controls')?.replace('pane-', '') || '';
-  const currentTab = visitedTabs.value.find(t => t.path === tabPath) || { path: '/', title: '首页' };
 
-  // 移除旧菜单
-  document.querySelector('.right-click-menu')?.remove();
+  const tabPath =
+    tabNode.getAttribute('aria-controls')?.replace('pane-', '') || '/';
 
-  // 创建新菜单（文字颜色设为黑色）
-  const menu = document.createElement('div');
-  menu.className = 'right-click-menu';
-  menu.innerHTML = `
-    <div class="menu-item" data-action="refresh">刷新</div>
-    <div class="menu-item" data-action="close">关闭</div>
-    <div class="menu-item" data-action="close-others">关闭其他</div>
-    <div class="menu-item" data-action="close-all">关闭所有</div>
-  `;
-  menu.style.cssText = `
-    position:absolute;left:${event.clientX}px;top:${event.clientY}px;
-    background:#fff;border:1px solid #dcdfe6;border-radius:4px;
-    box-shadow:0 2px 12px rgba(0,0,0,.1);z-index:9999;min-width:120px;
-    color:#333; /* 右键菜单文字设为黑色 */
-  `;
-  document.body.appendChild(menu);
+  currentContextTab.value =
+    visitedTabs.value.find(t => t.path === tabPath) || {
+      path: '/',
+      title: '首页'
+    };
 
-  // 菜单点击
-  menu.querySelectorAll('.menu-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const action = item.getAttribute('data-action') as string;
-      switch (action) {
-        case 'refresh': refreshCurrentTab(); break;
-        case 'close': handleTabRemove(currentTab.path); break;
-        case 'close-others':
-          visitedTabs.value = visitedTabs.value.filter(t => t.path === currentTab.path);
-          activeTab.value = currentTab.path;
-          break;
-        case 'close-all':
-          visitedTabs.value = [];
-          activeTab.value = '/';
-          router.push('/');
-          break;
-      }
-      menu.remove();
-    });
+  // 设置虚拟触发位置（鼠标点）
+  virtualTrigger.value.getBoundingClientRect = () => ({
+    x: event.clientX,
+    y: event.clientY,
+    top: event.clientY,
+    left: event.clientX,
+    right: event.clientX,
+    bottom: event.clientY,
+    width: 0,
+    height: 0
   });
 
-  // 点击外部关闭
-  document.addEventListener('click', () => menu.remove(), { once: true });
+  contextMenuRef.value?.handleOpen();
 };
+
+const handleContextCommand = (command: string) => {
+  const { path } = currentContextTab.value;
+
+  switch (command) {
+    case 'refresh':
+      refreshCurrentTab();
+      break;
+
+    case 'close':
+      handleTabRemove(path);
+      break;
+
+    case 'close-others':
+      visitedTabs.value = visitedTabs.value.filter(t => t.path === path);
+      activeTab.value = path;
+      router.push(path);
+      break;
+
+    case 'close-all':
+      visitedTabs.value = [];
+      activeTab.value = '/';
+      router.push('/');
+      break;
+  }
+};
+
 
 // 处理退出登录
 const handleCommand = (command: string) => {
@@ -203,6 +247,7 @@ onMounted(() => {
   font-weight: 500;
   min-width: 200px;
   color: #fff;
+  background: rgba(120, 114, 114, 0.1);
 }
 
 .tabs-container {
@@ -216,16 +261,19 @@ onMounted(() => {
   color: #333;
   background: #f5f7fa;
   min-width: 80px;
-  padding: 0 12px;
-  margin-right: 4px;
+  padding: 0 14px;
+  margin-right: 6px;
   margin-top: 10px;
-  border-radius: 4px 4px 0 0;
+
+  /* 关键 */
+  border-radius: 8px;
+  border: none !important;
 }
 
 :deep(.custom-tabs .el-tabs__item.is-active) {
-  color: #409eff;
   background: #fff;
-  //border-bottom: 1px solid #409eff;
+  color: #409eff;
+  border-radius: 8px;
 }
 
 :deep(.custom-tabs .el-tabs__item:hover) {
@@ -258,7 +306,7 @@ onMounted(() => {
 }
 
 :deep(.right-click-menu .menu-item:hover) {
-  background: #f5f7fa;
+  background: #09f3c5;
 }
 
 :deep .el-tabs--card>.el-tabs__header .el-tabs__nav {
@@ -278,4 +326,19 @@ onMounted(() => {
    box-sizing: border-box;
    height: var(--el-tabs-header-height);
  }
+
+:deep(.el-tabs--card > .el-tabs__header .el-tabs__item::before),
+:deep(.el-tabs--card > .el-tabs__header .el-tabs__item::after) {
+  display: none !important;
+}
+
+:deep(.el-dropdown-menu__item) {
+  font-size: 14px;
+}
+
+
+
+:deep (.el-breadcrumb__item) {
+  color: var(--el-text-color-regular);
+}
 </style>

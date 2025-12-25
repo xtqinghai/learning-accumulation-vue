@@ -98,7 +98,7 @@ function handleSelect(path: string) {
 
 .title {
   float: right;
-  margin-top: -45px;
+  margin-top: 15px;
   margin-right: 50px;
   font-size: 20px;
 }
