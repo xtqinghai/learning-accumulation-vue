@@ -12,6 +12,8 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    DictLabel: typeof import('./components/dict/DictLabel.vue')['default']
+    DictSelect: typeof import('./components/dict/DictSelect.vue')['default']
     ElAlert: typeof import('element-plus/es')['ElAlert']
     ElBreadcrumb: typeof import('element-plus/es')['ElBreadcrumb']
     ElBreadcrumbItem: typeof import('element-plus/es')['ElBreadcrumbItem']
@@ -85,6 +87,8 @@ declare module 'vue' {
 
 // For TSX support
 declare global {
+  const DictLabel: typeof import('./components/dict/DictLabel.vue')['default']
+  const DictSelect: typeof import('./components/dict/DictSelect.vue')['default']
   const ElAlert: typeof import('element-plus/es')['ElAlert']
   const ElBreadcrumb: typeof import('element-plus/es')['ElBreadcrumb']
   const ElBreadcrumbItem: typeof import('element-plus/es')['ElBreadcrumbItem']

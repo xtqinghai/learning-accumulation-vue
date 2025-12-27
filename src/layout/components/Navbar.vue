@@ -136,7 +136,7 @@ const handleTabRemove = (tabPath: string) => {
 
 // 标签点击切换路由
 const handleTabClick = (tab: { name: string }) => {
-  if (tab.name !== route.path) router.push(tab.name as string);
+  router.push(tab.props.name);
 };
 
 // 右键菜单（修复文字颜色）

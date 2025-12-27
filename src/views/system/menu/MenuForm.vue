@@ -36,7 +36,7 @@
         </el-form-item>
 
         <el-form-item label="图标">
-          <el-input v-model="form.icon" placeholder="示例: ep:setting" />
+          <el-input v-model="form.icon" placeholder="示例: setting" />
         </el-form-item>
       </template>
 

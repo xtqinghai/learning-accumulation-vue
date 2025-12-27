@@ -149,7 +149,7 @@ const onTypeSelect = async (row) => {
     dictDataList.value = []
   }else {
     currentType.value = row
-    dictDataList.value = await listDictData(row.id)
+    dictDataList.value = await listDictData(row.dictType)
   }
 }
 
@@ -183,7 +183,7 @@ const openDataDialog = (row) => {
 
 /* 保存数据 */
 const saveData = async () => {
-  dataDialog.value.form.dictId = currentType.value.id
+  dataDialog.value.form.dictType = currentType.value.dictType
   await saveDictData(dataDialog.value.form)
   dataDialog.value.visible = false
   onTypeSelect(currentType.value)
