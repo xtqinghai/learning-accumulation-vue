@@ -13,29 +13,16 @@
         <el-form-item class="search-buttons">
           <el-button type="primary" icon="search" @click="handleQuery">搜索</el-button>
           <el-button icon="refresh" @click="handleResetQuery">重置</el-button>
+<!--
           <el-button v-hasPerm="['system:file:add']" type="success" icon="plus" @click="handleOpenDialog()" >新增</el-button>
+-->
+          <FileUpload @success="getList" style="margin-left: 15px;margin-right: 15px;"/>
           <el-button v-hasPerm="['system:file:delete']" type="danger" :disabled="removeIds.length === 0" icon="delete" @click="handleDelete()" >删除</el-button>
-          <FileUpload @success="getList" />
         </el-form-item>
       </el-form>
     </el-card>
 
     <el-card shadow="never">
-      <div class="mb-10px">
-        <el-button
-            v-hasPerm="['system:file:add']"
-            type="success"
-            icon="plus"
-            @click="handleOpenDialog()"
-        >新增</el-button>
-        <el-button
-            v-hasPerm="['system:file:delete']"
-            type="danger"
-            :disabled="removeIds.length === 0"
-            icon="delete"
-            @click="handleDelete()"
-        >删除</el-button>
-      </div>
 
       <el-table
         ref="dataTableRef"

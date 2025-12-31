@@ -6,3 +6,12 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 end_of_line = lf
 max_line_length = 100
+editorConfig.MENU_CONF.uploadImage = {
+  server: '/api/upload',
+  fieldName: 'file',
+  maxFileSize: 2 * 1024 * 1024,
+  maxNumberOfFiles: 5,
+  headers: {
+    token: localStorage.getItem('token')
+  }
+}

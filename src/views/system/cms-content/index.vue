@@ -57,23 +57,28 @@
                 key="summary"
                 label="摘要"
                 prop="summary"
-                min-width="150"
+                min-width="220"
                 align="center"
+                show-overflow-tooltip
               />
-              <el-table-column
+<!--              <el-table-column
                 key="content"
                 label="正文"
                 prop="content"
                 min-width="150"
                 align="center"
-              />
+              />-->
               <el-table-column
                 key="status"
                 label="发布状态"
                 prop="status"
                 min-width="150"
                 align="center"
-              />
+              >
+                <template #default="scope">
+                  <DictLabel v-model="scope.row.status" code="YES_NO" />
+                </template>
+              </el-table-column>
               <el-table-column
                 key="sort"
                 label="排序"
@@ -85,7 +90,7 @@
                 key="publishTime"
                 label="发布时间"
                 prop="publishTime"
-                min-width="150"
+                min-width="220"
                 align="center"
               />
               <el-table-column
@@ -99,14 +104,14 @@
                 key="createTime"
                 label="创建时间"
                 prop="createTime"
-                min-width="150"
+                min-width="220"
                 align="center"
               />
               <el-table-column
                 key="updateTime"
                 label="更新时间"
                 prop="updateTime"
-                min-width="150"
+                min-width="220"
                 align="center"
               />
         <el-table-column fixed="right" label="操作" width="220">
@@ -152,7 +157,7 @@
     <el-dialog
         v-model="dialog.visible"
         :title="dialog.title"
-        width="500px"
+        width="1600px"
         @close="handleCloseDialog"
     >
       <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
@@ -170,15 +175,27 @@
                 <el-form-item label="摘要" prop="summary">
                       <el-input
                           v-model="formData.summary"
+                          style="width: 1600px"
+                          :autosize="{ minRows: 3, maxRows: 5 }"
+                          type="textarea"
                           placeholder="摘要"
                       />
                 </el-form-item>
 
                 <el-form-item label="正文" prop="content">
-                      <el-input
-                          v-model="formData.content"
-                          placeholder="正文"
-                      />
+                  <div style="border: 1px solid #ccc; width: 100%;">
+                    <Toolbar
+                      :editor="editorRef"
+                      :defaultConfig="toolbarConfig"
+                      style="border-bottom: 1px solid #ccc"
+                    />
+                    <Editor
+                      v-model="formData.content"
+                      :defaultConfig="editorConfig"
+                      style="height: 400px; overflow-y: auto;"
+                      @onCreated="handleCreated"
+                    />
+                  </div>
                 </el-form-item>
 
                 <el-form-item label="是否发布" prop="status">
@@ -238,9 +255,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive,onMounted } from 'vue'
+import { ref, reactive,onMounted ,onBeforeUnmount } from 'vue'
 import Dict from '@/components/dict/DictSelect.vue';
 import DictLabel from '@/components/dict/DictLabel.vue';
+
+import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
+import '@wangeditor/editor/dist/css/style.css'
+import type { IDomEditor } from '@wangeditor/editor'
+
   defineOptions({
     name: "CmsContent",
     inheritAttrs: false,
@@ -284,6 +306,31 @@ import DictLabel from '@/components/dict/DictLabel.vue';
                       updateTime: [{ required: true, message: "请输入更新时间", trigger: "blur" }],
   });
 
+  //富文本
+const editorRef = ref<IDomEditor | null>(null)
+
+const toolbarConfig = {}
+
+const editorConfig = {
+  placeholder: '请输入内容...',
+  MENU_CONF: {
+    uploadImage: {
+      server: '/api/upload',
+      fieldName: 'file'
+    }
+  }
+}
+
+const handleCreated = (editor: IDomEditor) => {
+  editorRef.value = editor
+}
+
+onBeforeUnmount(() => {
+  editorRef.value?.destroy()
+  editorRef.value = null
+})
+
+
   /** 查询系统内容管理 */
   function handleQuery() {
     loading.value = true;
@@ -311,7 +358,6 @@ import DictLabel from '@/components/dict/DictLabel.vue';
 
   /** 打开系统内容管理弹窗 */
   function handleOpenDialog(id?: number) {
-    alert(id)
     dialog.visible = true;
     if (id) {
       dialog.title = "修改系统内容管理";
@@ -320,6 +366,16 @@ import DictLabel from '@/components/dict/DictLabel.vue';
       });
     } else {
       dialog.title = "新增系统内容管理";
+      // ⭐ 关键：先清空，再赋默认值
+      Object.assign(formData, {
+        id: undefined,
+        type: 'Update_Log',
+        title: '',
+        summary: '',
+        content: '',
+        status: 1,
+        sort: 0
+      })
     }
   }
 

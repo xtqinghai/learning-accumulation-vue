@@ -18,7 +18,7 @@ const props = defineProps<Props>()
 const displayText = ref('')
 
 const getDictLabel = async () => {
-  if (!props.modelValue || !props.code) {
+  if (props.modelValue === undefined || props.modelValue === null || !props.code) {
     displayText.value = ''
     return
   }

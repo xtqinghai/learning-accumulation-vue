@@ -68,14 +68,14 @@
 
     <!-- 字典类型 Dialog -->
     <el-dialog v-model="typeDialog.visible" title="字典类型" width="480px">
-      <el-form :model="typeDialog.form" label-width="80px">
-        <el-form-item label="名称">
+      <el-form :model="typeDialog.form" label-width="80px" :rules="rules">
+        <el-form-item label="名称" prop="dictName">
           <el-input v-model="typeDialog.form.dictName" />
         </el-form-item>
-        <el-form-item label="编码">
+        <el-form-item label="编码" prop="dictType">
           <el-input v-model="typeDialog.form.dictType" />
         </el-form-item>
-        <el-form-item label="备注">
+        <el-form-item label="备注" prop="remark">
           <el-input v-model="typeDialog.form.remark" type="textarea" />
         </el-form-item>
       </el-form>
@@ -87,17 +87,17 @@
 
     <!-- 字典数据 Dialog -->
     <el-dialog v-model="dataDialog.visible" title="字典数据" width="480px">
-      <el-form :model="dataDialog.form" label-width="80px">
-        <el-form-item label="名称">
+      <el-form :model="dataDialog.form" label-width="80px" :rules="itemRules">
+        <el-form-item label="名称" prop="label">
           <el-input v-model="dataDialog.form.label" />
         </el-form-item>
-        <el-form-item label="值">
+        <el-form-item label="值" prop="value">
           <el-input v-model="dataDialog.form.value" />
         </el-form-item>
-        <el-form-item label="排序">
+        <el-form-item label="排序" prop="sort">
           <el-input-number v-model="dataDialog.form.sort" :min="0" />
         </el-form-item>
-        <el-form-item label="状态">
+        <el-form-item label="状态" prop="status">
           <el-switch v-model="dataDialog.form.status" :active-value="1" :inactive-value="0" />
         </el-form-item>
       </el-form>
@@ -110,7 +110,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { reactive,ref } from 'vue'
+import type { FormRules } from 'element-plus'
 import {
   deleteDictData,
   deleteDictType,
@@ -194,6 +195,26 @@ const deleteData = async (id) => {
   await deleteDictData(id)
   onTypeSelect(currentType.value)
 }
+
+//rules
+const rules = reactive<FormRules>({
+  dictName: [
+    { required: true, message: '请输入名称', trigger: 'blur' }
+  ],
+  dictType: [
+    { required: true, message: '请输入编码', trigger: 'blur' }
+  ]
+})
+
+//itemRules
+const itemRules = reactive<FormRules>({
+  label: [
+    { required: true, message: '请输入名称', trigger: 'blur' }
+  ],
+  value: [
+    { required: true, message: '请输入值', trigger: 'blur' }
+  ],
+})
 
 /* 初始化加载 */
 loadTypes()

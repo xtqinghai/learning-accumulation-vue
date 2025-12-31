@@ -17,14 +17,12 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
-import {
-  listDictData,
-} from '@/api/sys/dict.ts'
+import { listDictData } from '@/api/sys/dict.ts'
+import { ElMessage } from 'element-plus'
 
-// 定义 props
 interface Props {
   modelValue?: string | number | null
-  code: string // 字典类型编码，如 'CMS_TYPE'
+  code: string
   placeholder?: string
   clearable?: boolean
   disabled?: boolean
@@ -36,48 +34,46 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false
 })
 
-// 定义 emits
 const emit = defineEmits<{
   'update:modelValue': [value: string | number | null]
   'change': [value: string | number | null]
 }>()
 
-// 响应式数据
-const selectedValue = ref<string | number | null>(props.modelValue)
+const selectedValue = ref<string | number | null>(null)
 const dictOptions = ref<{ label: string; value: string | number }[]>([])
 
-// 获取字典数据
 const loadDictOptions = async () => {
   try {
-    // 这里需要调用获取字典数据的 API
-    // 假设有一个字典 API 服务
     const response = await listDictData(props.code)
     dictOptions.value = response.map((item) => ({
       label: item.label || item.name,
-      value: item.value || item.code
+      value: String(item.value || item.code) // 统一成字符串
     }))
+
+    // 数据加载完成后再赋值，保证能匹配
+    if (props.modelValue != null) {
+      selectedValue.value = String(props.modelValue)
+    }
   } catch (error) {
     console.error('获取字典数据失败:', error)
+    ElMessage.error('获取字典数据失败')
   }
 }
 
-// 处理值变化
 const handleChange = (value: string | number | null) => {
   emit('update:modelValue', value)
   emit('change', value)
 }
 
-// 监听外部值变化
-watch(() => props.modelValue, (newValue) => {
-  selectedValue.value = newValue
-})
-
-// 监听选择值变化
-watch(selectedValue, (newValue) => {
-  if (newValue !== props.modelValue) {
-    emit('update:modelValue', newValue)
+// 监听外部值变化，在字典加载完成后再更新
+watch(
+  () => props.modelValue,
+  (newValue) => {
+    if (newValue != null && dictOptions.value.length > 0) {
+      selectedValue.value = String(newValue)
+    }
   }
-})
+)
 
 onMounted(() => {
   loadDictOptions()

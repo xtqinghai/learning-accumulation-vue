@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SparkMD5 from 'spark-md5'
-import axios from 'axios'
+import {upload} from '@/utils/request/upload.ts'
 import FileAPI from '@/api/sys/file-api.ts'
 import { ElMessage } from 'element-plus'
 
@@ -30,7 +30,13 @@ const upload = async (file: File) => {
     form.append('totalChunks', String(chunks))
     form.append('fileName', file.name)
 
-    await axios.post('/sys/file/upload/chunk', form)
+
+
+    await upload('/api/v1/file/upload/chunk', form, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
   }
 
   // 4. 合并
