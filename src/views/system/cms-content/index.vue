@@ -263,6 +263,9 @@ import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import '@wangeditor/editor/dist/css/style.css'
 import type { IDomEditor } from '@wangeditor/editor'
 
+import SparkMD5 from 'spark-md5'
+import { upload as directUpload } from '@/utils/request/upload.ts'
+
   defineOptions({
     name: "CmsContent",
     inheritAttrs: false,
@@ -311,12 +314,40 @@ const editorRef = ref<IDomEditor | null>(null)
 
 const toolbarConfig = {}
 
+// 编辑器配置
 const editorConfig = {
   placeholder: '请输入内容...',
   MENU_CONF: {
+    // 上传图片配置
     uploadImage: {
-      server: '/api/upload',
-      fieldName: 'file'
+      server: '/api/v1/file/upload',  // 你的上传接口
+      fieldName: 'file',
+      maxFileSize: 10 * 1024 * 1024,  // ✅ 修改为 10MB（根据需要调整）
+      maxNumberOfFiles: 10,
+      allowedFileTypes: ['image/*'],
+      // 自定义上传
+      async customUpload(file: File, insertFn: Function) {
+        const hash = await calcHash(file)
+        const form = new FormData()
+        form.append('file', file)
+        form.append('fileHash', hash)
+        form.append('fileName', file.name)
+        // 调用你的上传接口
+        const res = await directUpload('/v1/file/upload', form)
+        // 插入图片，参数：url, alt, href
+        insertFn(res.url+'/'+res.id, file.fileNname, res.url+'/'+res.id)
+      },
+      // 上传错误回调
+      onError(file: File, err: any, res: any) {
+        console.error('上传错误:', err, res)
+        ElMessage.error(`${file.name} 上传失败`)
+      },
+    },
+    // 上传视频配置（如果需要）
+    uploadVideo: {
+      server: '/api/v1/file/upload',
+      fieldName: 'file',
+      maxFileSize: 100 * 1024 * 1024,  // 100MB
     }
   }
 }
@@ -324,7 +355,32 @@ const editorConfig = {
 const handleCreated = (editor: IDomEditor) => {
   editorRef.value = editor
 }
+// 计算文件hash
+const calcHash = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const spark = new SparkMD5.ArrayBuffer()
+    const reader = new FileReader()
 
+    reader.onload = e => {
+      try {
+        spark.append(e.target!.result as ArrayBuffer)
+        resolve(spark.end())
+      } catch (error) {
+        reject(error)
+      }
+    }
+
+    reader.onerror = () => {
+      reject(new Error('FileReader error'))
+    }
+
+    if (!(file instanceof Blob)) {
+      reject(new Error('Invalid file type'))
+      return
+    }
+
+    reader.readAsArrayBuffer(file)
+  })
 onBeforeUnmount(() => {
   editorRef.value?.destroy()
   editorRef.value = null

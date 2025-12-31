@@ -1,18 +1,10 @@
 import service from './core';
 
-export function upload<T>(
-  url: string,
-  file: File,
-  data?: Record<string, any>
-) {
-  const form = new FormData();
-  form.append('file', file);
+export function upload<T>(url: string, form: FormData) {
+  return service.post<any, T>(url, form);
+}
 
-  if (data) {
-    Object.keys(data).forEach(k => form.append(k, data[k]));
-  }
-
-  return service.post<any, T>(url, form, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-  });
+// 分片上传专用
+export function uploadChunk<T>(url: string, form: FormData) {
+  return service.post<any, T>(url, form);
 }

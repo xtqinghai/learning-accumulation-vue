@@ -16,7 +16,7 @@
 <!--
           <el-button v-hasPerm="['system:file:add']" type="success" icon="plus" @click="handleOpenDialog()" >新增</el-button>
 -->
-          <FileUpload @success="getList" style="margin-left: 15px;margin-right: 15px;"/>
+          <FileUpload @success="handleQuery" style="margin-left: 15px;margin-right: 15px;"/>
           <el-button v-hasPerm="['system:file:delete']" type="danger" :disabled="removeIds.length === 0" icon="delete" @click="handleDelete()" >删除</el-button>
         </el-form-item>
       </el-form>
@@ -38,15 +38,17 @@
                 key="fileName"
                 label="原始文件名"
                 prop="fileName"
-                min-width="150"
+                min-width="300"
                 align="center"
+                show-overflow-tooltip
               />
               <el-table-column
                 key="fileExt"
                 label="扩展名"
                 prop="fileExt"
-                min-width="150"
+                min-width="80"
                 align="center"
+                show-overflow-tooltip
               />
               <el-table-column
                 key="contentType"
@@ -54,26 +56,33 @@
                 prop="contentType"
                 min-width="150"
                 align="center"
+                show-overflow-tooltip
               />
               <el-table-column
                 key="fileSize"
-                label="文件大小(byte)"
+                label="文件大小"
                 prop="fileSize"
                 min-width="150"
                 align="center"
-              />
+                show-overflow-tooltip
+              >
+                <template #default="scope">
+                  {{ formatFileSize(scope.row.fileSize) }}
+                </template>
+              </el-table-column>
               <el-table-column
                 key="fileHash"
-                label="文件hash(SHA256/MD5)"
+                label="文件hash"
                 prop="fileHash"
                 min-width="150"
                 align="center"
+                show-overflow-tooltip
               />
               <el-table-column
                 key="storageType"
                 label="存储类型"
                 prop="storageType"
-                min-width="150"
+                min-width="80"
                 align="center"
               />
               <el-table-column
@@ -82,6 +91,7 @@
                 prop="storagePath"
                 min-width="150"
                 align="center"
+                show-overflow-tooltip
               />
               <el-table-column
                 key="url"
@@ -89,31 +99,44 @@
                 prop="url"
                 min-width="150"
                 align="center"
+                show-overflow-tooltip
               />
               <el-table-column
                 key="status"
                 label="状态"
                 prop="status"
                 min-width="150"
-                align="center"
-              />
+                align="center">
+                <template #default="scope">
+                  <el-tag v-if="scope.row.status === 1" type="success">正常</el-tag>
+                  <el-tag v-else type="danger">禁用</el-tag>
+                </template>
+              </el-table-column>
               <el-table-column
                 key="createTime"
                 label="创建时间"
                 prop="createTime"
-                min-width="150"
+                min-width="120"
                 align="center"
+                show-overflow-tooltip
               />
               <el-table-column
                 key="updateTime"
                 label="更新时间"
                 prop="updateTime"
-                min-width="150"
+                min-width="120"
                 align="center"
+                show-overflow-tooltip
               />
         <el-table-column fixed="right" label="操作" width="220">
           <template #default="scope">
-            <el-button
+            <el-button type="primary" size="small" link icon="View" @click="handlePreview(scope.row)">
+              预览
+            </el-button>
+            <el-button type="success" size="small" link icon="Download" @click="handleDownload(scope.row)">
+              下载
+            </el-button>
+<!--            <el-button
                 v-hasPerm="['system:file:edit']"
                 type="primary"
                 size="small"
@@ -122,7 +145,7 @@
                 @click="handleOpenDialog(scope.row.id)"
             >
               编辑
-            </el-button>
+            </el-button>-->
             <el-button
                 v-hasPerm="['system:file:delete']"
                 type="danger"
@@ -133,7 +156,6 @@
             >
               删除
             </el-button>
-            <el-button text @click="handlePreview(row)">预览</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -395,10 +417,54 @@ import { ref, reactive,onMounted } from 'vue'
     );
   }
 
-const handlePreview = (row: any) => {
-  window.open(row.previewUrl || row.url, '_blank')
+// 预览 - 在新窗口打开 blob
+const handlePreview = async (row: any) => {
+  try {
+    const response = await FileAPI.previewFile(row.id)
+
+    console.log('预览响应:', response)  // 调试用
+
+    // ✅ 从响应头获取 Content-Type（更可靠）
+    const contentType = response.headers?.['content-type'] || row.contentType || 'application/octet-stream'
+
+    const blob = new Blob([response.data], { type: contentType })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+  } catch (error) {
+    console.error('预览失败:', error)
+    ElMessage.error('预览失败')
+  }
 }
 
+// 下载
+const handleDownload = async (row: any) => {
+  try {
+    const response = await FileAPI.downloadFile(row.id)
+
+    const blob = new Blob([response.data])
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = row.fileName
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch (error) {
+    console.error('下载失败:', error)
+    ElMessage.error('下载失败')
+  }
+}
+
+// 格式化文件大小
+const formatFileSize = (bytes: number): string => {
+  if (!bytes || bytes === 0) return '0 B'
+
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  const k = 1024
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + units[i]
+}
   onMounted(() => {
     handleQuery();
   });

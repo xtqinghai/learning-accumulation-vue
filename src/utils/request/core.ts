@@ -14,12 +14,18 @@ service.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
+  // FormData 时让浏览器自动处理 Content-Type
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
   return config;
 });
 
 /** 响应拦截 */
 service.interceptors.response.use(
   (response: AxiosResponse<R>) => {
+    // 二进制直接放行
     // 二进制直接放行
     if (
       response.config.responseType === 'blob' ||
@@ -29,6 +35,12 @@ service.interceptors.response.use(
     }
 
     const payload = response.data;
+
+    // ✅ 处理空响应（如 204 No Content 或空 body）
+    if (!payload || payload === '') {
+      return null;
+    }
+
     if (payload.code === 200) {
       return payload.data;
     }

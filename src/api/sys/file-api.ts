@@ -63,15 +63,6 @@ const FileAPI = {
         });
     },
 
-    //
-    deleteFiles(ids: number[]) {
-        return request({
-            url: `${FILE_BASE_URL}/batch`,
-            method: 'delete',
-            data: ids
-        })
-    },
-
     checkFile(hash: string) {
         return request({
             url: `${FILE_BASE_URL}/check`,
@@ -86,7 +77,19 @@ const FileAPI = {
             method: 'post',
             data
         })
-    }
+    },
+    // file-api.ts
+    previewFile(id: number) {
+        return request.get(`${FILE_BASE_URL}/preview/${id}`, {
+            responseType: 'blob'
+        })
+    },
+
+   downloadFile(id: number) {
+        return request.get(`${FILE_BASE_URL}/download/${id}`, {
+            responseType: 'blob'
+        })
+    },
 }
 
 export default FileAPI;
