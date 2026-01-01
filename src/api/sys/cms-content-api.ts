@@ -74,6 +74,8 @@ export interface CmsContentPageQuery extends PageQuery {
     title?: string;
     /** 摘要 */
     summary?: string;
+    /** top */
+    top?: number;
 }
 
 /** 系统内容管理表单对象 */
@@ -98,6 +100,8 @@ export interface CmsContentForm {
     createTime?:  Date;
     /** 更新时间 */
     updateTime?:  Date;
+    /** 是否置顶 */
+    top?:  boolean;
 }
 
 /** 系统内容管理分页对象 */
@@ -122,4 +126,6 @@ export interface CmsContentPageVO {
     createTime?: Date;
     /** 更新时间 */
     updateTime?: Date;
+    /** 是否置顶 */
+    top?:  boolean;
 }

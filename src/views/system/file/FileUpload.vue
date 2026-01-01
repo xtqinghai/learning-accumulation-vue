@@ -3,6 +3,7 @@ import SparkMD5 from 'spark-md5'
 import { upload as directUpload, uploadChunk } from '@/utils/request/upload.ts'
 import FileAPI from '@/api/sys/file-api.ts'
 import { ElMessage } from 'element-plus'
+import { ElLoading } from 'element-plus'
 
 const emit = defineEmits(['success'])
 const CHUNK_SIZE = 5 * 1024 * 1024 // 5MB
@@ -24,7 +25,10 @@ const upload = async (fileInput: any) => {
     console.error('Invalid file input:', fileInput)
     throw new Error('Invalid file input')
   }
-
+  ElLoading.service({
+    fullscreen: true,
+    text: '上传中...',
+  })
   try {
     // 判断文件大小
     if (file.size < DIRECT_UPLOAD_LIMIT) {
@@ -36,6 +40,7 @@ const upload = async (fileInput: any) => {
       if (exists) {
         ElMessage.success('秒传成功')
         emit('success')
+        ElLoading.service().close()
         return
       }
 
@@ -48,14 +53,17 @@ const upload = async (fileInput: any) => {
       await directUpload('/v1/file/upload', form)
       ElMessage.success('上传成功')
       emit('success')
+      ElLoading.service().close()
 
     } else {
       // 大于等于50MB:分片上传
       await uploadLargeFile(file)
+      ElLoading.service().close()
     }
   } catch (error) {
     console.error('Upload error:', error)
     ElMessage.error('上传失败')
+    ElLoading.service().close()
   }
 }
 
