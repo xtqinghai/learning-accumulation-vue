@@ -79,11 +79,15 @@
       </el-table>
 
       <el-pagination
-        v-if="total > 0"
         v-model:total="total"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        @pagination="handleQuery"
+        :size="queryParams.pageSize"
+        :disabled="disabled"
+        :background="background"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="(val)=>{queryParams.pageSize=val;handleQuery();}"
+        @current-change="(val)=>{queryParams.pageNum=val;handleQuery();}"
       />
     </el-card>
 

@@ -310,7 +310,7 @@ interface RoadmapItem {
 const roadmap = ref<RoadmapItem[]>([
   {
     id: 1,
-    feature: "文件上传/大文件分片上传",
+    feature: "文件上传/大文件分片上传本地 => MinIO存储",
     category: "功能",
     priority: 5,
     status: "规划中"
@@ -384,6 +384,18 @@ const roadmap = ref<RoadmapItem[]>([
     category: "功能",
     priority: 3,
     status: "规划中"
+  },{
+    id: 12,
+    feature: "集成AI",
+    category: "功能",
+    priority: 4,
+    status: "规划中"
+  },{
+    id: 13,
+    feature: "集成javaCPP",
+    category: "功能",
+    priority: 3,
+    status: "开发中"
   }
 ]);
 
