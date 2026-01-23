@@ -271,7 +271,7 @@ const uploadLargeFile = async (fileItem: UploadFileItem) => {
     form.append('totalChunks', String(chunks))
     form.append('fileName', file.name)
 
-    await uploadChunk('/api/v1/file/upload/chunk', form)
+    await uploadChunk('/v1/file/upload/chunk', form)
     fileItem.progress = 10 + Math.round((i + 1) * progressPerChunk)
   }
 
