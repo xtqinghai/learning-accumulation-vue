@@ -10,6 +10,7 @@ interface UserItem {
   username: string
   nickname: string
   mobile: string
+  email: string
   deptName: string
   status: number
   // 可根据实际返回字段补充更多属性
@@ -23,6 +24,7 @@ const queryParams = ref({
   pageSize: 10,
   username: '',
   mobile: '',
+  email: '',
   status: ''
 })
 
@@ -114,6 +116,7 @@ onMounted(getList)
           <el-button @click="handleReset">重置</el-button>
           <!-- 操作按钮 -->
           <el-button type="success" @click="handleAdd">新增用户</el-button>
+          <el-text class="mx-1" type="warning">目前用户与组织机构1=1，用户与岗位1=1(有userPost关系表)，用户与角色1=1(有userRole关系表)</el-text>
         </el-form-item>
 
       </el-form>
@@ -128,7 +131,10 @@ onMounted(getList)
         <el-table-column prop="username" label="用户名" />
         <el-table-column prop="nickname" label="昵称" />
         <el-table-column prop="mobile" label="手机号" />
+        <el-table-column prop="email" label="邮箱" />
         <el-table-column prop="deptName" label="部门" />
+        <el-table-column prop="postName" label="岗位" />
+        <el-table-column prop="roleName" label="角色" />
 
         <el-table-column prop="status" label="状态">
           <template #default="{ row }">
