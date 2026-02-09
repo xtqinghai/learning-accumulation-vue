@@ -12,6 +12,8 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    ApprovalButton: typeof import('./components/Process/approvalButton.vue')['default']
+    ApprovalRecord: typeof import('./components/Process/approvalRecord.vue')['default']
     DictLabel: typeof import('./components/dict/DictLabel.vue')['default']
     DictSelect: typeof import('./components/dict/DictSelect.vue')['default']
     ElAlert: typeof import('element-plus/es')['ElAlert']
@@ -76,14 +78,19 @@ declare module 'vue' {
     ElTree: typeof import('element-plus/es')['ElTree']
     ElTreeSelect: typeof import('element-plus/es')['ElTreeSelect']
     ElUpload: typeof import('element-plus/es')['ElUpload']
+    FlowChart: typeof import('./components/Process/flowChart.vue')['default']
+    FlowChartImg: typeof import('./components/Process/flowChartImg.vue')['default']
     HelloWorld: typeof import('./components/HelloWorld.vue')['default']
     IconCommunity: typeof import('./components/icons/IconCommunity.vue')['default']
     IconDocumentation: typeof import('./components/icons/IconDocumentation.vue')['default']
     IconEcosystem: typeof import('./components/icons/IconEcosystem.vue')['default']
     IconSupport: typeof import('./components/icons/IconSupport.vue')['default']
     IconTooling: typeof import('./components/icons/IconTooling.vue')['default']
+    MessageType: typeof import('./components/Process/MessageType.vue')['default']
+    ProcessMeddle: typeof import('./components/Process/processMeddle.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SubmitVerify: typeof import('./components/Process/submitVerify.vue')['default']
     TheWelcome: typeof import('./components/TheWelcome.vue')['default']
     WelcomeItem: typeof import('./components/WelcomeItem.vue')['default']
   }
@@ -94,6 +101,8 @@ declare module 'vue' {
 
 // For TSX support
 declare global {
+  const ApprovalButton: typeof import('./components/Process/approvalButton.vue')['default']
+  const ApprovalRecord: typeof import('./components/Process/approvalRecord.vue')['default']
   const DictLabel: typeof import('./components/dict/DictLabel.vue')['default']
   const DictSelect: typeof import('./components/dict/DictSelect.vue')['default']
   const ElAlert: typeof import('element-plus/es')['ElAlert']
@@ -158,14 +167,19 @@ declare global {
   const ElTree: typeof import('element-plus/es')['ElTree']
   const ElTreeSelect: typeof import('element-plus/es')['ElTreeSelect']
   const ElUpload: typeof import('element-plus/es')['ElUpload']
+  const FlowChart: typeof import('./components/Process/flowChart.vue')['default']
+  const FlowChartImg: typeof import('./components/Process/flowChartImg.vue')['default']
   const HelloWorld: typeof import('./components/HelloWorld.vue')['default']
   const IconCommunity: typeof import('./components/icons/IconCommunity.vue')['default']
   const IconDocumentation: typeof import('./components/icons/IconDocumentation.vue')['default']
   const IconEcosystem: typeof import('./components/icons/IconEcosystem.vue')['default']
   const IconSupport: typeof import('./components/icons/IconSupport.vue')['default']
   const IconTooling: typeof import('./components/icons/IconTooling.vue')['default']
+  const MessageType: typeof import('./components/Process/MessageType.vue')['default']
+  const ProcessMeddle: typeof import('./components/Process/processMeddle.vue')['default']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
+  const SubmitVerify: typeof import('./components/Process/submitVerify.vue')['default']
   const TheWelcome: typeof import('./components/TheWelcome.vue')['default']
   const WelcomeItem: typeof import('./components/WelcomeItem.vue')['default']
 }
