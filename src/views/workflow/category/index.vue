@@ -37,7 +37,7 @@
       >
         <el-table-column label="分类名称" prop="categoryName" width="260" />
         <el-table-column label="显示顺序" align="center" prop="orderNum" width="200" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="280" />
         <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
@@ -100,7 +100,7 @@ type CategoryOption = {
   children?: CategoryOption[];
 };
 
-// const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
 const categoryList = ref<CategoryVO[]>([]);
 const categoryOptions = ref<CategoryOption[]>([]);
@@ -143,7 +143,7 @@ const { queryParams, form, rules } = toRefs(data);
 const getList = async () => {
   loading.value = true;
   const res = await listCategory(queryParams.value);
-  const data = handleTree<CategoryVO>(res.data, 'categoryId', 'parentId');
+  const data = handleTree<CategoryVO>(res, 'categoryId', 'parentId');
   if (data) {
     categoryList.value = data;
     loading.value = false;
@@ -155,7 +155,7 @@ const getTreeselect = async () => {
   const res = await listCategory();
   categoryOptions.value = [];
   // 处理树形数据
-  const data = handleTree<CategoryOption>(res.data, 'categoryId', 'parentId');
+  const data = handleTree<CategoryOption>(res, 'categoryId', 'parentId');
   if (data) {
     categoryOptions.value = data; // 将处理后的树形数据赋值
   }
@@ -219,7 +219,7 @@ const handleUpdate = async (row: CategoryVO) => {
     form.value.parentId = row.parentId;
   }
   const res = await getCategory(row.categoryId);
-  Object.assign(form.value, res.data);
+  Object.assign(form.value, res);
   dialog.visible = true;
   dialog.title = '修改流程分类';
 };
