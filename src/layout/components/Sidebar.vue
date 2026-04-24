@@ -4,9 +4,7 @@
     <div class="logo-section">
       <div class="logo-wrapper">
         <el-image :src="logoSvg" class="logo-image" fit="contain" />
-        <transition name="fade">
-          <span v-show="!isCollapsed" class="logo-title">h-admin</span>
-        </transition>
+        <span v-show="!isCollapsed" class="logo-title">h-admin</span>
       </div>
     </div>
 
@@ -61,7 +59,7 @@
     <!-- ========== 底部折叠按钮 ========== -->
     <div class="collapse-btn" @click="toggleCollapse">
       <el-icon :size="18">
-        <component :is="isCollapsed ? 'Expand' : 'Fold'" />
+        <component :is="isCollapsed ? Expand : Fold" />
       </el-icon>
     </div>
   </div>
@@ -72,8 +70,10 @@
  * @description 侧边栏导航组件
  * @features 多级菜单、折叠展开、外链支持、路由导航
  */
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import { useMenuStore } from '@/store/menu';
+import type { MenuItem } from '@/store/menu';
+import { useAppStore } from '@/store/app';
 import { useRoute, useRouter } from 'vue-router';
 import logoSvg from '@/assets/logo.svg';
 import { Expand, Fold } from '@element-plus/icons-vue';
@@ -82,12 +82,13 @@ defineOptions({ name: 'SidebarMenu' });
 
 // ==================== Store & Router ====================
 const menuStore = useMenuStore();
+const appStore = useAppStore();
 const route = useRoute();
 const router = useRouter();
 
 // ==================== 响应式状态 ====================
 /** 侧边栏折叠状态 */
-const isCollapsed = ref(false);
+const isCollapsed = computed(() => appStore.sidebarCollapsed);
 
 // ==================== 计算属性 ====================
 /** 菜单数据源 */
@@ -101,7 +102,9 @@ const activePath = computed(() => route.path);
  * 判断菜单项是否有子菜单
  * @param item - 菜单项
  */
-const hasChildren = (item: any): boolean => {
+const hasChildren = (
+  item: MenuItem
+): item is MenuItem & { children: MenuItem[] } => {
   return Array.isArray(item.children) && item.children.length > 0;
 };
 
@@ -111,7 +114,10 @@ const hasChildren = (item: any): boolean => {
  * @param list - 菜单列表
  * @param map - 存储结果的 Map
  */
-function flattenMenus(list: any[], map = new Map()): Map<string, any> {
+function flattenMenus(
+  list: MenuItem[],
+  map = new Map<string, MenuItem>()
+): Map<string, MenuItem> {
   list.forEach(menu => {
     map.set(menu.path, menu);
     if (hasChildren(menu)) {
@@ -145,7 +151,7 @@ function handleSelect(path: string) {
 
 /** 切换侧边栏折叠状态 */
 function toggleCollapse() {
-  isCollapsed.value = !isCollapsed.value;
+  appStore.toggleSidebar();
 }
 </script>
 
@@ -157,6 +163,7 @@ function toggleCollapse() {
   height: 100%;
   background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
   overflow: hidden;
+  contain: layout paint;
 }
 
 /* ==================== Logo 区域 ==================== */
@@ -190,17 +197,6 @@ function toggleCollapse() {
   letter-spacing: 0.5px;
 }
 
-/* Logo 标题过渡动画 */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
 /* ==================== 菜单滚动区域 ==================== */
 .menu-scrollbar {
   flex: 1;
@@ -217,6 +213,8 @@ function toggleCollapse() {
   --el-menu-active-color: #fff;
   --el-menu-item-height: 48px;
   --el-menu-sub-item-height: 44px;
+  --el-transition-duration: 0s;
+  --el-transition-duration-fast: 0s;
 }
 
 /* 菜单项样式 */
@@ -224,7 +222,7 @@ function toggleCollapse() {
 :deep(.el-sub-menu__title) {
   margin: 4px 8px;
   border-radius: 8px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 :deep(.el-menu-item:hover),
@@ -247,7 +245,7 @@ function toggleCollapse() {
 /* 子菜单图标旋转 */
 :deep(.el-sub-menu__icon-arrow) {
   color: rgba(255, 255, 255, 0.5);
-  transition: transform 0.3s;
+  transition: none;
 }
 
 :deep(.el-sub-menu.is-opened > .el-sub-menu__title .el-sub-menu__icon-arrow) {
@@ -287,7 +285,7 @@ function toggleCollapse() {
   cursor: pointer;
   color: rgba(255, 255, 255, 0.6);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .collapse-btn:hover {

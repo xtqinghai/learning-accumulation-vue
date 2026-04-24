@@ -1,7 +1,7 @@
 <template>
   <div class="layout-container">
     <!-- ========== 侧边栏 ========== -->
-    <aside class="layout-sidebar">
+    <aside class="layout-sidebar" :class="{ 'is-collapsed': isCollapsed }">
       <Sidebar />
     </aside>
 
@@ -40,8 +40,13 @@
  */
 import Sidebar from './components/Sidebar.vue';
 import Navbar from './components/Navbar.vue';
+import { computed } from 'vue';
+import { useAppStore } from '@/store/app';
 
 defineOptions({ name: 'MainLayout' });
+
+const appStore = useAppStore();
+const isCollapsed = computed(() => appStore.sidebarCollapsed);
 </script>
 
 <style scoped>
@@ -52,6 +57,7 @@ defineOptions({ name: 'MainLayout' });
   width: 100vw;
   overflow: hidden;
   background: #f0f2f5;
+  contain: layout paint;
 }
 
 /* ==================== 侧边栏 ==================== */
@@ -59,7 +65,9 @@ defineOptions({ name: 'MainLayout' });
   width: 220px;
   height: 100vh;
   flex-shrink: 0;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width 0.18s ease-out;
+  will-change: width;
+  contain: layout paint;
   z-index: 100;
 }
 
