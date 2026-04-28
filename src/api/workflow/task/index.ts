@@ -1,18 +1,26 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
 import { TaskQuery, FlowTaskVO, TaskOperationBo } from '@/api/workflow/task/types';
+import { toDataResult, toTableResult, type WorkflowTableResult } from '@/api/workflow/helper';
+import type { UserVO } from '@/api/system/user/types';
 
-/**
- * 查询待办列表
- * @param query
- * @returns {*}
- */
-export const pageByTaskWait = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> => {
+function normalizeUser(user: any): UserVO {
+  return {
+    userId: user?.userId ?? user?.id,
+    userName: user?.userName ?? user?.username ?? '',
+    nickName: user?.nickName ?? user?.nickname ?? user?.userName ?? user?.username ?? '',
+    deptName: user?.deptName,
+    phonenumber: user?.phonenumber ?? user?.mobile,
+    status: user?.status,
+    email: user?.email
+  };
+}
+
+export const pageByTaskWait = (query: TaskQuery): Promise<WorkflowTableResult<FlowTaskVO>> => {
   return request({
     url: '/workflow/task/pageByTaskWait',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowTaskVO>(data));
 };
 
 /**
@@ -25,7 +33,7 @@ export const pageByTaskFinish = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> =
     url: '/workflow/task/pageByTaskFinish',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowTaskVO>(data));
 };
 
 /**
@@ -38,7 +46,7 @@ export const pageByTaskCopy = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> => 
     url: '/workflow/task/pageByTaskCopy',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowTaskVO>(data));
 };
 
 /**
@@ -51,7 +59,7 @@ export const pageByAllTaskWait = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> 
     url: '/workflow/task/pageByAllTaskWait',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowTaskVO>(data));
 };
 
 /**
@@ -64,7 +72,7 @@ export const pageByAllTaskFinish = (query: TaskQuery): AxiosPromise<FlowTaskVO[]
     url: '/workflow/task/pageByAllTaskFinish',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowTaskVO>(data));
 };
 
 /**
@@ -76,8 +84,8 @@ export const startWorkFlow = (data: object): any => {
   return request({
     url: '/workflow/task/startWorkFlow',
     method: 'post',
-    data: data
-  });
+    data
+  }).then((result) => toDataResult(result));
 };
 
 /**
@@ -89,7 +97,7 @@ export const completeTask = (data: object) => {
   return request({
     url: '/workflow/task/completeTask',
     method: 'post',
-    data: data
+    data
   });
 };
 
@@ -102,7 +110,7 @@ export const backProcess = (data: any): any => {
   return request({
     url: '/workflow/task/backProcess',
     method: 'post',
-    data: data
+    data
   });
 };
 
@@ -115,7 +123,7 @@ export const getTask = (taskId: string) => {
   return request({
     url: '/workflow/task/getTask/' + taskId,
     method: 'get'
-  });
+  }).then((data) => toDataResult<FlowTaskVO>(data));
 };
 
 /**
@@ -138,9 +146,9 @@ export const updateAssignee = (taskIdList: Array<string>, userId: string) => {
  */
 export const terminationTask = (data: any) => {
   return request({
-    url: `/workflow/task/terminationTask`,
+    url: '/workflow/task/terminationTask',
     method: 'post',
-    data: data
+    data
   });
 };
 
@@ -152,7 +160,7 @@ export const getBackTaskNode = (taskId: string | number, nodeCode: string) => {
   return request({
     url: `/workflow/task/getBackTaskNode/${taskId}/${nodeCode}`,
     method: 'get'
-  });
+  }).then((data) => toDataResult(data));
 };
 
 /**
@@ -163,7 +171,7 @@ export const taskOperation = (data: TaskOperationBo, operation: string) => {
   return request({
     url: `/workflow/task/taskOperation/${operation}`,
     method: 'post',
-    data: data
+    data
   });
 };
 
@@ -176,7 +184,7 @@ export const currentTaskAllUser = (taskId: string | number) => {
   return request({
     url: `/workflow/task/currentTaskAllUser/${taskId}`,
     method: 'get'
-  });
+  }).then((data: any[]) => toDataResult((Array.isArray(data) ? data : []).map(normalizeUser)));
 };
 
 /**
@@ -188,8 +196,8 @@ export const getNextNodeList = (data: any): any => {
   return request({
     url: '/workflow/task/getNextNodeList',
     method: 'post',
-    data: data
-  });
+    data
+  }).then((result) => toDataResult(result));
 };
 
 /**
@@ -201,6 +209,6 @@ export const urgeTask = (data: any): any => {
   return request({
     url: '/workflow/task/urgeTask',
     method: 'post',
-    data: data
+    data
   });
 };

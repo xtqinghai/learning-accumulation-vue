@@ -1,0 +1,148 @@
+import './assets/main.css';
+import { createApp, reactive } from 'vue';
+import { createPinia } from 'pinia';
+import ElementPlus, { ElMessage, ElMessageBox } from 'element-plus';
+import * as ElementPlusIconsVue from '@element-plus/icons-vue';
+import zhCn from 'element-plus/es/locale/lang/zh-cn';
+import 'element-plus/dist/index.css';
+import App from './App.vue';
+import router from './router';
+import permission from './directives/permission';
+import { addDateRange } from './utils/ruoyi';
+import { listDictData } from './api/sys/dict';
+import { download as requestDownload } from './utils/request';
+const app = createApp(App);
+const dictCache = new Map();
+const dictFallbacks = {
+    sys_show_hide: [
+        { label: '显示', value: '0', elTagType: 'primary' },
+        { label: '隐藏', value: '1', elTagType: 'danger' }
+    ],
+    sys_normal_disable: [
+        { label: '正常', value: '1', elTagType: 'success' },
+        { label: '停用', value: '0', elTagType: 'danger' }
+    ],
+    wf_business_status: [
+        { label: '已撤销', value: 'cancel', elTagType: 'danger' },
+        { label: '草稿', value: 'draft', elTagType: 'info' },
+        { label: '待审核', value: 'waiting', elTagType: 'warning' },
+        { label: '已完成', value: 'finish', elTagType: 'success' },
+        { label: '已作废', value: 'invalid', elTagType: 'danger' },
+        { label: '已退回', value: 'back', elTagType: 'danger' },
+        { label: '已终止', value: 'termination', elTagType: 'danger' }
+    ],
+    wf_task_status: [
+        { label: '撤销', value: 'cancel', elTagType: 'danger' },
+        { label: '通过', value: 'pass', elTagType: 'success' },
+        { label: '待审核', value: 'waiting', elTagType: 'warning' },
+        { label: '作废', value: 'invalid', elTagType: 'danger' },
+        { label: '退回', value: 'back', elTagType: 'danger' },
+        { label: '终止', value: 'termination', elTagType: 'danger' },
+        { label: '转办', value: 'transfer', elTagType: 'primary' },
+        { label: '委托', value: 'depute', elTagType: 'primary' },
+        { label: '抄送', value: 'copy', elTagType: 'primary' },
+        { label: '加签', value: 'sign', elTagType: 'primary' },
+        { label: '减签', value: 'sign_off', elTagType: 'danger' },
+        { label: '超时', value: 'timeout', elTagType: 'danger' }
+    ]
+};
+function normalizeDictOptions(list) {
+    return list.map((item) => ({
+        label: String(item.label ?? item.dictLabel ?? item.itemText ?? item.name ?? ''),
+        value: String(item.value ?? item.dictValue ?? item.itemValue ?? item.code ?? ''),
+        elTagType: item.elTagType ?? item.listClass ?? item.cssClass,
+        elTagClass: item.elTagClass ?? item.cssClass
+    }));
+}
+function getFallbackDict(type) {
+    return dictFallbacks[type] ? [...dictFallbacks[type]] : [];
+}
+async function fetchDict(type) {
+    if (!dictCache.has(type)) {
+        dictCache.set(type, listDictData(type)
+            .then((data) => {
+            const options = normalizeDictOptions(Array.isArray(data) ? data : []);
+            return options.length ? options : getFallbackDict(type);
+        })
+            .catch(() => getFallbackDict(type)));
+    }
+    return dictCache.get(type);
+}
+function useDict(...types) {
+    const dicts = reactive({});
+    types.forEach((type) => {
+        dicts[type] = [];
+        fetchDict(type).then((options) => {
+            dicts[type] = options;
+        });
+    });
+    return dicts;
+}
+const modal = {
+    confirm(content) {
+        return ElMessageBox.confirm(content, '系统提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+        });
+    },
+    msgSuccess(content) {
+        ElMessage.success(content);
+    },
+    msgWarning(content) {
+        ElMessage.warning(content);
+    },
+    msgError(content) {
+        ElMessage.error(content);
+    }
+};
+const tab = {
+    async closePage(route) {
+        const currentPath = route?.path || router.currentRoute.value.path;
+        if (currentPath.startsWith('/workflow/')) {
+            const segments = currentPath.split('/').filter(Boolean);
+            if (segments.length >= 2) {
+                await router.push(`/${segments[0]}/${segments[1]}`);
+                return;
+            }
+        }
+        if (window.history.length > 1) {
+            router.back();
+            return;
+        }
+        await router.push('/');
+    },
+    async closeOpenPage(target) {
+        if (target) {
+            await router.push(target);
+            return;
+        }
+        await this.closePage();
+    }
+};
+app.config.globalProperties.$message = ElMessage;
+app.config.globalProperties.$modal = modal;
+app.config.globalProperties.$tab = tab;
+app.config.globalProperties.useDict = useDict;
+app.config.globalProperties.animate = {
+    searchAnimate: {
+        enter: '',
+        leave: ''
+    }
+};
+app.config.globalProperties.addDateRange = addDateRange;
+app.config.globalProperties.download = (url, params, fileName) => requestDownload({
+    url,
+    method: 'post',
+    params,
+    fileName
+});
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+    app.component(key, component);
+}
+app.use(createPinia());
+app.use(router);
+app.use(ElementPlus, { locale: zhCn });
+app.directive('perm', permission);
+app.directive('hasPermi', permission);
+app.mount('#app');

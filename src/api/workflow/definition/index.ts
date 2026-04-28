@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { FlowDefinitionQuery, definitionXmlVO, FlowDefinitionForm, FlowDefinitionVo } from '@/api/workflow/definition/types';
-import { AxiosPromise } from 'axios';
+import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
 
 /**
  * 获取流程定义列表
@@ -9,10 +9,10 @@ import { AxiosPromise } from 'axios';
  */
 export const listDefinition = (query: FlowDefinitionQuery): AxiosPromise<FlowDefinitionVo[]> => {
   return request({
-    url: `/workflow/definition/list`,
+    url: '/workflow/definition/list',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowDefinitionVo>(data));
 };
 
 /**
@@ -22,10 +22,10 @@ export const listDefinition = (query: FlowDefinitionQuery): AxiosPromise<FlowDef
  */
 export const unPublishList = (query: FlowDefinitionQuery): AxiosPromise<FlowDefinitionVo[]> => {
   return request({
-    url: `/workflow/definition/unPublishList`,
+    url: '/workflow/definition/unPublishList',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowDefinitionVo>(data));
 };
 
 /**
@@ -37,7 +37,7 @@ export const definitionXml = (definitionId: string): AxiosPromise<definitionXmlV
   return request({
     url: `/workflow/definition/definitionXml/${definitionId}`,
     method: 'get'
-  });
+  }).then((data) => toDataResult<definitionXmlVO>(data));
 };
 
 /**
@@ -76,7 +76,7 @@ export function importDef(data: any) {
   return request({
     url: '/workflow/definition/importDef',
     method: 'post',
-    data: data,
+    data,
     headers: {
       repeatSubmit: false
     }
@@ -126,9 +126,9 @@ export const xmlString = (id: string) => {
  */
 export const add = (data: FlowDefinitionForm) => {
   return request({
-    url: `/workflow/definition`,
+    url: '/workflow/definition',
     method: 'post',
-    data: data
+    data
   });
 };
 
@@ -139,9 +139,9 @@ export const add = (data: FlowDefinitionForm) => {
  */
 export const edit = (data: FlowDefinitionForm) => {
   return request({
-    url: `/workflow/definition`,
+    url: '/workflow/definition',
     method: 'put',
-    data: data
+    data
   });
 };
 
@@ -154,7 +154,7 @@ export const getInfo = (id: number | string) => {
   return request({
     url: `/workflow/definition/${id}`,
     method: 'get'
-  });
+  }).then((data) => toDataResult(data));
 };
 
 /**
@@ -166,5 +166,5 @@ export const copy = (id: string) => {
   return request({
     url: `/workflow/definition/copy/${id}`,
     method: 'post'
-  });
+  }).then((data) => toDataResult(data));
 };

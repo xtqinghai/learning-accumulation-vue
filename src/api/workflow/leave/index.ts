@@ -1,6 +1,6 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
 import { LeaveVO, LeaveQuery, LeaveForm } from '@/api/workflow/leave/types';
+import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
 
 /**
  * 查询请假列表
@@ -13,7 +13,7 @@ export const listLeave = (query?: LeaveQuery): AxiosPromise<LeaveVO[]> => {
     url: '/workflow/leave/list',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<LeaveVO>(data));
 };
 
 /**
@@ -24,7 +24,7 @@ export const getLeave = (id: string | number): AxiosPromise<LeaveVO> => {
   return request({
     url: '/workflow/leave/' + id,
     method: 'get'
-  });
+  }).then((data) => toDataResult<LeaveVO>(data));
 };
 
 /**
@@ -35,8 +35,8 @@ export const addLeave = (data: LeaveForm): AxiosPromise<LeaveVO> => {
   return request({
     url: '/workflow/leave',
     method: 'post',
-    data: data
-  });
+    data
+  }).then((result) => toDataResult<LeaveVO>(result));
 };
 
 /**
@@ -47,8 +47,8 @@ export const submitAndFlowStart = (data: LeaveForm): AxiosPromise<LeaveVO> => {
   return request({
     url: '/workflow/leave/submitAndFlowStart',
     method: 'post',
-    data: data
-  });
+    data
+  }).then((result) => toDataResult<LeaveVO>(result));
 };
 
 /**
@@ -59,8 +59,8 @@ export const updateLeave = (data: LeaveForm): AxiosPromise<LeaveVO> => {
   return request({
     url: '/workflow/leave',
     method: 'put',
-    data: data
-  });
+    data
+  }).then((result) => toDataResult<LeaveVO>(result));
 };
 
 /**

@@ -1,6 +1,6 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
 import { SpelVO, SpelForm, SpelQuery } from '@/api/workflow/spel/types';
+import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
 
 /**
  * 查询流程spel表达式定义列表
@@ -13,7 +13,7 @@ export const listSpel = (query?: SpelQuery): AxiosPromise<SpelVO[]> => {
     url: '/workflow/spel/list',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<SpelVO>(data));
 };
 
 /**
@@ -24,7 +24,7 @@ export const getSpel = (id: string | number): AxiosPromise<SpelVO> => {
   return request({
     url: '/workflow/spel/' + id,
     method: 'get'
-  });
+  }).then((data) => toDataResult<SpelVO>(data));
 };
 
 /**
@@ -35,7 +35,7 @@ export const addSpel = (data: SpelForm) => {
   return request({
     url: '/workflow/spel',
     method: 'post',
-    data: data
+    data
   });
 };
 
@@ -47,7 +47,7 @@ export const updateSpel = (data: SpelForm) => {
   return request({
     url: '/workflow/spel',
     method: 'put',
-    data: data
+    data
   });
 };
 

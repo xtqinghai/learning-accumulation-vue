@@ -1,6 +1,6 @@
 import request from '@/utils/request';
-import { AxiosPromise } from 'axios';
 import { CategoryVO, CategoryForm, CategoryQuery, CategoryTreeVO } from '@/api/workflow/category/types';
+import { toDataResult, type WorkflowDataResult } from '@/api/workflow/helper';
 
 /**
  * 查询流程分类列表
@@ -35,7 +35,7 @@ export const addCategory = (data: CategoryForm) => {
   return request({
     url: '/workflow/category',
     method: 'post',
-    data: data
+    data
   });
 };
 
@@ -47,7 +47,7 @@ export const updateCategory = (data: CategoryForm) => {
   return request({
     url: '/workflow/category',
     method: 'put',
-    data: data
+    data
   });
 };
 
@@ -69,8 +69,8 @@ export const delCategory = (categoryId: string | number | Array<string | number>
  */
 export const categoryTree = (query?: CategoryForm): AxiosPromise<CategoryTreeVO[]> => {
   return request({
-    url: `/workflow/category/categoryTree`,
+    url: '/workflow/category/categoryTree',
     method: 'get',
     params: query
-  });
+  }).then((data) => toDataResult<CategoryTreeVO[]>(data));
 };

@@ -1,5 +1,6 @@
-import type { PropType as VuePropType, ComponentInternalInstance as ComponentInstance } from 'vue';
+import type { ComponentInternalInstance as ComponentInstance } from 'vue';
 import { LanguageEnum } from '@/enums/LanguageEnum';
+import { addDateRange } from '@/utils/ruoyi';
 
 declare global {
   /** vue Instance */
@@ -163,4 +164,29 @@ declare global {
     dark: boolean;
   }
 }
+
+declare module '@vue/runtime-core' {
+  interface ComponentCustomProperties {
+    $modal: {
+      confirm: (content: string) => Promise<any>;
+      msgSuccess: (content: string) => void;
+      msgWarning: (content: string) => void;
+      msgError: (content: string) => void;
+    };
+    $tab: {
+      closePage: (route?: { path?: string }) => Promise<void>;
+      closeOpenPage: (target?: any) => Promise<void>;
+    };
+    useDict: (...types: string[]) => Record<string, DictDataOption[]>;
+    animate: {
+      searchAnimate: {
+        enter: string;
+        leave: string;
+      };
+    };
+    addDateRange: typeof addDateRange;
+    download: (url: string, params?: Record<string, any>, fileName?: string) => Promise<void>;
+  }
+}
+
 export {};

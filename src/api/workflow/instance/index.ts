@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { FlowInstanceQuery, FlowInstanceVO } from '@/api/workflow/instance/types';
-import { AxiosPromise } from 'axios';
+import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
 
 /**
  * 查询运行中实例列表
@@ -12,7 +12,7 @@ export const pageByRunning = (query: FlowInstanceQuery): AxiosPromise<FlowInstan
     url: '/workflow/instance/pageByRunning',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowInstanceVO>(data));
 };
 
 /**
@@ -25,7 +25,7 @@ export const pageByFinish = (query: FlowInstanceQuery): AxiosPromise<FlowInstanc
     url: '/workflow/instance/pageByFinish',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowInstanceVO>(data));
 };
 
 /**
@@ -35,7 +35,7 @@ export const flowHisTaskList = (businessId: string | number) => {
   return request({
     url: `/workflow/instance/flowHisTaskList/${businessId}` + '?t' + Math.random(),
     method: 'get'
-  });
+  }).then((data) => toDataResult(data));
 };
 
 /**
@@ -48,7 +48,7 @@ export const pageByCurrent = (query: FlowInstanceQuery): AxiosPromise<FlowInstan
     url: '/workflow/instance/pageByCurrent',
     method: 'get',
     params: query
-  });
+  }).then((data) => toTableResult<FlowInstanceVO>(data));
 };
 
 /**
@@ -58,9 +58,9 @@ export const pageByCurrent = (query: FlowInstanceQuery): AxiosPromise<FlowInstan
  */
 export const cancelProcessApply = (data: any) => {
   return request({
-    url: `/workflow/instance/cancelProcessApply`,
+    url: '/workflow/instance/cancelProcessApply',
     method: 'put',
-    data: data
+    data
   });
 };
 
@@ -73,7 +73,7 @@ export const instanceVariable = (instanceId: string | number) => {
   return request({
     url: `/workflow/instance/instanceVariable/${instanceId}`,
     method: 'get'
-  });
+  }).then((data) => toDataResult(data));
 };
 
 /**
@@ -106,9 +106,9 @@ export const deleteHisByInstanceIds = (instanceIds: Array<string | number> | str
  */
 export const invalid = (data: any) => {
   return request({
-    url: `/workflow/instance/invalid`,
+    url: '/workflow/instance/invalid',
     method: 'post',
-    data: data
+    data
   });
 };
 /**
@@ -118,8 +118,8 @@ export const invalid = (data: any) => {
  */
 export const updateVariable = (data: any) => {
   return request({
-    url: `/workflow/instance/updateVariable`,
+    url: '/workflow/instance/updateVariable',
     method: 'put',
-    data: data
+    data
   });
 };

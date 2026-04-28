@@ -1,33 +1,44 @@
-<template>
+﻿<template>
   <div ref="container" class="w-full h-[calc(100vh-88px)]">
     <iframe ref="iframe" :src="iframeUrl" frameborder="0" height="100%" style="height: 100%; width: inherit"></iframe>
   </div>
 </template>
 
 <script setup name="WarmFlow" lang="ts">
-const { proxy } = getCurrentInstance();
 import { onMounted } from 'vue';
 import { getToken } from '@/utils/auth';
 
-// definitionId为需要查询的流程定义id，
-// disabled为是否可编辑, 例如：查看的时候不可编辑，不可保存
+const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const iframeUrl = ref('');
-const baseUrl = import.meta.env.VITE_APP_BASE_API;
+const warmFlowBaseUrl = import.meta.env.VITE_WARM_FLOW_BASE || '/warm-flow-ui';
+
 const iframeLoaded = () => {
-  // iframe监听组件内设计器保存事件
   window.onmessage = (event) => {
     switch (event.data.method) {
       case 'close':
         close();
         break;
+      default:
+        break;
     }
   };
 };
-const open = async (definitionId, disabled) => {
-  const url = baseUrl + `/warm-flow-ui/index.html?id=${definitionId}&onlyDesignShow=true`;
-  iframeUrl.value = url + '&Authorization=Bearer ' + getToken() + '&clientid=' + import.meta.env.VITE_APP_CLIENT_ID;
+
+const open = async (definitionId: string | number | undefined, disabled?: boolean) => {
+  const params = new URLSearchParams({
+    id: String(definitionId ?? ''),
+    onlyDesignShow: 'true'
+  });
+  const token = getToken();
+  if (token) {
+    params.set('Authorization', `Bearer ${token}`);
+  }
+  if (import.meta.env.VITE_APP_CLIENT_ID) {
+    params.set('clientid', import.meta.env.VITE_APP_CLIENT_ID);
+  }
+  iframeUrl.value = `${warmFlowBaseUrl}/index.html?${params.toString()}`;
 };
-/** 关闭按钮 */
+
 function close() {
   const obj = { path: '/workflow/processDefinition', query: { activeName: proxy.$route.query.activeName } };
   proxy.$tab.closeOpenPage(obj);
@@ -35,7 +46,7 @@ function close() {
 
 onMounted(() => {
   iframeLoaded();
-  open(proxy.$route.query.definitionId, proxy.$route.query.disabled);
+  open(proxy.$route.query.definitionId as string | number | undefined, proxy.$route.query.disabled as boolean | undefined);
 });
 /**
  * 对外暴露子组件方法

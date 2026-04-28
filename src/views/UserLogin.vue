@@ -1,172 +1,169 @@
-<template>
+﻿<template>
   <div class="login-container">
-    <el-splitter>
-      <el-splitter-panel size="60%">
-        <el-switch
-          v-model="showPtoto"
-          class="ml-2"
-          width="120"
-          inline-prompt
-          active-text="显示图集"
-          inactive-text="不显示图集"
-          style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949"
-        />
-          <el-card class="photo-card">
-            <el-carousel :interval="4000" type="card" height="650px" v-show="showPtoto">
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/1.png" alt=""></el-image>
-              </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/2.jpg" alt=""></el-image>
-              </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/3.jpg" alt=""></el-image>
-              </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/4.jpg" alt=""></el-image>
-              </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/5.jpeg" alt=""></el-image>
-              </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/6.jpg" alt=""></el-image>
-              </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/7.png" alt=""></el-image>
-              </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/8.jpeg" alt=""></el-image>
-              </el-carousel-item>
-            <el-carousel-item>
-              <el-image src="/img/login-carousel/9.jpeg" alt=""></el-image>
-            </el-carousel-item>
-              <el-carousel-item>
-                <el-image src="/img/login-carousel/10.jpg" alt=""></el-image>
-              </el-carousel-item>
-            </el-carousel>
-          </el-card>
-      </el-splitter-panel>
-      <el-splitter-panel :min="400">
-        <el-card class="login-card">
-          <h2>系统登录</h2>
-          <el-form :model="form" :rules="rules" ref="formRef">
-            <el-form-item prop="username">
-              <el-input v-model="form.username" placeholder="用户名" />
-            </el-form-item>
+    <div class="login-hero" v-if="showPhoto">
+      <el-carousel :interval="4000" type="card" height="520px">
+        <el-carousel-item v-for="item in carouselImages" :key="item">
+          <el-image :src="item" fit="cover" class="carousel-image" />
+        </el-carousel-item>
+      </el-carousel>
+    </div>
 
-            <el-form-item prop="password">
-              <el-input
-                v-model="form.password"
-                type="password"
-                placeholder="密码"
-              />
-            </el-form-item>
+    <el-card class="login-card" shadow="hover">
+      <template #header>
+        <div class="login-header">
+          <div>
+            <h2>系统登录</h2>
+            <p>请输入账号密码进入系统</p>
+          </div>
+          <el-switch
+            v-model="showPhoto"
+            width="110"
+            inline-prompt
+            active-text="图集"
+            inactive-text="纯表单"
+          />
+        </div>
+      </template>
 
-            <el-form-item>
-              <el-button type="primary" @click="handleLogin" class="login-btn">
-                登录
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </el-splitter-panel>
-    </el-splitter>
+      <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="form.username" placeholder="请输入用户名" clearable />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" @keyup.enter="handleLogin" />
+        </el-form-item>
+        <el-form-item>
+          <el-button class="login-btn" type="primary" :loading="submitting" @click="handleLogin">登录</el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { reactive, ref } from 'vue';
+import type { FormInstance, FormRules } from 'element-plus';
+import CryptoJS from 'crypto-js';
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@/store/user';
-import CryptoJS from 'crypto-js';
 
-// 固定密钥（生产环境建议后端接口动态返回，避免硬编码）
 const AES_KEY = CryptoJS.enc.Utf8.parse('438704315@qq.com');
-
 
 const router = useRouter();
 const userStore = useUserStore();
+const formRef = ref<FormInstance>();
+const showPhoto = ref(false);
+const submitting = ref(false);
+
+const carouselImages = [
+  '/img/login-carousel/1.png',
+  '/img/login-carousel/2.jpg',
+  '/img/login-carousel/3.jpg',
+  '/img/login-carousel/4.jpg',
+  '/img/login-carousel/5.jpeg',
+  '/img/login-carousel/6.jpg',
+  '/img/login-carousel/7.png',
+  '/img/login-carousel/8.jpeg',
+  '/img/login-carousel/9.jpeg',
+  '/img/login-carousel/10.jpg'
+];
 
 const form = reactive({
   username: '',
   password: ''
 });
 
-const rules = {
+const rules: FormRules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 };
 
-const showPtoto = ref(false);
-
-/**
- * AES加密（ECB模式，适配后端解密）
- * @param {string} password 明文密码
- * @returns {string} 加密后的Base64字符串
- */
-const encryptPassword = (password) => {
-  // 加密：明文 → AES-ECB → Base64字符串
-  const encrypted = CryptoJS.AES.encrypt(
-    CryptoJS.enc.Utf8.parse(password),
-    AES_KEY,
-    { mode: CryptoJS.mode.ECB, padding: CryptoJS.pad.Pkcs7 }
-  );
-  return encrypted.toString(); // 直接返回Base64加密串
+const encryptPassword = (password: string) => {
+  const encrypted = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(password), AES_KEY, {
+    mode: CryptoJS.mode.ECB,
+    padding: CryptoJS.pad.Pkcs7
+  });
+  return encrypted.toString();
 };
 
-const formRef = ref();
+const handleLogin = async () => {
+  if (!formRef.value) {
+    return;
+  }
+  const valid = await formRef.value.validate().catch(() => false);
+  if (!valid) {
+    return;
+  }
 
-const handleLogin = () => {
-  formRef.value.validate(async (valid: boolean) => {
-    if (!valid) return;
-
-    // await loginApi(form);
-    // 使用 userStore.login() 方法处理登录
-    form.password = encryptPassword(form.password);
-    await userStore.login(form); // ✅ 调用 login 方法
+  submitting.value = true;
+  const password = form.password;
+  try {
+    await userStore.login({
+      username: form.username,
+      password: encryptPassword(password)
+    });
     ElMessage.success('登录成功');
     await router.push('/');
-  });
+  } finally {
+    form.password = password;
+    submitting.value = false;
+  }
 };
 </script>
 
-<style>
-.photo-card{
-  margin-top: 10vh;
-  margin-left: 5vh;
-  margin-right: 5vh;
+<style scoped>
+.login-container {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 24px;
+  padding: 32px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4ecf7 100%);
 }
 
-.login-container {
-  width: 100%;
-  height: 100%;
+.login-hero {
   display: flex;
-  justify-content: center;
   align-items: center;
 }
-.login-card {
-  margin-top: 40vh;
-  margin-left: 20vh;
-  width: 350px;
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
 }
+
+.login-card {
+  align-self: center;
+}
+
+.login-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.login-header h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.login-header p {
+  margin: 6px 0 0;
+  color: #6b7280;
+}
+
 .login-btn {
   width: 100%;
 }
 
-//
-.el-carousel__item h3 {
-  color: #475669;
-  opacity: 0.75;
-  line-height: 600px;
-  margin: 0;
-  text-align: center;
-}
+@media (max-width: 960px) {
+  .login-container {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
 
-.el-carousel__item:nth-child(2n) {
-  background-color: #99a9bf;
-}
-
-.el-carousel__item:nth-child(2n + 1) {
-  background-color: #d3dce6;
+  .login-hero {
+    display: none;
+  }
 }
 </style>
