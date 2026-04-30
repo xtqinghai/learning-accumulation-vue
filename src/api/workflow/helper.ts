@@ -18,11 +18,16 @@ export function toDataResult<T>(data: T): WorkflowDataResult<T> {
 }
 
 export function toTableResult<T>(data: any): WorkflowTableResult<T> {
+  const source = data?.records || data?.rows ? data : (data?.data ?? {});
+  const rows = Array.isArray(source?.records)
+    ? source.records
+    : (Array.isArray(source?.rows) ? source.rows : []);
+
   return {
     code: 200,
     message: 'success',
     data,
-    rows: Array.isArray(data?.records) ? data.records : [],
-    total: Number(data?.total ?? 0)
+    rows,
+    total: Number(source?.total ?? rows.length ?? 0)
   };
 }

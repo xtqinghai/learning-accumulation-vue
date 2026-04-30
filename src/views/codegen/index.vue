@@ -34,7 +34,7 @@
         ref="dataTableRef"
         v-loading="loading"
         :data="pageData"
-        height="calc(100vh - 210px)"
+        max-height="calc(100vh - 210px)"
         highlight-current-row
         border
         class="data-table__content"

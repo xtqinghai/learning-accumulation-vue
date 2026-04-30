@@ -1,31 +1,34 @@
 <template>
   <div class="p-2">
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
-      <div v-show="showSearch" class="search">
-        <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-          <el-form-item label="分类名称" prop="categoryName">
-            <el-input v-model="queryParams.categoryName" placeholder="请输入分类名称" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
+      <div v-show="showSearch" class="mb-[10px]">
+        <el-card shadow="hover">
+          <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+            <el-form-item label="分类名称" prop="categoryName">
+              <el-input v-model="queryParams.categoryName" placeholder="请输入分类名称" clearable @keyup.enter="handleQuery" />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" icon="Search" @click="handleQuery">查询</el-button>
+              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
       </div>
     </transition>
 
-    <el-card shadow="never">
+    <el-card shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" plain icon="Plus" @click="handleAdd()" v-hasPermi="['workflow:category:add']">新增</el-button>
+            <el-button type="primary" plain icon="Plus" @click="handleAdd()">新增</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button type="info" plain icon="Sort" @click="handleToggleExpandAll">展开/折叠</el-button>
           </el-col>
-          <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+          <RightToolbar v-model:show-search="showSearch" @query-table="getList" />
         </el-row>
       </template>
+
       <el-table
         ref="categoryTableRef"
         v-loading="loading"
@@ -35,83 +38,71 @@
         :default-expand-all="isExpandAll"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
       >
-        <el-table-column label="分类名称" prop="categoryName" width="260" />
-        <el-table-column label="显示顺序" align="center" prop="orderNum" width="200" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="280" />
-        <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width">
-          <template #default="scope">
-            <el-tooltip content="修改" placement="top">
-              <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['workflow:category:edit']" />
-            </el-tooltip>
-            <el-tooltip content="新增" placement="top">
-              <el-button link type="primary" icon="Plus" @click="handleAdd(scope.row)" v-hasPermi="['workflow:category:add']" />
-            </el-tooltip>
-            <el-tooltip content="删除" placement="top">
-              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['workflow:category:remove']" />
-            </el-tooltip>
+        <el-table-column label="分类名称" prop="categoryName" min-width="220" />
+        <el-table-column label="排序" align="center" prop="orderNum" width="100" />
+        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+        <el-table-column label="操作" align="center" width="180" fixed="right">
+          <template #default="{ row }">
+            <el-button link type="primary" icon="Edit" @click="handleUpdate(row)">编辑</el-button>
+            <el-button link type="primary" icon="Plus" @click="handleAdd(row)">新增</el-button>
+            <el-button link type="danger" icon="Delete" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
     </el-card>
-    <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
-      <el-form ref="categoryFormRef" :model="form" :rules="rules" label-width="80px">
+
+    <el-dialog v-model="dialog.visible" :title="dialog.title" width="520px" append-to-body :close-on-click-modal="false">
+      <el-form ref="categoryFormRef" :model="form" :rules="rules" label-width="90px">
         <el-form-item label="上级分类" prop="parentId">
           <el-tree-select
             v-model="form.parentId"
             :data="categoryOptions"
-            :props="{ value: 'categoryId', label: 'categoryName', children: 'children' } as any"
+            :props="{ value: 'categoryId', label: 'categoryName', children: 'children' }"
             value-key="categoryId"
             placeholder="请选择上级分类"
             check-strictly
+            class="w-full"
           />
         </el-form-item>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="分类名称" prop="categoryName">
-              <el-input v-model="form.categoryName" placeholder="请输入分类名称" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="排序" prop="orderNum">
-              <el-input-number v-model="form.orderNum" controls-position="right" :min="0" />
-            </el-form-item>
-          </el-col>
-        </el-row>
+        <el-form-item label="分类名称" prop="categoryName">
+          <el-input v-model="form.categoryName" maxlength="30" show-word-limit placeholder="请输入分类名称" />
+        </el-form-item>
+        <el-form-item label="排序" prop="orderNum">
+          <el-input-number v-model="form.orderNum" :min="0" controls-position="right" class="w-full" />
+        </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer">
-          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
+        <el-button :loading="buttonLoading" type="primary" @click="submitForm">确定</el-button>
+        <el-button @click="cancel">取消</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
-<script setup name="Category" lang="ts">
+<script setup lang="ts">
 import { listCategory, getCategory, delCategory, addCategory, updateCategory } from '@/api/workflow/category';
-import { CategoryVO, CategoryQuery, CategoryForm } from '@/api/workflow/category/types';
-import { handleTree } from '@/utils/ruoyi.ts';
-import { ref, reactive,toRefs,onMounted } from "vue";
+import type { CategoryVO, CategoryQuery, CategoryForm } from '@/api/workflow/category/types';
+import { handleTree } from '@/utils/ruoyi';
+import type { FormInstance, TableInstance } from 'element-plus';
 
 type CategoryOption = {
-  categoryId: number;
+  categoryId: string | number;
   categoryName: string;
   children?: CategoryOption[];
 };
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const proxy = getCurrentInstance()!.proxy as any;
 
 const categoryList = ref<CategoryVO[]>([]);
 const categoryOptions = ref<CategoryOption[]>([]);
 const buttonLoading = ref(false);
+const loading = ref(false);
 const showSearch = ref(true);
 const isExpandAll = ref(true);
-const loading = ref(false);
 
-const queryFormRef = ref<ElFormInstance>();
-const categoryFormRef = ref<ElFormInstance>();
-const categoryTableRef = ref<ElTableInstance>();
+const queryFormRef = ref<FormInstance>();
+const categoryFormRef = ref<FormInstance>();
+const categoryTableRef = ref<TableInstance>();
 
 const dialog = reactive<DialogOption>({
   visible: false,
@@ -131,7 +122,6 @@ const data = reactive<PageData<CategoryForm, CategoryQuery>>({
     categoryName: undefined
   },
   rules: {
-    categoryId: [{ required: true, message: '流程分类ID不能为空', trigger: 'blur' }],
     parentId: [{ required: true, message: '请选择上级分类', trigger: 'change' }],
     categoryName: [{ required: true, message: '请输入分类名称', trigger: 'blur' }]
   }
@@ -139,115 +129,106 @@ const data = reactive<PageData<CategoryForm, CategoryQuery>>({
 
 const { queryParams, form, rules } = toRefs(data);
 
-/** 查询流程分类列表 */
 const getList = async () => {
   loading.value = true;
-  const res = await listCategory(queryParams.value);
-  const data = handleTree<CategoryVO>(res, 'categoryId', 'parentId');
-  if (data) {
-    categoryList.value = data;
+  try {
+    const res = await listCategory(queryParams.value);
+    categoryList.value = handleTree<CategoryVO>(res || [], 'categoryId', 'parentId');
+  } finally {
     loading.value = false;
   }
 };
 
-/** 查询流程分类下拉树结构 */
 const getTreeselect = async () => {
   const res = await listCategory();
-  categoryOptions.value = [];
-  // 处理树形数据
-  const data = handleTree<CategoryOption>(res, 'categoryId', 'parentId');
-  if (data) {
-    categoryOptions.value = data; // 将处理后的树形数据赋值
-  }
+  categoryOptions.value = [
+    {
+      categoryId: 0,
+      categoryName: '顶级分类',
+      children: handleTree<CategoryOption>(res || [], 'categoryId', 'parentId')
+    }
+  ];
 };
 
-// 取消按钮
-const cancel = () => {
-  reset();
-  dialog.visible = false;
-};
-
-// 表单重置
 const reset = () => {
   form.value = { ...initFormData };
   categoryFormRef.value?.resetFields();
 };
 
-/** 搜索按钮操作 */
+const cancel = () => {
+  dialog.visible = false;
+  reset();
+};
+
 const handleQuery = () => {
   getList();
 };
 
-/** 重置按钮操作 */
 const resetQuery = () => {
   queryFormRef.value?.resetFields();
   handleQuery();
 };
 
-/** 新增按钮操作 */
-const handleAdd = (row?: CategoryVO) => {
+const handleAdd = async (row?: CategoryVO) => {
   reset();
-  getTreeselect();
-  if (row?.categoryId) {
-    form.value.parentId = row.categoryId;
-  } else {
-    form.value.parentId = undefined;
-  }
+  await getTreeselect();
+  form.value.parentId = row?.categoryId ?? 0;
   dialog.visible = true;
-  dialog.title = '添加流程分类';
+  dialog.title = '新增流程分类';
 };
 
-/** 展开/折叠操作 */
+const handleUpdate = async (row: CategoryVO) => {
+  reset();
+  await getTreeselect();
+  const res = await getCategory(row.categoryId);
+  Object.assign(form.value, res || {});
+  dialog.visible = true;
+  dialog.title = '编辑流程分类';
+};
+
+const submitForm = async () => {
+  if (!categoryFormRef.value) {
+    return;
+  }
+  await categoryFormRef.value.validate(async (valid: boolean) => {
+    if (!valid) {
+      return;
+    }
+    buttonLoading.value = true;
+    try {
+      if (form.value.categoryId) {
+        await updateCategory(form.value);
+      } else {
+        await addCategory(form.value);
+      }
+      proxy?.$modal.msgSuccess('操作成功');
+      dialog.visible = false;
+      await getList();
+    } finally {
+      buttonLoading.value = false;
+    }
+  });
+};
+
+const handleDelete = async (row: CategoryVO) => {
+  await proxy?.$modal.confirm(`确认删除流程分类“${row.categoryName}”吗？`);
+  await delCategory(row.categoryId);
+  proxy?.$modal.msgSuccess('删除成功');
+  await getList();
+};
+
 const handleToggleExpandAll = () => {
   isExpandAll.value = !isExpandAll.value;
   toggleExpandAll(categoryList.value, isExpandAll.value);
 };
 
-/** 展开/折叠操作 */
-const toggleExpandAll = (data: CategoryVO[], status: boolean) => {
-  data.forEach((item) => {
+const toggleExpandAll = (dataList: CategoryVO[], status: boolean) => {
+  dataList.forEach((item) => {
     categoryTableRef.value?.toggleRowExpansion(item, status);
-    if (item.children && item.children.length > 0) toggleExpandAll(item.children, status);
-  });
-};
-
-/** 修改按钮操作 */
-const handleUpdate = async (row: CategoryVO) => {
-  reset();
-  await getTreeselect();
-  if (row != null) {
-    form.value.parentId = row.parentId;
-  }
-  const res = await getCategory(row.categoryId);
-  Object.assign(form.value, res);
-  dialog.visible = true;
-  dialog.title = '修改流程分类';
-};
-
-/** 提交按钮 */
-const submitForm = () => {
-  categoryFormRef.value?.validate(async (valid: boolean) => {
-    if (valid) {
-      buttonLoading.value = true;
-      if (form.value.categoryId) {
-        await updateCategory(form.value).finally(() => (buttonLoading.value = false));
-      } else {
-        await addCategory(form.value).finally(() => (buttonLoading.value = false));
-      }
-      proxy?.$modal.msgSuccess('操作成功');
-      dialog.visible = false;
-      getList();
+    if (item.children?.length) {
+      toggleExpandAll(item.children, status);
     }
   });
-};
-
-/** 删除按钮操作 */
-const handleDelete = async (row: CategoryVO) => {
-  await proxy?.$modal.confirm('是否确认删除"' + row.categoryName + '"的分类？');
-  loading.value = true;
-  await delCategory(row.categoryId).finally(() => (loading.value = false));
-  await getList();
-  proxy?.$modal.msgSuccess('删除成功');
 };
 
 onMounted(() => {

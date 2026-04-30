@@ -11,7 +11,6 @@
         border
         default-expand-all
         :tree-props="{ children: 'children' }"
-        height="calc(100vh - 175px)"
       >
         <el-table-column type="index" width="50" />
         <el-table-column prop="name" label="菜单名称" />

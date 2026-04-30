@@ -18,6 +18,10 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true
       },
+      '/warm-flow': {
+        target: 'http://localhost:8080',
+        changeOrigin: true
+      },
       '/warm-flow-ui': {
         target: 'http://localhost:8080',
         changeOrigin: true

@@ -5,7 +5,7 @@
         <el-button type="primary" @click="handleAdd">新增机构</el-button>
       </div>
 
-      <el-table :data="deptTree" row-key="id" border default-expand-all height="calc(100vh - 175px)">
+      <el-table :data="deptTree" row-key="id" border default-expand-all max-height="calc(100vh - 175px)">
         <el-table-column type="index" width="50" />
         <el-table-column prop="name" label="机构名称" min-width="220" />
         <el-table-column prop="sort" label="排序" width="80" />

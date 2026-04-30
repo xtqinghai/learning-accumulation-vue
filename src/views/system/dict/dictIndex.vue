@@ -11,7 +11,7 @@
 
           <el-table
             :data="dictTypeList"
-            height="calc(100vh - 155px)"
+            max-height="calc(100vh - 155px)"
             highlight-current-row
             @current-change="onTypeSelect"
           >
@@ -44,7 +44,7 @@
             </div>
           </template>
 
-          <el-table :data="dictDataList" height="calc(100vh - 190px)">
+          <el-table :data="dictDataList" max-height="calc(100vh - 190px)">
             <el-table-column prop="label" label="名称" width="200" />
             <el-table-column prop="value" label="值" width="160" />
             <el-table-column prop="sort" label="排序" width="80" />

@@ -153,7 +153,7 @@ import Pagination from '@/components/Pagination.vue';
 import RightToolbar from '@/components/RightToolbar.vue';
 import { ElMessageBox, type FormInstance, type FormRules, type TabsPaneContext, type TreeInstance } from 'element-plus';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const proxy = getCurrentInstance()!.proxy as any;
 const { wf_business_status } = toRefs<any>(proxy?.useDict('wf_business_status'));
 
 const queryFormRef = ref<FormInstance>();
@@ -201,7 +201,7 @@ const rules: FormRules = {
   value: [{ required: true, message: '请输入变量值', trigger: 'blur' }]
 };
 
-const filterNode = (value: string, data: CategoryTreeVO) => {
+const filterNode = (value: string, data: any) => {
   if (!value) return true;
   return String(data.label || '').includes(value);
 };
@@ -298,7 +298,7 @@ const handleInvalid = async (row: FlowInstanceVO) => {
 
 const handleView = (row: FlowInstanceVO) => {
   const routerJumpVo: RouterJumpVo = {
-    businessId: row.businessId,
+    businessId: String(row.businessId || ''),
     taskId: row.id,
     type: 'view',
     formCustom: (row as any).formCustom,
@@ -317,7 +317,7 @@ const normalizeVariableValue = (data: any) => {
 
 const handleInstanceVariable = async (row: FlowInstanceVO) => {
   currentInstanceId.value = row.id;
-  processDefinitionName.value = row.flowName;
+  processDefinitionName.value = row.flowName || '';
   variableVisible.value = true;
   variableLoading.value = true;
   form.value = {

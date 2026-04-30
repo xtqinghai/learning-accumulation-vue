@@ -1,13 +1,13 @@
 import request from '@/utils/request';
 import { FlowDefinitionQuery, definitionXmlVO, FlowDefinitionForm, FlowDefinitionVo } from '@/api/workflow/definition/types';
-import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
+import { toDataResult, toTableResult, type WorkflowTableResult } from '@/api/workflow/helper';
 
 /**
  * 获取流程定义列表
  * @param query 流程实例id
  * @returns
  */
-export const listDefinition = (query: FlowDefinitionQuery): AxiosPromise<FlowDefinitionVo[]> => {
+export const listDefinition = (query: FlowDefinitionQuery): Promise<WorkflowTableResult<FlowDefinitionVo>> => {
   return request({
     url: '/workflow/definition/list',
     method: 'get',
@@ -20,7 +20,7 @@ export const listDefinition = (query: FlowDefinitionQuery): AxiosPromise<FlowDef
  * @param query 流程实例id
  * @returns
  */
-export const unPublishList = (query: FlowDefinitionQuery): AxiosPromise<FlowDefinitionVo[]> => {
+export const unPublishList = (query: FlowDefinitionQuery): Promise<WorkflowTableResult<FlowDefinitionVo>> => {
   return request({
     url: '/workflow/definition/unPublishList',
     method: 'get',

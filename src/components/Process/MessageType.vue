@@ -1,98 +1,95 @@
 <template>
-  <el-dialog v-model="visible" :title="props.title" width="50%" draggable :before-close="cancel" center :close-on-click-modal="false">
-    <el-form v-loading="loading" ref="ruleFormRef" :model="form" :rules="rules" label-width="120px">
-      <el-form-item label="消息提醒" prop="messageType">
+  <el-dialog v-model="visible" :title="title" width="520px" draggable :before-close="handleCancel" :close-on-click-modal="false">
+    <el-form ref="formRef" v-loading="loading" :model="form" :rules="rules" label-width="100px">
+      <el-form-item label="提醒方式" prop="messageType">
         <el-checkbox-group v-model="form.messageType">
-          <el-checkbox value="1" name="type" disabled>站内信</el-checkbox>
-          <el-checkbox value="2" name="type">邮件</el-checkbox>
-          <el-checkbox value="3" name="type">短信</el-checkbox>
+          <el-checkbox value="1" disabled>站内信</el-checkbox>
+          <el-checkbox value="2">邮件</el-checkbox>
+          <el-checkbox value="3">短信</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
       <el-form-item label="消息内容" prop="message">
-        <el-input v-model="form.message" type="textarea" resize="none" />
+        <el-input v-model="form.message" type="textarea" :rows="4" resize="none" placeholder="请输入消息内容" />
       </el-form-item>
     </el-form>
+
     <template #footer>
-      <div class="dialog-footer" style="float: right; padding-bottom: 20px">
-        <el-button :disabled="buttonDisabled" type="primary" @click="submit(ruleFormRef)">确认</el-button>
-        <el-button :disabled="buttonDisabled" @click="cancel">取消</el-button>
-      </div>
+      <el-button :disabled="buttonDisabled" type="primary" @click="handleSubmit">确定</el-button>
+      <el-button :disabled="buttonDisabled" @click="handleCancel">取消</el-button>
     </template>
   </el-dialog>
 </template>
+
 <script setup lang="ts">
-import { ref } from 'vue';
-import { ComponentInternalInstance } from 'vue';
-import { ElForm, FormInstance } from 'element-plus';
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const emits = defineEmits(['submitCallback', 'cancelCallback']);
+import type { FormInstance, FormRules } from 'element-plus';
+
 const props = defineProps({
   title: {
     type: String,
     default: '提示'
   }
 });
-const ruleFormRef = ref<FormInstance>();
-//遮罩层
-const loading = ref(true);
+
+const emit = defineEmits<{
+  submitCallback: [payload: { message: string; messageType: string[]; taskIdList: Array<string | number> }];
+  cancelCallback: [];
+}>();
+
+const formRef = ref<FormInstance>();
 const visible = ref(false);
-const buttonDisabled = ref(true);
-const form = ref<Record<string, any>>({
-  message: undefined,
-  messageType: ['1']
+const loading = ref(false);
+const buttonDisabled = ref(false);
+
+const form = ref({
+  taskIdList: [] as Array<string | number>,
+  message: '',
+  messageType: ['1'] as string[]
 });
-const rules = reactive<Record<string, any>>({
-  messageType: [
-    {
-      required: true,
-      message: '请选择消息提醒',
-      trigger: 'change'
-    }
-  ],
-  message: [
-    {
-      required: true,
-      message: '请输入消息内容',
-      trigger: 'blur'
-    }
-  ]
-});
-//确认
-//打开弹窗
-const open = async () => {
+
+const rules: FormRules = {
+  messageType: [{ required: true, message: '请选择提醒方式', trigger: 'change' }],
+  message: [{ required: true, message: '请输入消息内容', trigger: 'blur' }]
+};
+
+const reset = () => {
+  form.value = {
+    taskIdList: [],
+    message: '',
+    messageType: ['1']
+  };
+  formRef.value?.clearValidate();
+};
+
+const open = () => {
   reset();
   visible.value = true;
   loading.value = false;
   buttonDisabled.value = false;
 };
-//关闭弹窗
-const close = async () => {
-  reset();
+
+const close = () => {
   visible.value = false;
+  reset();
 };
-const submit = async (formEl: FormInstance | undefined) => {
-  if (!formEl) return;
-  await formEl.validate((valid, fields) => {
-    if (valid) {
-      emits('submitCallback', form.value);
+
+const handleSubmit = async () => {
+  if (!formRef.value) {
+    return;
+  }
+  await formRef.value.validate((valid) => {
+    if (!valid) {
+      return;
     }
+    emit('submitCallback', { ...form.value, messageType: [...form.value.messageType] });
   });
 };
-//取消
-const cancel = async () => {
+
+const handleCancel = () => {
   visible.value = false;
   buttonDisabled.value = false;
-  emits('cancelCallback');
+  emit('cancelCallback');
 };
-//重置
-const reset = async () => {
-  form.value.taskIdList = [];
-  form.value.message = '';
-  form.value.messageType = ['1'];
-};
-/**
- * 对外暴露子组件方法
- */
+
 defineExpose({
   open,
   close

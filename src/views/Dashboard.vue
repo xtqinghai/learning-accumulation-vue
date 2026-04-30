@@ -1,748 +1,600 @@
 <template>
-  <div class="dashboard-container">
-    <!-- 顶部欢迎语 -->
-    <div class="welcome-section">
-      <h1 class="welcome-title">欢迎使用本管理系统</h1>
-      <p class="welcome-subtitle">该系统用于学习 Vue3 + SpringBoot3 + RBAC 权限体系</p>
-    </div>
+  <div class="page-container dashboard-page">
+    <section class="hero-panel">
+      <div class="hero-main">
+        <span class="hero-kicker">Integrated Engineering Workspace</span>
+        <h1>h-boot 集成练习与工程平台</h1>
+        <p>
+          以组件沉淀、工作流联动、算法接入和 AI 能力扩展为方向，构建一个既可练习、
+          又可继续工程化演进的统一平台。
+        </p>
+        <div class="hero-tags">
+          <span>工作流集成</span>
+          <span>组件化开发</span>
+          <span>数据与算法</span>
+          <span>AI Ready</span>
+        </div>
+      </div>
 
-    <!-- 关键指标卡片 -->
-    <div class="metrics-grid">
-      <div class="metric-card" v-for="(metric, index) in metrics" :key="index">
-        <div class="metric-icon" :style="{ backgroundColor: metric.color }">
-          <i :class="metric.icon"></i>
+      <div class="hero-side">
+        <div class="hero-side-card">
+          <span>当前阶段</span>
+          <strong>主框架统一优化</strong>
+        </div>
+        <div class="hero-side-card">
+          <span>下一方向</span>
+          <strong>工作流业务补全</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-grid">
+      <article
+        v-for="item in metrics"
+        :key="item.label"
+        class="metric-card"
+      >
+        <div class="metric-icon">
+          <el-icon :size="22">
+            <component :is="item.icon" />
+          </el-icon>
         </div>
         <div class="metric-content">
-          <div class="metric-value">{{ metric.value }}</div>
-          <div class="metric-label">{{ metric.label }}</div>
+          <strong>{{ item.value }}</strong>
+          <span>{{ item.label }}</span>
+          <p>{{ item.description }}</p>
         </div>
-      </div>
-    </div>
+      </article>
+    </section>
 
-    <!-- 主要内容区域 -->
-    <div class="content-grid">
-      <!-- 左侧列 -->
-      <div class="left-column">
-        <!-- 系统概况 -->
-        <el-card class="content-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">📊 系统概况</span>
-            </div>
-          </template>
-          <el-descriptions :column="1" border>
-            <el-descriptions-item label="系统名称">{{ systemInfo.name }}</el-descriptions-item>
-            <el-descriptions-item label="版本号">
-              <el-tag>{{ systemInfo.version }}</el-tag>
-            </el-descriptions-item>
-            <el-descriptions-item label="建设原因">
-              为学习和实践现代化Web技术栈，搭建一套完整的企业级后台管理系统
-            </el-descriptions-item>
-            <el-descriptions-item label="建设标准">
-              遵循RESTful API设计规范、前后端分离架构、RBAC权限管理体系
-            </el-descriptions-item>
-            <el-descriptions-item label="后端技术">{{ systemInfo.backend }}</el-descriptions-item>
-            <el-descriptions-item label="前端技术">{{ systemInfo.frontend }}</el-descriptions-item>
-            <el-descriptions-item label="最后启动时间">{{ systemInfo.startTime }}</el-descriptions-item>
-          </el-descriptions>
-        </el-card>
-
-        <!-- 技术栈表格 -->
-        <el-card class="content-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">🛠️ 技术栈</span>
-            </div>
-          </template>
-          <el-table :data="techStack" stripe border size="small">
-            <el-table-column prop="category" label="分类" width="100"></el-table-column>
-            <el-table-column prop="name" label="技术名称" width="150"></el-table-column>
-            <el-table-column prop="version" label="版本" width="100"></el-table-column>
-            <el-table-column prop="description" label="说明" show-overflow-tooltip></el-table-column>
-          </el-table>
-        </el-card>
-      </div>
-
-      <!-- 右侧列 -->
-      <div class="right-column">
-        <!-- 系统更新记录 -->
-        <el-card class="content-card">
-          <template #header>
-            <div class="card-header">
-              <span class="card-title">📝 更新记录</span>
-            </div>
-          </template>
-          <el-timeline>
-            <el-timeline-item
-              v-for="(item, index) in changelog"
-              :key="index"
-              :timestamp="item.date"
-              placement="top"
-              :type="item.type"
-            >
-              <p class="timeline-content">
-                <strong>{{ item.title }}</strong>
-              </p>
-              <p class="timeline-description">{{ item.desc }}</p>
-            </el-timeline-item>
-          </el-timeline>
-        </el-card>
-      </div>
-    </div>
-
-    <!-- 图表区域 -->
-    <div class="charts-grid">
-      <!-- 文章分类分布 -->
-      <el-card class="content-card">
+    <section class="dashboard-grid">
+      <el-card class="content-card" shadow="never">
         <template #header>
           <div class="card-header">
-            <span class="card-title">📈 文章分类分布</span>
+            <div>
+              <h3>平台能力结构</h3>
+              <p>按工程建设视角梳理当前技术栈和能力方向。</p>
+            </div>
           </div>
         </template>
-        <div ref="categoryChartRef" class="chart-container"></div>
+
+        <el-table :data="techStack" stripe>
+          <el-table-column prop="category" label="分类" width="110" />
+          <el-table-column prop="name" label="技术" min-width="160" />
+          <el-table-column prop="version" label="版本" width="110" />
+          <el-table-column prop="description" label="说明" min-width="240" show-overflow-tooltip />
+        </el-table>
       </el-card>
 
-      <!-- 发布趋势 -->
-      <el-card class="content-card">
+      <el-card class="content-card" shadow="never">
         <template #header>
           <div class="card-header">
-            <span class="card-title">📊 发布趋势</span>
+            <div>
+              <h3>近期建设重点</h3>
+              <p>优先解决平台可用性、业务连通性和后续扩展能力。</p>
+            </div>
+          </div>
+        </template>
+
+        <el-timeline class="timeline-list">
+          <el-timeline-item
+            v-for="item in milestones"
+            :key="item.title"
+            :timestamp="item.date"
+            :type="item.type"
+            placement="top"
+          >
+            <div class="timeline-item">
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.desc }}</p>
+            </div>
+          </el-timeline-item>
+        </el-timeline>
+      </el-card>
+    </section>
+
+    <section class="dashboard-grid">
+      <el-card class="content-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <div>
+              <h3>模块覆盖概览</h3>
+              <p>展示当前平台重点模块的建设关注度分布。</p>
+            </div>
+          </div>
+        </template>
+        <div ref="moduleChartRef" class="chart-container"></div>
+      </el-card>
+
+      <el-card class="content-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <div>
+              <h3>迭代优先级趋势</h3>
+              <p>体现近期更偏向基础能力、工作流与智能化接入。</p>
+            </div>
           </div>
         </template>
         <div ref="trendChartRef" class="chart-container"></div>
       </el-card>
-    </div>
+    </section>
 
-    <!-- 未来计划 -->
-    <el-card class="content-card">
+    <el-card class="content-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <span class="card-title">🚀 未来计划和目标</span>
+          <div>
+            <h3>路线与目标</h3>
+            <p>聚焦后续可直接落地的模块和平台能力建设项。</p>
+          </div>
         </div>
       </template>
-      <el-table :data="roadmap" stripe border>
-        <el-table-column prop="id" label="ID" width="60"></el-table-column>
-        <el-table-column prop="feature" label="功能特性" min-width="200"></el-table-column>
-        <el-table-column prop="category" label="分类" width="100">
+
+      <el-table :data="roadmap" stripe>
+        <el-table-column prop="feature" label="建设项" min-width="280" show-overflow-tooltip />
+        <el-table-column prop="category" label="分类" width="110">
           <template #default="{ row }">
-            <el-tag :type="getCategoryType(row.category)">{{ row.category }}</el-tag>
+            <el-tag :type="getCategoryType(row.category)">
+              {{ row.category }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="priority" label="优先级" width="150">
+        <el-table-column prop="priority" label="优先级" width="100" align="center" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
-            <el-rate
-              v-model="row.priority"
-              disabled
-              allow-half
-              score-template="{value} ★"
-            ></el-rate>
+            <el-tag :type="getStatusType(row.status)">
+              {{ row.status }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
-          <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)">{{ row.status }}</el-tag>
-          </template>
-        </el-table-column>
+        <el-table-column prop="description" label="说明" min-width="260" show-overflow-tooltip />
       </el-table>
     </el-card>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted, nextTick } from "vue";
-import * as echarts from "echarts";
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import * as echarts from 'echarts';
+import {
+  Connection,
+  Cpu,
+  DataAnalysis,
+  Promotion
+} from '@element-plus/icons-vue';
 
 defineOptions({
-  name: "AdminDashboard"
+  name: 'AdminDashboard'
 });
 
-// 系统信息
-const systemInfo = ref({
-  name: "h-boot 后台管理系统",
-  version: "v1.0.0",
-  backend: "Spring Boot 3 + Spring Security 6 + JWT",
-  frontend: "Vue3 + Vite + Element Plus + TypeScript + Pinia",
-  startTime: new Date().toLocaleString()
-});
-
-// 关键指标
-const metrics = ref([
+const metrics = [
   {
-    label: "文章总数",
-    value: "1,234",
-    icon: "el-icon-document",
-    color: "#409EFF"
+    label: '工程模块',
+    value: '12+',
+    description: '系统管理、工作流、代码生成等能力持续整合。',
+    icon: Connection
   },
   {
-    label: "注册用户",
-    value: "5,678",
-    icon: "el-icon-user",
-    color: "#67C26A"
+    label: '流程能力',
+    value: 'Warm-Flow',
+    description: '以业务流程驱动表单、任务、审批和实例联动。',
+    icon: Promotion
   },
   {
-    label: "浏览量",
-    value: "98,234",
-    icon: "el-icon-view",
-    color: "#85CE61"
+    label: '算法与 AI',
+    value: '预留扩展',
+    description: '面向服务接入、模型调用和规则决策演进。',
+    icon: Cpu
   },
   {
-    label: "评论数",
-    value: "2,345",
-    icon: "el-icon-chat-dot-square",
-    color: "#E6A23C"
+    label: '数据与可视化',
+    value: '可持续增强',
+    description: '适合沉淀数据分析、报表和工程监控能力。',
+    icon: DataAnalysis
   }
-]);
+];
 
-// 技术栈
-const techStack = ref([
+const techStack = [
+  { category: '后端', name: 'Spring Boot 3', version: '3.x', description: '承担核心业务、认证鉴权和接口服务能力。' },
+  { category: '后端', name: 'Spring Security', version: '6.x', description: '提供登录认证、权限控制和安全边界。' },
+  { category: '后端', name: 'Warm-Flow', version: '参考集成', description: '作为工作流能力参考，后续按本项目风格适配。' },
+  { category: '前端', name: 'Vue 3', version: '3.x', description: '负责主框架、组件组织和页面交互。' },
+  { category: '前端', name: 'Element Plus', version: '2.x', description: '提供企业后台基础组件能力。' },
+  { category: '前端', name: 'Pinia + Vite', version: '现代栈', description: '保证状态管理和工程构建的简洁性。' }
+];
+
+const milestones = [
   {
-    category: "后端",
-    name: "Spring Boot 3",
-    version: "3.x",
-    description: "现代Java应用开发框架"
+    date: '当前',
+    title: '主框架统一优化',
+    desc: '统一左侧菜单、头部、内容区、页面容器和响应式体验。',
+    type: 'primary' as const
   },
   {
-    category: "后端",
-    name: "Spring Security",
-    version: "6.x",
-    description: "企业级安全认证和授权框架"
+    date: '下一步',
+    title: '工作流业务功能补全',
+    desc: '补齐流程定义、实例、任务、审批等页面和交互能力。',
+    type: 'warning' as const
   },
   {
-    category: "后端",
-    name: "JWT",
-    version: "-",
-    description: "Token认证机制"
-  },
-  {
-    category: "后端",
-    name: "MyBatis Plus",
-    version: "3.x",
-    description: "ORM框架，简化数据库操作"
-  },
-  {
-    category: "前端",
-    name: "Vue 3",
-    version: "3.4+",
-    description: "渐进式JavaScript框架"
-  },
-  {
-    category: "前端",
-    name: "Vite",
-    version: "5.x",
-    description: "新一代前端构建工具"
-  },
-  {
-    category: "前端",
-    name: "Element Plus",
-    version: "2.x",
-    description: "Vue 3企业级UI组件库"
-  },
-  {
-    category: "前端",
-    name: "TypeScript",
-    version: "5.x",
-    description: "类型化JavaScript超集"
-  },
-  {
-    category: "前端",
-    name: "ECharts",
-    version: "5.x",
-    description: "数据可视化图表库"
-  },
-  {
-    category: "前端",
-    name: "Pinia",
-    version: "2.x",
-    description: "Vue 3状态管理库"
+    date: '后续',
+    title: '算法与 AI 接入',
+    desc: '为模型服务、规则分析、智能问答等能力预留统一入口。',
+    type: 'success' as const
   }
-]);
+];
 
-// 更新记录
-interface ChangelogItem {
-  date: string;
-  title: string;
-  desc: string;
-  type: "primary" | "success" | "warning" | "danger";
-}
-
-const changelog = ref<ChangelogItem[]>([
+const roadmap = [
   {
-    date: "2024-12-20",
-    title: "V1.0.0 正式发布",
-    desc: "系统正式上线，包含用户管理、角色权限等核心功能",
-    type: "success"
+    feature: '工作流菜单与任务功能补全',
+    category: '核心',
+    priority: 'P0',
+    status: '进行中',
+    description: '优先保证流程可发起、可审批、可追踪。'
   },
   {
-    date: "2024-12-15",
-    title: "功能增强",
-    desc: "新增登录日志、操作日志功能，支持详细的操作审计",
-    type: "primary"
+    feature: '统一页面容器和查询/表格风格',
+    category: '体验',
+    priority: 'P0',
+    status: '进行中',
+    description: '降低页面间风格差异，提升维护性。'
   },
   {
-    date: "2024-12-10",
-    title: "Bug修复",
-    desc: "修复文件上传模块中的路径问题，优化大文件上传性能",
-    type: "warning"
+    feature: '文件、组件、流程的公共能力沉淀',
+    category: '平台',
+    priority: 'P1',
+    status: '规划中',
+    description: '将高频能力抽象为可复用的业务组件。'
   },
   {
-    date: "2024-12-05",
-    title: "UI优化",
-    desc: "重构管理后台UI，提升用户体验和界面美观度",
-    type: "primary"
-  },
-  {
-    date: "2024-11-30",
-    title: "权限系统完成",
-    desc: "实现RBAC权限体系，支持细粒度权限控制",
-    type: "success"
+    feature: '算法服务与 AI 接口统一接入层',
+    category: '智能',
+    priority: 'P1',
+    status: '规划中',
+    description: '为后续模型调用、推理和辅助决策预留接口。'
   }
-]);
+];
 
-// 未来计划
-interface RoadmapItem {
-  id: number;
-  feature: string;
-  category: string;
-  priority: number;
-  status: string;
-}
-
-const roadmap = ref<RoadmapItem[]>([
-  {
-    id: 1,
-    feature: "文件上传/大文件分片上传本地 => MinIO存储",
-    category: "功能",
-    priority: 5,
-    status: "规划中"
-  },
-  {
-    id: 2,
-    feature: "数据管理模块 - 基础数据配置和导入导出",
-    category: "功能",
-    priority: 4.5,
-    status: "开发中"
-  },
-  {
-    id: 3,
-    feature: "LAS/WISS/FORM1文件解析",
-    category: "功能",
-    priority: 4,
-    status: "规划中"
-  },
-  {
-    id: 4,
-    feature: "复杂Excel模板配置和数据导入",
-    category: "功能",
-    priority: 4,
-    status: "规划中"
-  },
-  {
-    id: 5,
-    feature: "工作流引擎",
-    category: "核心",
-    priority: 5,
-    status: "规划中"
-  },
-  {
-    id: 6,
-    feature: "高级报表和数据大屏",
-    category: "功能",
-    priority: 4,
-    status: "规划中"
-  },
-  {
-    id: 7,
-    feature: "在线用户监控和管理",
-    category: "功能",
-    priority: 3.5,
-    status: "规划中"
-  },
-  {
-    id: 8,
-    feature: "防重复提交 + 接口幂等性",
-    category: "安全",
-    priority: 5,
-    status: "规划中"
-  },
-  {
-    id: 9,
-    feature: "菜单和按钮级别权限控制",
-    category: "安全",
-    priority: 4.5,
-    status: "开发中"
-  },
-  {
-    id: 10,
-    feature: "多租户支持",
-    category: "核心",
-    priority: 4,
-    status: "规划中"
-  },
-  {
-    id: 11,
-    feature: "前端主题切换（亮色/暗色模式）",
-    category: "功能",
-    priority: 3,
-    status: "规划中"
-  },{
-    id: 12,
-    feature: "集成AI",
-    category: "功能",
-    priority: 4,
-    status: "规划中"
-  },{
-    id: 13,
-    feature: "集成javaCPP",
-    category: "功能",
-    priority: 3,
-    status: "开发中"
-  }
-]);
-
-// Chart 引用
-const categoryChartRef = ref<HTMLElement>();
+const moduleChartRef = ref<HTMLElement>();
 const trendChartRef = ref<HTMLElement>();
 
-// 获取分类类型样式
-const getCategoryType = (category: string) => {
-  const types: Record<string, string> = {
-    核心: "danger",
-    功能: "primary",
-    安全: "warning"
-  };
-  return types[category] || "info";
-};
+let moduleChart: echarts.ECharts | null = null;
+let trendChart: echarts.ECharts | null = null;
 
-// 获取状态类型样式
-const getStatusType = (status: string) => {
-  const types: Record<string, string> = {
-    "规划中": "info",
-    "开发中": "warning",
-    "已完成": "success",
-    "暂停": "danger"
+function getCategoryType(category: string) {
+  const typeMap: Record<string, 'danger' | 'primary' | 'success' | 'warning' | 'info'> = {
+    核心: 'danger',
+    平台: 'primary',
+    体验: 'warning',
+    智能: 'success'
   };
-  return types[status] || "info";
-};
+  return typeMap[category] || 'info';
+}
 
-// 初始化图表
-const initCharts = () => {
-  // 文章分类分布饼图
-  const categoryChart = echarts.init(categoryChartRef.value);
-  const categoryOption = {
-    title: {
-      text: "",
-      left: "center"
-    },
-    tooltip: {
-      trigger: "item",
-      formatter: "{b}: {c} ({d}%)"
-    },
+function getStatusType(status: string) {
+  const typeMap: Record<string, 'success' | 'warning' | 'info'> = {
+    进行中: 'warning',
+    规划中: 'info',
+    已完成: 'success'
+  };
+  return typeMap[status] || 'info';
+}
+
+function initCharts() {
+  if (!moduleChartRef.value || !trendChartRef.value) {
+    return;
+  }
+
+  moduleChart = echarts.init(moduleChartRef.value);
+  trendChart = echarts.init(trendChartRef.value);
+
+  moduleChart.setOption({
+    tooltip: { trigger: 'item' },
     legend: {
-      orient: "vertical",
-      left: "left"
+      bottom: 0,
+      icon: 'circle'
     },
     series: [
       {
-        name: "文章分类",
-        type: "pie",
-        radius: "50%",
+        name: '模块分布',
+        type: 'pie',
+        radius: ['46%', '72%'],
+        center: ['50%', '44%'],
+        label: {
+          formatter: '{b}\n{d}%'
+        },
         data: [
-          { value: 335, name: "技术文章" },
-          { value: 310, name: "学习笔记" },
-          { value: 234, name: "项目分享" },
-          { value: 135, name: "生活随笔" },
-          { value: 220, name: "其他" }
-        ],
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: "rgba(0, 0, 0, 0.5)"
-          }
-        }
+          { value: 28, name: '系统管理' },
+          { value: 30, name: '工作流' },
+          { value: 16, name: '代码生成' },
+          { value: 14, name: '文件与数据' },
+          { value: 12, name: 'AI/算法预留' }
+        ]
       }
     ]
-  };
-  categoryChart.setOption(categoryOption);
+  });
 
-  // 发布趋势柱状图
-  const trendChart = echarts.init(trendChartRef.value);
-  const trendOption = {
-    title: {
-      text: "",
-      left: "center"
-    },
-    tooltip: {
-      trigger: "axis",
-      axisPointer: {
-        type: "shadow"
-      }
+  trendChart.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: {
+      left: 24,
+      right: 16,
+      top: 24,
+      bottom: 24,
+      containLabel: true
     },
     xAxis: {
-      type: "category",
-      data: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
+      type: 'category',
+      boundaryGap: false,
+      data: ['框架', '菜单', '流程', '任务', '表单', '算法', 'AI']
     },
     yAxis: {
-      type: "value"
+      type: 'value',
+      splitLine: {
+        lineStyle: { color: '#e5edf6' }
+      }
     },
     series: [
       {
-        data: [120, 200, 150, 80, 70, 110, 130, 145, 180, 170, 160, 190],
-        type: "bar",
-        itemStyle: {
+        data: [80, 86, 92, 88, 74, 60, 68],
+        type: 'line',
+        smooth: true,
+        symbolSize: 8,
+        lineStyle: {
+          width: 3,
+          color: '#2563eb'
+        },
+        areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "#83bff6" },
-            { offset: 0.5, color: "#188df0" },
-            { offset: 1, color: "#188df0" }
+            { offset: 0, color: 'rgba(37, 99, 235, 0.26)' },
+            { offset: 1, color: 'rgba(37, 99, 235, 0.02)' }
           ])
+        },
+        itemStyle: {
+          color: '#2563eb'
         }
       }
     ]
-  };
-  trendChart.setOption(trendOption);
+  });
+}
 
-  // 响应式调整
-  const handleResize = () => {
-    categoryChart.resize();
-    trendChart.resize();
-  };
-  window.addEventListener("resize", handleResize);
-};
+function handleResize() {
+  moduleChart?.resize();
+  trendChart?.resize();
+}
 
 onMounted(async () => {
   await nextTick();
   initCharts();
+  window.addEventListener('resize', handleResize);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleResize);
+  moduleChart?.dispose();
+  trendChart?.dispose();
+  moduleChart = null;
+  trendChart = null;
 });
 </script>
 
 <style scoped>
-.dashboard-container {
-  width: 100%;
-  padding: 20px;
-  background: #f5f7fa;
-  min-height: 100vh;
-  overflow-y: auto;
+.dashboard-page {
+  gap: 18px;
 }
 
-/* 欢迎区域 */
-.welcome-section {
-  margin-bottom: 30px;
-  padding: 30px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 12px;
-  color: white;
-  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+.hero-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 360px);
+  gap: 18px;
+  padding: 28px;
+  border: 1px solid rgba(191, 219, 254, 0.54);
+  border-radius: var(--app-radius-lg);
+  background:
+    radial-gradient(circle at top right, rgba(147, 197, 253, 0.26), transparent 24%),
+    linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+  box-shadow: var(--app-shadow-md);
 }
 
-.welcome-title {
-  font-size: 32px;
-  font-weight: 700;
-  margin: 0 0 10px 0;
-  letter-spacing: 0.5px;
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--app-primary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
-.welcome-subtitle {
-  font-size: 16px;
+.hero-main h1 {
+  margin: 14px 0 10px;
+  font-size: 34px;
+  line-height: 1.15;
+  color: var(--app-text);
+}
+
+.hero-main p {
+  max-width: 780px;
   margin: 0;
-  opacity: 0.9;
-  font-weight: 300;
+  color: var(--app-text-secondary);
+  font-size: 15px;
+  line-height: 1.9;
 }
 
-/* 指标卡片网格 */
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.hero-tags span {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+.hero-side {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+}
+
+.hero-side-card {
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.94);
+  box-shadow: var(--app-shadow-md);
+}
+
+.hero-side-card span {
+  display: block;
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 12px;
+}
+
+.hero-side-card strong {
+  display: block;
+  margin-top: 8px;
+  color: #ffffff;
+  font-size: 19px;
+}
+
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 30px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .metric-card {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
   display: flex;
-  align-items: center;
-  gap: 15px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
-}
-
-.metric-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--app-shadow-sm);
 }
 
 .metric-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 28px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--app-primary);
+  background: rgba(37, 99, 235, 0.08);
 }
 
 .metric-content {
-  flex: 1;
+  min-width: 0;
 }
 
-.metric-value {
-  font-size: 24px;
+.metric-content strong {
+  display: block;
+  color: var(--app-text);
+  font-size: 20px;
   font-weight: 700;
-  color: #303133;
-  line-height: 1.2;
 }
 
-.metric-label {
-  font-size: 13px;
-  color: #909399;
+.metric-content span {
+  display: block;
   margin-top: 4px;
+  color: var(--app-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* 内容网格 */
-.content-grid {
+.metric-content p {
+  margin: 8px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-bottom: 30px;
-}
-
-.left-column,
-.right-column {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.charts-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-bottom: 30px;
-}
-
-/* 内容卡片 */
-.content-card {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0;
 }
 
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.card-header h3 {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 18px;
+  font-weight: 700;
 }
 
-/* 图表容器 */
+.card-header p {
+  margin: 6px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+.timeline-list {
+  padding-right: 8px;
+}
+
+.timeline-item strong {
+  color: var(--app-text);
+  font-size: 15px;
+}
+
+.timeline-item p {
+  margin: 6px 0 0;
+  color: var(--app-text-secondary);
+  line-height: 1.75;
+}
+
 .chart-container {
   width: 100%;
-  height: 400px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 340px;
 }
 
-/* 时间轴样式优化 */
-.timeline-content {
-  margin: 0;
-  font-size: 15px;
-  color: #303133;
+@media (max-width: 1280px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.timeline-description {
-  margin: 5px 0 0 0;
-  font-size: 13px;
-  color: #909399;
-}
-
-/* 响应式设计 */
-@media (max-width: 1200px) {
-  .content-grid,
-  .charts-grid {
+@media (max-width: 992px) {
+  .hero-panel,
+  .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+
+  .hero-main h1 {
+    font-size: 28px;
   }
 }
 
 @media (max-width: 768px) {
-  .dashboard-container {
-    padding: 12px;
+  .hero-panel {
+    padding: 20px;
   }
 
   .metrics-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .welcome-section {
-    padding: 20px;
-    margin-bottom: 20px;
-  }
-
-  .welcome-title {
-    font-size: 24px;
-  }
-
-  .welcome-subtitle {
-    font-size: 14px;
-  }
-
-  .metric-card {
-    padding: 15px;
-  }
-
-  .metric-value {
-    font-size: 20px;
-  }
-
-  .metric-icon {
-    width: 50px;
-    height: 50px;
-    font-size: 24px;
+    grid-template-columns: 1fr;
   }
 
   .chart-container {
-    height: 300px;
+    height: 280px;
   }
-}
 
-/* Element Plus 组件定制 */
-:deep(.el-card__header) {
-  border-bottom: 1px solid #ebeef5;
-  padding: 18px;
-}
-
-:deep(.el-descriptions__body) {
-  padding: 0;
-}
-
-:deep(.el-timeline-item__wrapper) {
-  padding-left: 40px;
-}
-
-:deep(.el-table) {
-  font-size: 14px;
-}
-
-:deep(.el-table__header th) {
-  background-color: #f5f7fa;
-  font-weight: 600;
-}
-
-:deep(.el-tag) {
-  border-radius: 4px;
+  .hero-main h1 {
+    font-size: 24px;
+  }
 }
 </style>

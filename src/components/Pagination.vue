@@ -42,6 +42,25 @@ function handleSizeChange(pageSize: number) {
 .pagination-wrapper {
   display: flex;
   justify-content: flex-end;
+  width: 100%;
   margin-top: 16px;
+  overflow-x: auto;
+}
+
+.pagination-wrapper :deep(.el-pagination) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 10px;
+  min-width: fit-content;
+}
+
+@media (max-width: 768px) {
+  .pagination-wrapper {
+    justify-content: center;
+  }
+
+  .pagination-wrapper :deep(.el-pagination) {
+    justify-content: center;
+  }
 }
 </style>

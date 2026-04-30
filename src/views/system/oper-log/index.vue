@@ -56,7 +56,7 @@
         :data="pageData"
         highlight-current-row
         border
-        height="calc(100vh - 235px)"
+        max-height="calc(100vh - 235px)"
         @selection-change="handleSelectionChange"
       >
 <!--        <el-table-column type="selection" width="55" align="center" />-->
@@ -100,21 +100,23 @@
             key="operIp"
             label="操作IP"
             prop="operIp"
-            min-width="110"
+            min-width="140"
             align="center"
+            show-overflow-tooltip
           />
           <el-table-column
             key="operUrl"
             label="请求URL"
             prop="operUrl"
-            min-width="180"
+            min-width="210"
             align="center"
+            show-overflow-tooltip
           />
           <el-table-column
             key="operParam"
             label="请求参数"
             prop="operParam"
-            min-width="150"
+            min-width="220"
             align="center"
             show-overflow-tooltip
           />
@@ -122,7 +124,7 @@
             key="jsonResult"
             label="返回结果"
             prop="jsonResult"
-            min-width="150"
+            min-width="230"
             align="center"
             show-overflow-tooltip
           />

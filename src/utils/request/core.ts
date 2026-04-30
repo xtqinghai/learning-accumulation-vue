@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ElMessage } from 'element-plus';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import type { R } from './types';
 
@@ -8,35 +9,25 @@ const service = axios.create({
   headers: { 'Content-Type': 'application/json;charset=utf-8' }
 });
 
-/** 请求拦截 */
 service.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = localStorage.getItem('token');
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // FormData 时让浏览器自动处理 Content-Type
   if (config.data instanceof FormData) {
     delete config.headers['Content-Type'];
   }
   return config;
 });
 
-/** 响应拦截 */
 service.interceptors.response.use(
-  (response: AxiosResponse<R>) => {
-    // 二进制直接放行
-    // 二进制直接放行
-    if (
-      response.config.responseType === 'blob' ||
-      response.config.responseType === 'arraybuffer'
-    ) {
+  (response: AxiosResponse<any>) => {
+    if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
       return response;
     }
 
-    const payload = response.data;
-
-    // ✅ 处理空响应（如 204 No Content 或空 body）
+    const payload: any = response.data;
     if (!payload || payload === '') {
       return null;
     }

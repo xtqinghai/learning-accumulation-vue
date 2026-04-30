@@ -124,7 +124,7 @@ onMounted(getList)
 
     <!-- 列表 -->
     <el-card>
-      <el-table :data="tableData" border v-loading="loading" height="calc(100vh - 235px)">
+      <el-table :data="tableData" border v-loading="loading" max-height="calc(100vh - 235px)">
 
         <el-table-column type="index" width="50" />
 

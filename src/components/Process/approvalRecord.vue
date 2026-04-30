@@ -60,7 +60,7 @@ import { propTypes } from '@/utils/propTypes';
 import FlowChart from '@/components/Process/flowChart.vue';
 import DictTag from '@/components/DictTag.vue';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const proxy = getCurrentInstance()!.proxy as any;
 const { wf_task_status } = toRefs<any>(proxy?.useDict('wf_task_status'));
 
 const props = defineProps({
@@ -84,8 +84,8 @@ const init = async (businessId: string | number) => {
   insId.value = null;
 
   try {
-    const resp = await flowHisTaskList(businessId);
-    const detail = resp.data || {};
+    const resp: any = await flowHisTaskList(businessId);
+    const detail = resp.data || resp || {};
     historyList.value = Array.isArray(detail.list) ? detail.list : [];
     insId.value = detail.instanceId ?? null;
 
@@ -95,8 +95,8 @@ const init = async (businessId: string | number) => {
           item.attachmentList = [];
           return;
         }
-        const res = await getIds(item.ext);
-        item.attachmentList = res.data;
+        const res: any = await getIds(item.ext);
+        item.attachmentList = res.data || res || [];
       })
     );
   } finally {

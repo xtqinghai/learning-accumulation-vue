@@ -1,152 +1,180 @@
 <template>
-  <div class="layout-container">
-    <!-- ========== 侧边栏 ========== -->
-    <aside class="layout-sidebar" :class="{ 'is-collapsed': isCollapsed }">
+  <div class="layout-root">
+    <transition name="layout-fade">
+      <div
+        v-if="showSidebarMask"
+        class="layout-mask"
+        @click="appStore.closeSidebar()"
+      ></div>
+    </transition>
+
+    <aside
+      class="layout-sidebar"
+      :class="{
+        'is-collapsed': isCollapsed,
+        'is-mobile': appStore.isMobile,
+        'is-opened': showSidebar
+      }"
+    >
       <Sidebar />
     </aside>
 
-    <!-- ========== 主内容区域 ========== -->
     <main class="layout-main">
-      <!-- 顶部导航栏 -->
       <header class="layout-header">
         <Navbar />
       </header>
 
-      <!-- 内容容器 -->
       <section class="layout-content">
-        <!--
-          路由视图渲染
-          关键点：
-          1. 使用 slot 提供的 Component 和 route
-          2. key 使用 currentRoute.fullPath 确保路由变化时组件重新渲染
-          3. 暂时移除 keep-alive 和 transition 以确保稳定性
-        -->
-        <router-view v-slot="{ Component, route: currentRoute }">
-          <component
-            :is="Component"
-            v-if="Component"
-            :key="currentRoute.fullPath"
-          />
-        </router-view>
+        <div class="layout-page">
+          <router-view v-slot="{ Component, route: currentRoute }">
+            <component
+              :is="Component"
+              v-if="Component"
+              :key="currentRoute.fullPath"
+            />
+          </router-view>
+        </div>
       </section>
     </main>
   </div>
 </template>
 
 <script lang="ts" setup>
-/**
- * @description 主布局组件
- * @features 响应式侧边栏、页面缓存、路由过渡动画
- */
-import Sidebar from './components/Sidebar.vue';
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import Navbar from './components/Navbar.vue';
-import { computed } from 'vue';
+import Sidebar from './components/Sidebar.vue';
 import { useAppStore } from '@/store/app';
 
 defineOptions({ name: 'MainLayout' });
 
+const MOBILE_BREAKPOINT = 992;
+
 const appStore = useAppStore();
-const isCollapsed = computed(() => appStore.sidebarCollapsed);
+const route = useRoute();
+
+const isCollapsed = computed(() => !appStore.isMobile && appStore.sidebarCollapsed);
+const showSidebar = computed(() => (appStore.isMobile ? appStore.sidebarOpened : true));
+const showSidebarMask = computed(() => appStore.isMobile && appStore.sidebarOpened);
+
+function syncViewportState() {
+  appStore.setMobile(window.innerWidth < MOBILE_BREAKPOINT);
+}
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (appStore.isMobile) {
+      appStore.closeSidebar();
+    }
+  }
+);
+
+onMounted(() => {
+  syncViewportState();
+  window.addEventListener('resize', syncViewportState);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncViewportState);
+});
 </script>
 
 <style scoped>
-/* ==================== 布局容器 ==================== */
-.layout-container {
+.layout-root {
+  position: relative;
   display: flex;
-  height: 100vh;
-  width: 100vw;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  background: #f0f2f5;
-  contain: layout paint;
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.08), transparent 22%),
+    var(--app-bg);
 }
 
-/* ==================== 侧边栏 ==================== */
 .layout-sidebar {
-  width: 220px;
-  height: 100vh;
+  position: relative;
+  z-index: 20;
+  width: var(--sidebar-width);
   flex-shrink: 0;
-  transition: width 0.18s ease-out;
-  will-change: width;
-  contain: layout paint;
-  z-index: 100;
+  contain: layout paint style;
+  transform: translateZ(0);
+  transition: width 0.14s linear, transform 0.14s linear;
 }
 
 .layout-sidebar.is-collapsed {
-  width: 64px;
+  width: var(--sidebar-collapsed-width);
 }
 
-/* ==================== 主内容区 ==================== */
+.layout-sidebar.is-mobile {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(82vw, 288px);
+  transform: translateX(-100%);
+}
+
+.layout-sidebar.is-mobile.is-opened {
+  transform: translateX(0);
+}
+
 .layout-main {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
 }
 
-/* ==================== 顶部导航栏 ==================== */
 .layout-header {
-  flex-shrink: 0;
-  z-index: 99;
+  position: sticky;
+  top: 0;
+  z-index: 12;
 }
 
-/* ==================== 内容区域 ==================== */
 .layout-content {
   flex: 1;
-  padding: 0 20px;
+  min-height: 0;
   overflow: auto;
-  background: #f0f2f5;
+  padding: var(--content-padding);
 }
 
-/* 内容区域内的页面卡片样式（可选，建议在各页面组件中自行实现） */
-.layout-content > :deep(.page-container) {
-  background: #fff;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+.layout-page {
+  width: 100%;
+  max-width: var(--content-max-width);
+  min-height: 0;
+  margin: 0 auto;
 }
 
-/* ==================== 路由过渡动画 ==================== */
-.fade-slide-enter-active,
-.fade-slide-leave-active {
-  transition: all 0.25s ease;
+.layout-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
 }
 
-.fade-slide-enter-from {
+.layout-fade-enter-active,
+.layout-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.layout-fade-enter-from,
+.layout-fade-leave-to {
   opacity: 0;
-  transform: translateX(20px);
 }
 
-.fade-slide-leave-to {
-  opacity: 0;
-  transform: translateX(-20px);
-}
-
-/* ==================== 响应式适配 ==================== */
 @media (max-width: 992px) {
-  .layout-sidebar {
-    width: 64px;
-  }
-
   .layout-content {
-    padding: 16px;
+    padding-top: 14px;
   }
 }
 
 @media (max-width: 768px) {
-  .layout-sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    transform: translateX(-100%);
-  }
-
-  .layout-sidebar.is-visible {
-    transform: translateX(0);
-  }
-
   .layout-content {
-    padding: 12px;
+    padding-top: 10px;
   }
 }
 </style>

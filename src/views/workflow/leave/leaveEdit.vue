@@ -1,127 +1,88 @@
 <template>
   <div class="p-2">
-    <el-card shadow="never">
-      <!-- mode用于直接后端发起流程 不同接口实现方式可查看具体后端代码 -->
-      <!-- 默认前端发起 前端发起更多样性 比如可以选审批人 选抄送人 上传附件等等 后端发起需要用户自行编写代码传这些参数 -->
-      <approvalButton
-        @submitForm="submitForm"
-        @approvalVerifyOpen="approvalVerifyOpen"
-        @handleApprovalRecord="handleApprovalRecord"
-        :buttonLoading="buttonLoading"
-        :id="form.id"
-        :status="form.status"
-        :pageType="routeParams.type"
+    <el-card shadow="hover">
+      <ApprovalButton
+        :button-loading="buttonLoading"
+        :id="String(form.id || '')"
+        :status="form.status || ''"
+        :page-type="routeParams.type || ''"
         :mode="false"
+        @submit-form="submitForm"
+        @approval-verify-open="approvalVerifyOpen"
+        @handle-approval-record="handleApprovalRecord"
       />
     </el-card>
-    <el-card shadow="never" style="height: 78vh; overflow-y: auto">
-      <el-form ref="leaveFormRef" v-loading="loading" :disabled="routeParams.type === 'view'" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="流程定义" v-if="routeParams.type === 'add'">
-          <el-select v-model="flowCode" placeholder="选择流程定义" style="width: 100%">
+
+    <el-card shadow="hover" class="mt-2">
+      <el-form ref="leaveFormRef" v-loading="loading" :disabled="routeParams.type === 'view'" :model="form" :rules="rules" label-width="100px">
+        <el-form-item v-if="routeParams.type === 'add'" label="流程定义" prop="flowCode">
+          <el-select v-model="flowCode" class="w-full" placeholder="请选择流程定义">
             <el-option v-for="item in flowCodeOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="请假类型" prop="leaveType">
-          <el-select v-model="form.leaveType" placeholder="请选择请假类型" style="width: 100%">
-            <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select v-model="form.leaveType" class="w-full" placeholder="请选择请假类型">
+            <el-option v-for="item in leaveTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="请假时间" required>
           <el-date-picker
             v-model="leaveTime"
-            value-format="YYYY-MM-DD HH:mm:ss"
+            class="w-full"
             type="daterange"
-            range-separator="To"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            range-separator="至"
             start-placeholder="开始时间"
             end-placeholder="结束时间"
             :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
-            @change="changeLeaveTime()"
+            @change="changeLeaveTime"
           />
         </el-form-item>
         <el-form-item label="请假天数" prop="leaveDays">
-          <el-input v-model="form.leaveDays" disabled type="number" placeholder="请输入请假天数" />
+          <el-input v-model="form.leaveDays" disabled type="number" placeholder="系统自动计算" />
         </el-form-item>
         <el-form-item label="请假原因" prop="remark">
-          <el-input v-model="form.remark" type="textarea" :rows="3" placeholder="请输入请假原因" />
+          <el-input v-model="form.remark" type="textarea" :rows="4" placeholder="请输入请假原因" />
         </el-form-item>
       </el-form>
     </el-card>
-    <!-- 提交组件 -->
-    <submitVerify ref="submitVerifyRef" :task-variables="taskVariables" @submit-callback="submitCallback" />
-    <!-- 审批记录 -->
-    <approvalRecord ref="approvalRecordRef" />
+
+    <SubmitVerify ref="submitVerifyRef" :task-variables="taskVariables" @submit-callback="submitCallback" />
+    <ApprovalRecord ref="approvalRecordRef" />
   </div>
 </template>
 
 <script setup name="Leave" lang="ts">
 import { addLeave, getLeave, submitAndFlowStart, updateLeave } from '@/api/workflow/leave';
-import { LeaveForm, LeaveQuery, LeaveVO } from '@/api/workflow/leave/types';
+import { listDefinition } from '@/api/workflow/definition';
+import type { LeaveForm, LeaveQuery } from '@/api/workflow/leave/types';
+import type { FlowDefinitionQuery } from '@/api/workflow/definition/types';
 import { startWorkFlow } from '@/api/workflow/task';
 import SubmitVerify from '@/components/Process/submitVerify.vue';
 import ApprovalRecord from '@/components/Process/approvalRecord.vue';
 import ApprovalButton from '@/components/Process/approvalButton.vue';
-import { AxiosResponse } from 'axios';
-import { StartProcessBo } from '@/api/workflow/workflowCommon/types';
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+import type { StartProcessBo } from '@/api/workflow/workflowCommon/types';
+import type { FormInstance } from 'element-plus';
 
-const buttonLoading = ref(false);
-const loading = ref(true);
-const leaveTime = ref<Array<string>>([]);
-//路由参数
+const proxy = getCurrentInstance()!.proxy as any;
+
 const routeParams = ref<Record<string, any>>({});
-const options = [
-  {
-    value: '1',
-    label: '事假'
-  },
-  {
-    value: '2',
-    label: '调休'
-  },
-  {
-    value: '3',
-    label: '病假'
-  },
-  {
-    value: '4',
-    label: '婚假'
-  }
-];
-const flowCodeOptions = [
-  {
-    value: 'leave1',
-    label: '请假申请-普通'
-  },
-  {
-    value: 'leave2',
-    label: '请假申请-排他网关'
-  },
-  {
-    value: 'leave3',
-    label: '请假申请-并行网关'
-  },
-  {
-    value: 'leave4',
-    label: '请假申请-会签'
-  },
-  {
-    value: 'leave5',
-    label: '请假申请-并行会签网关'
-  },
-  {
-    value: 'leave6',
-    label: '请假申请-排他并行会签'
-  }
-];
-// 自定义流程可不选择 直接填写flowCode 例如 'leave1'
-const flowCode = ref<string>('leave1');
+const buttonLoading = ref(false);
+const loading = ref(false);
+const leaveTime = ref<string[]>([]);
+const flowCode = ref('');
+const flowCodeOptions = ref<Array<{ label: string; value: string }>>([]);
 
-//提交组件
+const leaveTypeOptions = [
+  { value: '1', label: '事假' },
+  { value: '2', label: '调休' },
+  { value: '3', label: '病假' },
+  { value: '4', label: '婚假' }
+];
+
 const submitVerifyRef = ref<InstanceType<typeof SubmitVerify>>();
-//审批记录组件
 const approvalRecordRef = ref<InstanceType<typeof ApprovalRecord>>();
-
-const leaveFormRef = ref<ElFormInstance>();
+const leaveFormRef = ref<FormInstance>();
 
 const submitFormData = ref<StartProcessBo>({
   businessId: '',
@@ -129,9 +90,8 @@ const submitFormData = ref<StartProcessBo>({
   variables: {},
   bizExt: {}
 });
-const taskVariables = ref<Record<string, any>>({});
-const bizExt = ref<Record<string, any>>({});
 
+const taskVariables = ref<Record<string, any>>({});
 const initFormData: LeaveForm = {
   id: undefined,
   leaveType: undefined,
@@ -141,25 +101,22 @@ const initFormData: LeaveForm = {
   remark: undefined,
   status: undefined
 };
+
 const data = reactive<PageData<LeaveForm, LeaveQuery>>({
   form: { ...initFormData },
   queryParams: {
     pageNum: 1,
-    pageSize: 10,
-    startLeaveDays: undefined,
-    endLeaveDays: undefined
+    pageSize: 10
   },
   rules: {
-    id: [{ required: true, message: '主键不能为空', trigger: 'blur' }],
-    leaveType: [{ required: true, message: '请假类型不能为空', trigger: 'blur' }],
-    leaveTime: [{ required: true, message: '请假时间不能为空', trigger: 'blur' }],
-    leaveDays: [{ required: true, message: '请假天数不能为空', trigger: 'blur' }]
+    leaveType: [{ required: true, message: '请选择请假类型', trigger: 'change' }],
+    leaveDays: [{ required: true, message: '请假天数不能为空', trigger: 'blur' }],
+    remark: [{ required: true, message: '请输入请假原因', trigger: 'blur' }]
   }
 });
 
 const { form, rules } = toRefs(data);
 
-/** 表单重置 */
 const reset = () => {
   form.value = { ...initFormData };
   leaveTime.value = [];
@@ -167,120 +124,131 @@ const reset = () => {
 };
 
 const changeLeaveTime = () => {
+  if (!leaveTime.value?.length) {
+    form.value.leaveDays = undefined;
+    return;
+  }
   const startDate = new Date(leaveTime.value[0]).getTime();
   const endDate = new Date(leaveTime.value[1]).getTime();
   const diffInMilliseconds = endDate - startDate;
   form.value.leaveDays = Math.floor(diffInMilliseconds / (1000 * 60 * 60 * 24)) + 1;
 };
-/** 获取详情 */
-const getInfo = () => {
-  loading.value = true;
-  buttonLoading.value = false;
-  nextTick(async () => {
-    const res = await getLeave(routeParams.value.id);
-    Object.assign(form.value, res.data);
-    leaveTime.value = [];
-    leaveTime.value.push(form.value.startDate);
-    leaveTime.value.push(form.value.endDate);
-    loading.value = false;
-    buttonLoading.value = false;
-  });
+
+const loadFlowCodeOptions = async () => {
+  const params: FlowDefinitionQuery = {
+    pageNum: 1,
+    pageSize: 100,
+    flowCode: undefined,
+    flowName: undefined,
+    category: undefined
+  };
+  const res = await listDefinition(params);
+  flowCodeOptions.value = (res.rows || [])
+    .filter((item: any) => String(item.formPath || '').includes('/workflow/leaveEdit/index'))
+    .map((item: any) => ({
+      label: `${item.flowName}(${item.flowCode})`,
+      value: String(item.flowCode || '')
+    }));
+  if (!flowCode.value && flowCodeOptions.value.length) {
+    flowCode.value = flowCodeOptions.value[0].value;
+  }
 };
 
-/** 提交按钮 */
-const submitForm = (status: string, mode: boolean) => {
-  if (leaveTime.value.length === 0) {
+const getInfo = async () => {
+  loading.value = true;
+  try {
+    const res = await getLeave(routeParams.value.id);
+    Object.assign(form.value, res.data || {});
+    leaveTime.value = [String(form.value.startDate || ''), String(form.value.endDate || '')].filter(Boolean);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const submitForm = async (status: string, mode: boolean) => {
+  if (!leaveTime.value.length) {
     proxy?.$modal.msgError('请假时间不能为空');
     return;
   }
-  try {
-    leaveFormRef.value?.validate(async (valid: boolean) => {
-      form.value.startDate = leaveTime.value[0];
-      form.value.endDate = leaveTime.value[1];
-      if (valid) {
-        buttonLoading.value = true;
-        // 设置后端发起和不等于草稿状态 直接走流程发起
-        if (mode && status != 'draft') {
-          const res = await submitAndFlowStart(form.value).finally(() => (buttonLoading.value = false));
-          form.value = res.data;
-          buttonLoading.value = false;
-          proxy?.$modal.msgSuccess('操作成功');
-          proxy.$tab.closePage(proxy.$route);
-          proxy.$router.go(-1);
-        } else {
-          let res;
-          if (form.value.id) {
-            res = await updateLeave(form.value).finally(() => (buttonLoading.value = false));
-          } else {
-            res = await addLeave(form.value).finally(() => (buttonLoading.value = false));
-          }
-          form.value = res.data;
-          if (status === 'draft') {
-            buttonLoading.value = false;
-            proxy?.$modal.msgSuccess('暂存成功');
-            proxy.$tab.closePage(proxy.$route);
-            proxy.$router.go(-1);
-          } else {
-            await handleStartWorkFlow(res.data);
-          }
-        }
+  if (!leaveFormRef.value) {
+    return;
+  }
+  await leaveFormRef.value.validate(async (valid: boolean) => {
+    if (!valid) {
+      return;
+    }
+    form.value.startDate = leaveTime.value[0];
+    form.value.endDate = leaveTime.value[1];
+    buttonLoading.value = true;
+    try {
+      if (mode && status !== 'draft') {
+        const res = await submitAndFlowStart(form.value);
+        form.value = res.data;
+        proxy?.$modal.msgSuccess('操作成功');
+        proxy.$tab.closePage(proxy.$route);
+        proxy.$router.go(-1);
+        return;
       }
-    });
-  } finally {
-    buttonLoading.value = false;
+
+      const res = form.value.id ? await updateLeave(form.value) : await addLeave(form.value);
+      form.value = res.data;
+
+      if (status === 'draft') {
+        proxy?.$modal.msgSuccess('暂存成功');
+        proxy.$tab.closePage(proxy.$route);
+        proxy.$router.go(-1);
+        return;
+      }
+
+      await handleStartWorkFlow(res.data);
+    } finally {
+      buttonLoading.value = false;
+    }
+  });
+};
+
+const handleStartWorkFlow = async (leaveData: LeaveForm) => {
+  if (!flowCode.value) {
+    proxy?.$modal.msgError('请选择流程定义');
+    return;
+  }
+  submitFormData.value.flowCode = flowCode.value;
+  submitFormData.value.businessId = String(leaveData.id || '');
+  taskVariables.value = {
+    leaveDays: leaveData.leaveDays,
+    userList: ['1', '3', '4']
+  };
+  submitFormData.value.variables = taskVariables.value;
+  submitFormData.value.bizExt = {
+    businessTitle: '请假申请',
+    businessCode: leaveData.applyCode
+  };
+
+  const resp = await startWorkFlow(submitFormData.value);
+  submitVerifyRef.value?.openDialog(resp.data.taskId);
+};
+
+const handleApprovalRecord = () => {
+  if (form.value.id) {
+    approvalRecordRef.value?.init(form.value.id);
   }
 };
 
-//提交申请
-const handleStartWorkFlow = async (data: LeaveForm) => {
-  try {
-    submitFormData.value.flowCode = flowCode.value;
-    submitFormData.value.businessId = data.id;
-    //流程变量
-    taskVariables.value = {
-      // leave2/6 使用的流程变量
-      leaveDays: data.leaveDays,
-      // leave4/5 使用的流程变量
-      userList: ['1', '3', '4']
-    };
-    //流程实例业务扩展字段
-    bizExt.value = {
-      businessTitle: '请假申请',
-      businessCode: data.applyCode
-    };
-    submitFormData.value.variables = taskVariables.value;
-    submitFormData.value.bizExt = bizExt.value;
-    const resp = await startWorkFlow(submitFormData.value);
-    if (submitVerifyRef.value) {
-      buttonLoading.value = false;
-      submitVerifyRef.value.openDialog(resp.data.taskId);
-    }
-  } finally {
-    buttonLoading.value = false;
-  }
-};
-//审批记录
-const handleApprovalRecord = () => {
-  approvalRecordRef.value.init(form.value.id);
-};
-//提交回调
 const submitCallback = async () => {
   await proxy.$tab.closePage(proxy.$route);
   proxy.$router.go(-1);
 };
-//审批
-const approvalVerifyOpen = async () => {
-  submitVerifyRef.value.openDialog(routeParams.value.taskId);
+
+const approvalVerifyOpen = () => {
+  submitVerifyRef.value?.openDialog(routeParams.value.taskId);
 };
 
-onMounted(() => {
-  nextTick(async () => {
-    routeParams.value = proxy.$route.query;
-    reset();
-    loading.value = false;
-    if (routeParams.value.type === 'update' || routeParams.value.type === 'view' || routeParams.value.type === 'approval') {
-      getInfo();
-    }
-  });
+onMounted(async () => {
+  routeParams.value = proxy.$route.query;
+  reset();
+  await loadFlowCodeOptions();
+  if (['update', 'view', 'approval'].includes(String(routeParams.value.type))) {
+    await getInfo();
+  }
 });
 </script>

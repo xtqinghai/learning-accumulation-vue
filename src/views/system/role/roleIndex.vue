@@ -17,7 +17,7 @@
         </el-form>
       </el-card>
     <el-card>
-      <el-table :data="tableData.records" border style="width: 100%" height="calc(100vh - 235px)">
+      <el-table :data="tableData.records" border style="width: 100%" max-height="calc(100vh - 235px)">
         <el-table-column type="index" width="50" />
         <el-table-column prop="name" label="角色名称" />
         <el-table-column prop="code" label="角色编码" />

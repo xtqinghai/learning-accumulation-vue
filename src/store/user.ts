@@ -6,6 +6,8 @@ import { defineStore } from 'pinia';
 import { loginApi, meApi } from '@/api/auth';
 import type { LoginResp, LoginMe } from '@/api/auth';
 import router, { resetRouter } from '@/router';
+import { useMenuStore } from '@/store/menu';
+import { removeToken, setToken, syncWarmFlowToken } from '@/utils/auth';
 
 // ==================== 类型定义 ====================
 /** 用户信息 */
@@ -91,7 +93,7 @@ export const useUserStore = defineStore('user', {
         this.menus = data.menus || [];
         
         // 持久化 Token
-        localStorage.setItem('token', data.token);
+        setToken(data.token);
         
         // 构建权限集合
         this.buildPermissions();
@@ -115,6 +117,7 @@ export const useUserStore = defineStore('user', {
         const payload = resp.data;
         
         this.user = payload.user;
+        syncWarmFlowToken(this.token);
         
         // 更新权限
         const perms: string[] = payload.permissions || [];
@@ -190,14 +193,17 @@ export const useUserStore = defineStore('user', {
      * @description 清除所有用户状态并跳转登录页
      */
     logout() {
+      const menuStore = useMenuStore();
+
       // 清除状态
       this.token = '';
       this.user = null;
       this.menus = [];
       this.permissions.clear();
+      menuStore.clearMenus();
       
       // 清除持久化数据
-      localStorage.removeItem('token');
+      removeToken();
       
       // 重置路由状态
       resetRouter();

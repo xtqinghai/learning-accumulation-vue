@@ -44,7 +44,7 @@
         :data="pageData"
         highlight-current-row
         border
-        height="calc(100vh - 235px)"
+        max-height="calc(100vh - 235px)"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />

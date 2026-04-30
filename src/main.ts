@@ -31,7 +31,7 @@ const dictFallbacks: DictMap = {
   wf_business_status: [
     { label: '已撤销', value: 'cancel', elTagType: 'danger' },
     { label: '草稿', value: 'draft', elTagType: 'info' },
-    { label: '待审核', value: 'waiting', elTagType: 'warning' },
+    { label: '待审批', value: 'waiting', elTagType: 'warning' },
     { label: '已完成', value: 'finish', elTagType: 'success' },
     { label: '已作废', value: 'invalid', elTagType: 'danger' },
     { label: '已退回', value: 'back', elTagType: 'danger' },
@@ -40,7 +40,7 @@ const dictFallbacks: DictMap = {
   wf_task_status: [
     { label: '撤销', value: 'cancel', elTagType: 'danger' },
     { label: '通过', value: 'pass', elTagType: 'success' },
-    { label: '待审核', value: 'waiting', elTagType: 'warning' },
+    { label: '待审批', value: 'waiting', elTagType: 'warning' },
     { label: '作废', value: 'invalid', elTagType: 'danger' },
     { label: '退回', value: 'back', elTagType: 'danger' },
     { label: '终止', value: 'termination', elTagType: 'danger' },
@@ -71,8 +71,9 @@ async function fetchDict(type: string): Promise<DictDataOption[]> {
     dictCache.set(
       type,
       listDictData(type)
-        .then((data: any[]) => {
-          const options = normalizeDictOptions(Array.isArray(data) ? data : []);
+        .then((response: any) => {
+          const source = Array.isArray(response) ? response : response?.data ?? [];
+          const options = normalizeDictOptions(Array.isArray(source) ? source : []);
           return options.length ? options : getFallbackDict(type);
         })
         .catch(() => getFallbackDict(type))
