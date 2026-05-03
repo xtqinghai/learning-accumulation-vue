@@ -82,10 +82,12 @@ defineExpose({
 <style scoped>
 .design-page {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: calc(100vh - 84px);
+  min-height: 720px;
   overflow: hidden;
   background: #f8fafc;
+  border-radius: 12px;
 }
 
 .design-iframe {
@@ -97,7 +99,7 @@ defineExpose({
 }
 
 .back-button {
-  position: fixed;
+  position: absolute;
   top: 16px;
   left: 18px;
   z-index: 10;

@@ -231,7 +231,7 @@ const handleStartWorkFlow = async (leaveData: LeaveForm) => {
     leaveDays,
     day: leaveDays,
     flag: leaveDays,
-    userList: ['1', '3', '4']
+    needGeneralManagerApproval: leaveDays > 3
   };
   submitFormData.value.variables = taskVariables.value;
   submitFormData.value.bizExt = {
