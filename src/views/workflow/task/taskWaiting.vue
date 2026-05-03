@@ -134,7 +134,8 @@ const handleOpen = (row: FlowTaskVO) => {
     taskId: row.id,
     type: 'approval',
     formCustom: row.formCustom || '',
-    formPath: row.formPath || ''
+    formPath: row.formPath || '',
+    tabTitle: `审批-${row.businessCode || row.businessId || row.id}`
   };
   workflowCommon.routerJump(routerJumpVo, proxy);
 };

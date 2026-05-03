@@ -86,7 +86,7 @@
                 <el-tag v-else type="danger">已失效</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="操作" align="center" width="320" fixed="right">
+            <el-table-column label="操作" align="center" width="350" fixed="right">
               <template #default="{ row }">
                 <el-button link type="primary" icon="Edit" @click="handleUpdate(row)">编辑</el-button>
                 <el-button link type="danger" icon="Delete" @click="handleDelete(row)">删除</el-button>
@@ -443,7 +443,8 @@ const design = (row: FlowDefinitionVo) => {
       definitionId: row.id,
       disabled: false,
       activeName: activeName.value,
-      returnPath: proxy.$route.fullPath
+      returnPath: proxy.$route.fullPath,
+      tabTitle: `流程设计-${row.flowName || row.flowCode || row.id}`
     }
   });
 };
@@ -455,7 +456,8 @@ const designView = (row: FlowDefinitionVo) => {
       definitionId: row.id,
       disabled: true,
       activeName: activeName.value,
-      returnPath: proxy.$route.fullPath
+      returnPath: proxy.$route.fullPath,
+      tabTitle: `流程查看-${row.flowName || row.flowCode || row.id}`
     }
   });
 };

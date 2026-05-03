@@ -47,8 +47,9 @@ function open(definitionId: string | number | undefined, disabled?: boolean) {
 
 function close() {
   const returnPath = proxy.$route.query.returnPath as string | undefined;
+  proxy.$tab.closePage(proxy.$route);
   if (returnPath) {
-    proxy.$router.replace(returnPath);
+    proxy.$router.push(returnPath);
     return;
   }
   if (window.history.length > 1) {

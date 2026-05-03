@@ -193,7 +193,8 @@ const handleOpen = (row: FlowInstanceVO, type: string) => {
     taskId: row.id,
     type,
     formCustom: row.formCustom || '',
-    formPath: row.formPath || ''
+    formPath: row.formPath || '',
+    tabTitle: `${type === 'approval' ? '审批' : '查看'}-${row.businessCode || row.businessId || row.id}`
   };
   workflowCommon.routerJump(routerJumpVo, proxy);
 };

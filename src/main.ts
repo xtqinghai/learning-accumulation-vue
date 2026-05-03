@@ -13,6 +13,7 @@ import permission from './directives/permission';
 import { addDateRange } from './utils/ruoyi';
 import { listDictData } from './api/sys/dict';
 import { download as requestDownload } from './utils/request';
+import { buildTabFullPath, TAB_CLOSE_EVENT } from './utils/tab';
 
 type DictMap = Record<string, DictDataOption[]>;
 
@@ -113,27 +114,27 @@ const modal = {
 };
 
 const tab = {
-  async closePage(route?: { path?: string }) {
-    const currentPath = route?.path || router.currentRoute.value.path;
-    if (currentPath.startsWith('/workflow/')) {
-      const segments = currentPath.split('/').filter(Boolean);
-      if (segments.length >= 2) {
-        await router.push(`/${segments[0]}/${segments[1]}`);
-        return;
-      }
+  async closePage(route?: { path?: string; query?: Record<string, any> }) {
+    const currentRoute = route || router.currentRoute.value;
+    window.dispatchEvent(
+      new CustomEvent(TAB_CLOSE_EVENT, {
+        detail: {
+          fullPath: buildTabFullPath(currentRoute)
+        }
+      })
+    );
+  },
+  async closeOpenPage(target?: any) {
+    await this.closePage();
+    if (target) {
+      await router.push(target);
+      return;
     }
     if (window.history.length > 1) {
       router.back();
       return;
     }
     await router.push('/');
-  },
-  async closeOpenPage(target?: any) {
-    if (target) {
-      await router.push(target);
-      return;
-    }
-    await this.closePage();
   }
 };
 

@@ -86,8 +86,8 @@
         <el-tab-pane label="首页" name="/" :closable="false" />
         <el-tab-pane
           v-for="tab in visitedTabs"
-          :key="tab.path"
-          :name="tab.path"
+          :key="tab.key"
+          :name="tab.key"
           :label="tab.title"
           :closable="true"
         />
@@ -127,7 +127,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter, type RouteLocationNormalized } from 'vue-router';
+import { useRoute, useRouter, type RouteLocationNormalized, type RouteLocationRaw } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
 import type { DropdownInstance } from 'element-plus';
 import {
@@ -143,8 +143,20 @@ import {
 } from '@element-plus/icons-vue';
 import { useAppStore } from '@/store/app';
 import { useUserStore } from '@/store/user';
+import { buildTabFullPath, TAB_CLOSE_EVENT } from '@/utils/tab';
 
 defineOptions({ name: 'NavbarBar' });
+
+type TabItem = {
+  key: string;
+  fullPath: string;
+  title: string;
+};
+
+type CloseTabDetail = {
+  fullPath?: string;
+  fallback?: RouteLocationRaw;
+};
 
 const appStore = useAppStore();
 const userStore = useUserStore();
@@ -152,8 +164,9 @@ const router = useRouter();
 const route = useRoute();
 
 const contextMenuRef = ref<DropdownInstance>();
-const currentContextTab = ref<{ path: string; title: string }>({
-  path: '/',
+const currentContextTab = ref<TabItem>({
+  key: '/',
+  fullPath: '/',
   title: '首页'
 });
 const virtualTrigger = ref({
@@ -168,8 +181,8 @@ const virtualTrigger = ref({
     height: 0
   })
 });
-const visitedTabs = ref<Array<{ path: string; title: string }>>([]);
-const activeTab = ref(route.path || '/');
+const visitedTabs = ref<TabItem[]>([]);
+const activeTab = ref(buildTabFullPath(route));
 const isFullscreen = ref(Boolean(document.fullscreenElement));
 
 const breadcrumbs = computed(() => {
@@ -192,33 +205,48 @@ const displayName = computed(() => userStore.userInfo?.nickname || userStore.use
 const userInitial = computed(() => displayName.value.charAt(0).toUpperCase() || 'U');
 
 function addTab(currentRoute: RouteLocationNormalized) {
-  const { path, meta } = currentRoute;
-  const title = meta?.title ? String(meta.title) : '';
+  const { path, meta, query } = currentRoute;
+  const key = buildTabFullPath(currentRoute);
+  const title = query.tabTitle ? String(query.tabTitle) : meta?.title ? String(meta.title) : '';
 
   if (path === '/' || title === '首页' || !title) {
     return;
   }
 
-  if (!visitedTabs.value.some((tab) => tab.path === path)) {
-    visitedTabs.value.push({ path, title });
-  }
-}
-
-function handleTabRemove(tabPath: string) {
-  if (tabPath === '/') {
+  const existingTab = visitedTabs.value.find((tab) => tab.key === key);
+  if (existingTab) {
+    existingTab.fullPath = currentRoute.fullPath;
+    existingTab.title = title;
     return;
   }
 
-  visitedTabs.value = visitedTabs.value.filter((tab) => tab.path !== tabPath);
-  if (activeTab.value === tabPath) {
-    const target = visitedTabs.value.at(-1)?.path || '/';
-    activeTab.value = target;
+  visitedTabs.value.push({
+    key,
+    fullPath: currentRoute.fullPath,
+    title
+  });
+}
+
+function handleTabRemove(tabKey: string) {
+  if (tabKey === '/') {
+    return;
+  }
+
+  const nextTabs = visitedTabs.value.filter((tab) => tab.key !== tabKey);
+  const currentIndex = visitedTabs.value.findIndex((tab) => tab.key === tabKey);
+  const fallbackTab = nextTabs[currentIndex - 1] || nextTabs[currentIndex] || nextTabs.at(-1);
+
+  visitedTabs.value = nextTabs;
+  if (activeTab.value === tabKey) {
+    const target = fallbackTab?.fullPath || '/';
+    activeTab.value = fallbackTab?.key || '/';
     router.push(target);
   }
 }
 
 function handleTabClick(tab: { props: { name: string } }) {
-  router.push(tab.props.name);
+  const target = visitedTabs.value.find((item) => item.key === tab.props.name);
+  router.push(target?.fullPath || tab.props.name);
 }
 
 function handleRightClick(event: MouseEvent) {
@@ -227,9 +255,9 @@ function handleRightClick(event: MouseEvent) {
     return;
   }
 
-  const tabPath = tabNode.getAttribute('aria-controls')?.replace('pane-', '') || '/';
+  const tabKey = tabNode.getAttribute('aria-controls')?.replace('pane-', '') || '/';
   currentContextTab.value =
-    visitedTabs.value.find((tab) => tab.path === tabPath) || { path: '/', title: '首页' };
+    visitedTabs.value.find((tab) => tab.key === tabKey) || { key: '/', fullPath: '/', title: '首页' };
 
   virtualTrigger.value.getBoundingClientRect = () => ({
     x: event.clientX,
@@ -246,25 +274,38 @@ function handleRightClick(event: MouseEvent) {
 }
 
 function handleContextCommand(command: string) {
-  const { path } = currentContextTab.value;
+  const { key, fullPath } = currentContextTab.value;
 
   switch (command) {
     case 'refresh':
       refreshCurrentTab();
       break;
     case 'close':
-      handleTabRemove(path);
+      handleTabRemove(key);
       break;
     case 'close-others':
-      visitedTabs.value = visitedTabs.value.filter((tab) => tab.path === path);
-      activeTab.value = path;
-      router.push(path);
+      visitedTabs.value = visitedTabs.value.filter((tab) => tab.key === key);
+      activeTab.value = key;
+      router.push(fullPath);
       break;
     case 'close-all':
       visitedTabs.value = [];
       activeTab.value = '/';
       router.push('/');
       break;
+  }
+}
+
+function handleProgrammaticClose(event: Event) {
+  const detail = (event as CustomEvent<CloseTabDetail>).detail || {};
+  const tabKey = detail.fullPath || buildTabFullPath(router.currentRoute.value);
+  if (tabKey === '/') {
+    return;
+  }
+
+  visitedTabs.value = visitedTabs.value.filter((tab) => tab.key !== tabKey);
+  if (activeTab.value === tabKey && detail.fallback) {
+    router.push(detail.fallback);
   }
 }
 
@@ -314,21 +355,22 @@ function handleFullscreenChange() {
 }
 
 watch(
-  () => route.path,
-  (newPath) => {
-    activeTab.value = newPath;
+  () => route.fullPath,
+  () => {
+    activeTab.value = buildTabFullPath(route);
     addTab(route);
   },
   { immediate: true }
 );
 
 onMounted(() => {
-  addTab(route);
   document.addEventListener('fullscreenchange', handleFullscreenChange);
+  window.addEventListener(TAB_CLOSE_EVENT, handleProgrammaticClose as EventListener);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  window.removeEventListener(TAB_CLOSE_EVENT, handleProgrammaticClose as EventListener);
 });
 </script>
 

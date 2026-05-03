@@ -67,7 +67,7 @@
             </div>
             <div class="security-badge">
               <span class="security-dot"></span>
-              <span>安全校验已启用</span>
+              <span>启用安全校验</span>
             </div>
           </div>
 
@@ -76,7 +76,7 @@
             type="info"
             :closable="false"
             show-icon
-            title="登录前需完成字符校验，连续失败过多会短暂锁定提交。"
+            title="登录前需完成字符校验，连续失败过多会短暂锁定。"
           />
 
           <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="login-form">

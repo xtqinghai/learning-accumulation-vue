@@ -54,7 +54,7 @@
           </template>
         </el-table-column>
         <el-table-column label="备注" prop="remark" align="center" min-width="180" show-overflow-tooltip />
-        <el-table-column label="操作" align="center" width="140" fixed="right">
+        <el-table-column label="操作" align="center" width="150" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" icon="Edit" @click="handleUpdate(row)">编辑</el-button>
             <el-button link type="danger" icon="Delete" @click="handleDelete(row)">删除</el-button>

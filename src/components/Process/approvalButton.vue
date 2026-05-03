@@ -45,7 +45,12 @@ const submitButtonShow = computed(() => {
 const approvalButtonShow = computed(() => props.pageType === 'approval' && props.status === 'waiting');
 
 const goBack = () => {
+  const returnPath = proxy?.$route?.query?.returnPath;
   proxy?.$tab?.closePage(proxy.$route);
+  if (returnPath) {
+    proxy?.$router?.push(String(returnPath));
+    return;
+  }
   proxy?.$router?.go(-1);
 };
 </script>

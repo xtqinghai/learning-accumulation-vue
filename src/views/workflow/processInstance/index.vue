@@ -302,7 +302,8 @@ const handleView = (row: FlowInstanceVO) => {
     taskId: row.id,
     type: 'view',
     formCustom: (row as any).formCustom,
-    formPath: (row as any).formPath
+    formPath: (row as any).formPath,
+    tabTitle: `查看-${row.businessCode || row.businessId || row.id}`
   };
   workflowCommon.routerJump(routerJumpVo, proxy);
 };

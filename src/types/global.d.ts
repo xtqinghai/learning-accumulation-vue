@@ -174,7 +174,7 @@ declare module '@vue/runtime-core' {
       msgError: (content: string) => void;
     };
     $tab: {
-      closePage: (route?: { path?: string }) => Promise<void>;
+      closePage: (route?: { path?: string; query?: Record<string, any> }) => Promise<void>;
       closeOpenPage: (target?: any) => Promise<void>;
     };
     useDict: (...types: string[]) => Record<string, DictDataOption[]>;

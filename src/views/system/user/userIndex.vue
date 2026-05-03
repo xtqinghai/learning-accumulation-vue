@@ -1,101 +1,258 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { listUser, deleteUser, resetPwd } from '@/api/sys/user'
-import UserForm from './UserForm.vue'
-import { ElMessageBox, ElMessage } from 'element-plus'
+import { computed, onMounted, ref } from 'vue';
+import { listUser, deleteUser, resetPwd } from '@/api/sys/user';
+import { getDeptTree } from '@/api/sys/dept.ts';
+import PostAPI from '@/api/sys/post';
+import UserForm from './UserForm.vue';
+import { ElMessageBox, ElMessage } from 'element-plus';
 
-const loading = ref(false)// 在 script setup 中添加以下接口定义
-interface UserItem {
-  id: number
-  username: string
-  nickname: string
-  mobile: string
-  email: string
-  deptName: string
-  status: number
-  // 可根据实际返回字段补充更多属性
-}
+type UserItem = {
+  id: number;
+  username: string;
+  nickname: string;
+  mobile: string;
+  email: string;
+  deptId?: number;
+  deptName?: string;
+  postId?: number;
+  postName?: string;
+  roleName?: string;
+  status: number;
+};
 
-const tableData = ref<UserItem[]>([])
-const total = ref(0)
+type DeptNode = {
+  id: number;
+  parentId: number;
+  name: string;
+  deptLeader?: number | null;
+  children?: DeptNode[];
+};
+
+type PostNode = {
+  id: number;
+  deptId?: number;
+  postName?: string;
+};
+
+type TreeNode = {
+  treeKey: string;
+  nodeType: 'dept' | 'post' | 'user';
+  id?: number;
+  parentId?: number;
+  deptId?: number;
+  postId?: number;
+  displayName: string;
+  username?: string;
+  mobile?: string;
+  email?: string;
+  roleName?: string;
+  status?: number;
+  isLeader?: boolean;
+  children?: TreeNode[];
+};
+
+const loading = ref(false);
+const total = ref(0);
+const deptTree = ref<DeptNode[]>([]);
+const deptFlat = ref<DeptNode[]>([]);
+const postList = ref<PostNode[]>([]);
+const userList = ref<UserItem[]>([]);
 
 const queryParams = ref({
   pageNum: 1,
-  pageSize: 10,
+  pageSize: 500,
   username: '',
   mobile: '',
   email: '',
   status: ''
-})
+});
 
-const formRef = ref()
+const formRef = ref();
+
+const flattenDeptTree = (nodes: DeptNode[], bucket: DeptNode[] = []) => {
+  nodes.forEach((node) => {
+    bucket.push(node);
+    if (node.children?.length) {
+      flattenDeptTree(node.children, bucket);
+    }
+  });
+  return bucket;
+};
+
+const treeData = computed<TreeNode[]>(() => {
+  const deptNodeMap = new Map<number, TreeNode>();
+
+  deptFlat.value.forEach((dept) => {
+    deptNodeMap.set(dept.id, {
+      treeKey: `dept-${dept.id}`,
+      nodeType: 'dept',
+      id: dept.id,
+      deptId: dept.id,
+      parentId: dept.parentId,
+      displayName: dept.name,
+      children: []
+    });
+  });
+
+  deptFlat.value.forEach((dept) => {
+    if (dept.parentId && dept.parentId !== 0) {
+      const parent = deptNodeMap.get(dept.parentId);
+      const current = deptNodeMap.get(dept.id);
+      if (parent && current) {
+        parent.children?.push(current);
+      }
+    }
+  });
+
+  const postNodeMap = new Map<string, TreeNode>();
+  postList.value.forEach((post) => {
+    if (!post.deptId) {
+      return;
+    }
+    const deptNode = deptNodeMap.get(post.deptId);
+    if (!deptNode) {
+      return;
+    }
+    const postNode: TreeNode = {
+      treeKey: `post-${post.id}`,
+      nodeType: 'post',
+      id: post.id,
+      deptId: post.deptId,
+      postId: post.id,
+      displayName: String(post.postName || '未命名岗位'),
+      children: []
+    };
+    postNodeMap.set(`${post.deptId}-${post.id}`, postNode);
+    deptNode.children?.push(postNode);
+  });
+
+  userList.value.forEach((user) => {
+    const deptInfo = deptFlat.value.find((item) => item.id === Number(user.deptId));
+    const isLeader = deptInfo?.deptLeader === user.id;
+    const userNode: TreeNode = {
+      treeKey: `user-${user.id}`,
+      nodeType: 'user',
+      id: user.id,
+      deptId: user.deptId,
+      postId: user.postId,
+      displayName: user.nickname || user.username,
+      username: user.username,
+      mobile: user.mobile,
+      email: user.email,
+      roleName: user.roleName,
+      status: user.status,
+      isLeader,
+      children: []
+    };
+
+    const postNode = postNodeMap.get(`${user.deptId}-${user.postId}`);
+    if (postNode) {
+      postNode.children?.push(userNode);
+      return;
+    }
+
+    const deptNode = deptNodeMap.get(Number(user.deptId));
+    if (deptNode) {
+      deptNode.children?.push(userNode);
+    }
+  });
+
+  deptNodeMap.forEach((node) => {
+    node.children?.sort((a, b) => {
+      if (a.nodeType !== b.nodeType) {
+        const order = { dept: 0, post: 1, user: 2 };
+        return order[a.nodeType] - order[b.nodeType];
+      }
+      if (a.nodeType === 'user' && b.nodeType === 'user') {
+        if (a.isLeader && !b.isLeader) return -1;
+        if (!a.isLeader && b.isLeader) return 1;
+      }
+      return a.displayName.localeCompare(b.displayName, 'zh-CN');
+    });
+  });
+
+  return deptTree.value
+    .map((dept) => deptNodeMap.get(dept.id))
+    .filter((item): item is TreeNode => Boolean(item));
+});
+
+const loadDeptTree = async () => {
+  const data = await getDeptTree();
+  deptTree.value = data;
+  deptFlat.value = flattenDeptTree(data, []);
+};
+
+const loadPosts = async () => {
+  const data = await PostAPI.getPage({ pageNum: 1, pageSize: 500 });
+  postList.value = data.records || [];
+};
 
 const getList = async () => {
-  loading.value = true
+  loading.value = true;
   try {
-    const data = await listUser(queryParams.value)
-    console.log("data")
-    console.log(data)
-    tableData.value = data.records
-    total.value = data.total
+    const data = await listUser(queryParams.value);
+    userList.value = data.records || [];
+    total.value = data.total || 0;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 const handleSearch = () => {
-  queryParams.value.pageNum = 1
-  getList()
-}
+  queryParams.value.pageNum = 1;
+  getList();
+};
 
 const handleReset = () => {
   queryParams.value = {
     pageNum: 1,
-    pageSize: 10,
+    pageSize: 500,
     username: '',
     mobile: '',
+    email: '',
     status: ''
-  }
-  getList()
-}
+  };
+  getList();
+};
 
 const handleAdd = () => {
-  formRef.value.open('add')
-}
+  formRef.value.open('add');
+};
 
 const handleEdit = (row: UserItem) => {
-  formRef.value.open('edit', row.id)
-}
+  formRef.value.open('edit', row.id);
+};
 
 const handleDelete = (row: UserItem) => {
-  ElMessageBox.confirm(`确认删除用户 “${row.username}” ?`, '提示', {
+  ElMessageBox.confirm(`确认删除用户“${row.username}”吗？`, '提示', {
     type: 'warning'
   }).then(async () => {
-    await deleteUser(row.id)
-    ElMessage.success('删除成功')
-    await getList()
-  })
-}
+    await deleteUser(row.id);
+    ElMessage.success('删除成功');
+    await getList();
+  });
+};
 
 const handleResetPwd = (row: UserItem) => {
   ElMessageBox.confirm(`确认重置用户 ${row.username} 的密码？`, '提示', {
     type: 'warning'
   }).then(async () => {
-    await resetPwd(row.id)
-    ElMessage.success('密码已重置')
-  })
-}
+    await resetPwd(row.id);
+    ElMessage.success('密码已重置');
+  });
+};
 
-onMounted(getList)
+onMounted(async () => {
+  await loadDeptTree();
+  await loadPosts();
+  await getList();
+});
 </script>
 
 <template>
   <div class="page-container">
-
-    <!-- 搜索区域 -->
-    <el-card class="mb-2" style="margin-bottom: 6px;height: 70px;">
+    <el-card class="mb-2" style="margin-bottom: 6px; min-height: 70px;">
       <el-form :inline="true" :model="queryParams">
-
         <el-form-item label="用户名">
           <el-input v-model="queryParams.username" placeholder="用户名" />
         </el-form-item>
@@ -114,60 +271,115 @@ onMounted(getList)
         <el-form-item>
           <el-button type="primary" @click="handleSearch">查询</el-button>
           <el-button @click="handleReset">重置</el-button>
-          <!-- 操作按钮 -->
           <el-button type="success" @click="handleAdd">新增用户</el-button>
-          <el-text class="mx-1" type="warning">目前用户与组织机构1=1，用户与岗位1=1(有userPost关系表)，用户与角色1=1(有userRole关系表)</el-text>
         </el-form-item>
-
       </el-form>
     </el-card>
 
-    <!-- 列表 -->
     <el-card>
-      <el-table :data="tableData" border v-loading="loading" max-height="calc(100vh - 235px)">
-
-        <el-table-column type="index" width="50" />
-
-        <el-table-column prop="username" label="用户名" />
-        <el-table-column prop="nickname" label="昵称" />
-        <el-table-column prop="mobile" label="手机号" />
-        <el-table-column prop="email" label="邮箱" />
-        <el-table-column prop="deptName" label="部门" />
-        <el-table-column prop="postName" label="岗位" />
-        <el-table-column prop="roleName" label="角色" />
-
-        <el-table-column prop="status" label="状态">
+      <el-table
+        :data="treeData"
+        border
+        row-key="treeKey"
+        default-expand-all
+        :tree-props="{ children: 'children' }"
+        v-loading="loading"
+        max-height="calc(100vh - 235px)"
+      >
+        <el-table-column label="组织/岗位/人员" min-width="320">
           <template #default="{ row }">
-            <el-tag type="success" v-if="row.status === 1">正常</el-tag>
-            <el-tag type="danger" v-else>禁用</el-tag>
+            <div class="tree-name-cell" :class="`tree-level-${row.nodeType}`">
+              <el-tag v-if="row.nodeType === 'dept'" type="primary">部门</el-tag>
+              <el-tag v-else-if="row.nodeType === 'post'" type="success">岗位</el-tag>
+              <el-tag v-else :type="row.isLeader ? 'warning' : 'info'">{{ row.isLeader ? '负责人' : '人员' }}</el-tag>
+              <span class="tree-indent" />
+              <span>{{ row.displayName }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="用户名" min-width="140" align="center">
+          <template #default="{ row }">
+            <span>{{ row.nodeType === 'user' ? row.username : '-' }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="手机号" min-width="140" align="center">
+          <template #default="{ row }">
+            <span>{{ row.nodeType === 'user' ? row.mobile || '-' : '-' }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="邮箱" min-width="180" align="center">
+          <template #default="{ row }">
+            <span>{{ row.nodeType === 'user' ? row.email || '-' : '-' }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="角色" min-width="180" align="center">
+          <template #default="{ row }">
+            <span>{{ row.nodeType === 'user' ? row.roleName || '-' : '-' }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="状态" width="120" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.nodeType !== 'user'" type="info">组织节点</el-tag>
+            <el-tag v-else :type="row.status === 1 ? 'success' : 'danger'">
+              {{ row.status === 1 ? '正常' : '禁用' }}
+            </el-tag>
           </template>
         </el-table-column>
 
         <el-table-column label="操作" width="260">
           <template #default="{ row }">
-            <el-button text type="primary" @click="handleEdit(row)">编辑</el-button>
-            <el-button text type="danger" @click="handleDelete(row)">删除</el-button>
-            <el-button text type="warning" @click="handleResetPwd(row)">重置密码</el-button>
+            <template v-if="row.nodeType === 'user'">
+              <el-button text type="primary" @click="handleEdit(row)">编辑</el-button>
+              <el-button text type="danger" @click="handleDelete(row)">删除</el-button>
+              <el-button text type="warning" @click="handleResetPwd(row)">重置密码</el-button>
+            </template>
           </template>
         </el-table-column>
-
       </el-table>
-
-      <!-- 分页 -->
-      <el-pagination
-        v-model:total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        :size="queryParams.pageSize"
-        :disabled="disabled"
-        :background="background"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="(val)=>{queryParams.pageSize=val;getList();}"
-        @current-change="(val)=>{queryParams.pageNum=val;getList();}"
-      />
     </el-card>
 
-    <!-- 弹窗 -->
     <UserForm ref="formRef" @refresh="getList" />
   </div>
 </template>
+
+<style scoped>
+.tree-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tree-indent {
+  display: inline-block;
+  width: 0;
+  height: 20px;
+}
+
+.tree-level-dept {
+  padding-left: 0;
+  font-weight: 600;
+}
+
+.tree-level-post {
+  padding-left: 24px;
+}
+
+.tree-level-post .tree-indent {
+  width: 18px;
+  border-left: 2px solid #dbe5f1;
+}
+
+.tree-level-user {
+  padding-left: 48px;
+}
+
+.tree-level-user .tree-indent {
+  width: 18px;
+  border-left: 2px solid #cfd8e3;
+}
+</style>

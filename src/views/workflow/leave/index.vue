@@ -1,5 +1,11 @@
 <template>
   <div class="p-2">
+    <el-alert class="mb-[10px]" type="info" :closable="false">
+      <template #title>
+        请假测试说明：点击“发起请假”填写并提交；提交后到“我的待办”处理审核；“我发起的”可查看自己提交的流程。
+      </template>
+    </el-alert>
+
     <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
@@ -23,7 +29,13 @@
       <template #header>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+            <el-button type="primary" plain icon="Plus" @click="handleAdd">发起请假</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="success" plain icon="Edit" @click="goTaskWaiting">我的待办</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="info" plain icon="Document" @click="goMyDocument">我发起的</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button>
@@ -42,12 +54,12 @@
         </el-table-column>
         <el-table-column label="开始时间" align="center" prop="startDate" width="140">
           <template #default="{ row }">
-            <span>{{ proxy.parseTime(row.startDate, '{y}-{m}-{d}') }}</span>
+            <span>{{ parseTime(row.startDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
         <el-table-column label="结束时间" align="center" prop="endDate" width="140">
           <template #default="{ row }">
-            <span>{{ proxy.parseTime(row.endDate, '{y}-{m}-{d}') }}</span>
+            <span>{{ parseTime(row.endDate, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
         <el-table-column label="请假天数" align="center" prop="leaveDays" width="100" />
@@ -72,11 +84,12 @@
   </div>
 </template>
 
-<script setup name="Leave" lang="ts">
+<script setup name="LeaveList" lang="ts">
 import { delLeave, listLeave } from '@/api/workflow/leave';
 import { cancelProcessApply } from '@/api/workflow/instance';
 import type { LeaveForm, LeaveQuery, LeaveVO } from '@/api/workflow/leave/types';
 import type { FormInstance } from 'element-plus';
+import { parseTime } from '@/utils/ruoyi';
 
 const proxy = getCurrentInstance()!.proxy as any;
 const { wf_business_status } = toRefs<any>(proxy?.useDict('wf_business_status'));
@@ -135,33 +148,44 @@ const handleSelectionChange = (selection: LeaveVO[]) => {
 };
 
 const handleAdd = () => {
-  proxy.$tab.closePage(proxy.$route);
   proxy.$router.push({
     path: '/workflow/leaveEdit/index',
     query: {
-      type: 'add'
+      type: 'add',
+      returnPath: proxy.$route.fullPath,
+      tabTitle: '发起请假'
     }
   });
 };
 
+const goTaskWaiting = () => {
+  proxy.$router.push('/taskWaiting');
+};
+
+const goMyDocument = () => {
+  proxy.$router.push('/myDocument');
+};
+
 const handleUpdate = (row: LeaveVO) => {
-  proxy.$tab.closePage(proxy.$route);
   proxy.$router.push({
     path: '/workflow/leaveEdit/index',
     query: {
       id: row.id,
-      type: 'update'
+      type: 'update',
+      returnPath: proxy.$route.fullPath,
+      tabTitle: `编辑请假-${row.applyCode || row.id}`
     }
   });
 };
 
 const handleView = (row: LeaveVO) => {
-  proxy.$tab.closePage(proxy.$route);
   proxy.$router.push({
     path: '/workflow/leaveEdit/index',
     query: {
       id: row.id,
-      type: 'view'
+      type: 'view',
+      returnPath: proxy.$route.fullPath,
+      tabTitle: `查看请假-${row.applyCode || row.id}`
     }
   });
 };

@@ -52,7 +52,7 @@
   </div>
 </template>
 
-<script setup name="Leave" lang="ts">
+<script setup name="LeaveEdit" lang="ts">
 import { addLeave, getLeave, submitAndFlowStart, updateLeave } from '@/api/workflow/leave';
 import { listDefinition } from '@/api/workflow/definition';
 import type { LeaveForm, LeaveQuery } from '@/api/workflow/leave/types';
@@ -116,6 +116,20 @@ const data = reactive<PageData<LeaveForm, LeaveQuery>>({
 });
 
 const { form, rules } = toRefs(data);
+
+const goBack = async () => {
+  const returnPath = routeParams.value.returnPath;
+  await proxy.$tab.closePage(proxy.$route);
+  if (returnPath) {
+    await proxy.$router.push(String(returnPath));
+    return;
+  }
+  if (window.history.length > 1) {
+    proxy.$router.go(-1);
+    return;
+  }
+  await proxy.$router.push('/leaveEdit/index');
+};
 
 const reset = () => {
   form.value = { ...initFormData };
@@ -185,8 +199,7 @@ const submitForm = async (status: string, mode: boolean) => {
         const res = await submitAndFlowStart(form.value);
         form.value = res.data;
         proxy?.$modal.msgSuccess('操作成功');
-        proxy.$tab.closePage(proxy.$route);
-        proxy.$router.go(-1);
+        await goBack();
         return;
       }
 
@@ -195,8 +208,7 @@ const submitForm = async (status: string, mode: boolean) => {
 
       if (status === 'draft') {
         proxy?.$modal.msgSuccess('暂存成功');
-        proxy.$tab.closePage(proxy.$route);
-        proxy.$router.go(-1);
+        await goBack();
         return;
       }
 
@@ -214,8 +226,11 @@ const handleStartWorkFlow = async (leaveData: LeaveForm) => {
   }
   submitFormData.value.flowCode = flowCode.value;
   submitFormData.value.businessId = String(leaveData.id || '');
+  const leaveDays = Number(leaveData.leaveDays || 0);
   taskVariables.value = {
-    leaveDays: leaveData.leaveDays,
+    leaveDays,
+    day: leaveDays,
+    flag: leaveDays,
     userList: ['1', '3', '4']
   };
   submitFormData.value.variables = taskVariables.value;
@@ -235,8 +250,7 @@ const handleApprovalRecord = () => {
 };
 
 const submitCallback = async () => {
-  await proxy.$tab.closePage(proxy.$route);
-  proxy.$router.go(-1);
+  await goBack();
 };
 
 const approvalVerifyOpen = () => {

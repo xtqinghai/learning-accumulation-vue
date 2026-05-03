@@ -28,6 +28,12 @@ const staticRoutes: RouteRecordRaw[] = [
         name: 'Dashboard',
         component: () => import('@/views/Dashboard.vue'),
         meta: { title: '首页', icon: 'Odometer' }
+      },
+      {
+        path: '/workflow/leaveEdit/index',
+        name: 'WorkflowLeaveEdit',
+        component: () => import('@/views/workflow/leave/leaveEdit.vue'),
+        meta: { title: '请假申请', hidden: true }
       }
     ]
   },

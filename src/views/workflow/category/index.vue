@@ -39,9 +39,9 @@
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
       >
         <el-table-column label="分类名称" prop="categoryName" min-width="220" />
-        <el-table-column label="排序" align="center" prop="orderNum" width="100" />
-        <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
-        <el-table-column label="操作" align="center" width="180" fixed="right">
+        <el-table-column label="排序" align="center" prop="orderNum"  />
+        <el-table-column label="创建时间" align="center" prop="createTime"  />
+        <el-table-column label="操作" align="center" width="280" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" icon="Edit" @click="handleUpdate(row)">编辑</el-button>
             <el-button link type="primary" icon="Plus" @click="handleAdd(row)">新增</el-button>
