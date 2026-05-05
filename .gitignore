@@ -34,3 +34,16 @@ coverage
 
 # Vitest
 __screenshots__/
+
+# Generated local transpile artifacts
+src/**/*.vue.js
+src/**/*.js.map
+
+# Generated alongside TypeScript sources in this project
+src/main.js
+src/api/**/*.js
+src/router/**/*.js
+src/store/**/*.js
+src/stores/**/*.js
+src/types/**/*.js
+src/utils/**/*.js
