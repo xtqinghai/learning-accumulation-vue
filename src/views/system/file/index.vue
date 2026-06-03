@@ -198,7 +198,7 @@ defineOptions({
   inheritAttrs: false,
 });
 
-import FileAPI, { FilePageVO, FileForm, FilePageQuery } from "@/api/sys/file-api";
+import FileAPI, { FilePageVO, FileForm, FilePageQuery } from "@/api/system/file-api";
 import FileUploadBatch from './FileUploadBatch.vue'
 
 const queryFormRef = ref();

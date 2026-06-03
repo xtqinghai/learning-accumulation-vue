@@ -20,7 +20,7 @@ import {
   getRoleList as listRole,
   saveRoleMenus as assignUserRoles,
   getRoleMenuIds as getUserRoleIds
-} from '@/api/sys/role'
+} from '@/api/system/role'
 
 const props = defineProps({
   visible: Boolean,

@@ -50,7 +50,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { deleteMenu, getMenuTree } from '@/api/sys/menu'
+import { deleteMenu, getMenuTree } from '@/api/system/menu'
 import MenuForm from './MenuForm.vue'
 
 // 定义菜单项类型

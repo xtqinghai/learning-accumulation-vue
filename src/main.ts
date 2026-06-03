@@ -11,7 +11,7 @@ import App from './App.vue';
 import router from './router';
 import permission from './directives/permission';
 import { addDateRange } from './utils/ruoyi';
-import { listDictData } from './api/sys/dict';
+import { listDictData } from './api/system/dict';
 import { download as requestDownload } from './utils/request';
 import { buildTabFullPath, TAB_CLOSE_EVENT } from './utils/tab';
 

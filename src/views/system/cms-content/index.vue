@@ -315,13 +315,13 @@ import '@wangeditor/editor/dist/css/style.css'
 import type { IDomEditor } from '@wangeditor/editor'
 
 import SparkMD5 from 'spark-md5'
-import { upload as directUpload } from '@/utils/request/upload.ts'
+import { upload as directUpload } from '@/utils/request/upload'
 
 import CmsContentAPI, {
   CmsContentPageVO,
   CmsContentForm,
   CmsContentPageQuery
-} from "@/api/sys/cms-content-api"
+} from "@/api/system/cms-content-api"
 
 defineOptions({
   name: "CmsContent",

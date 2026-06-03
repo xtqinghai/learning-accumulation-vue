@@ -19,8 +19,8 @@
 <script setup lang="ts">
 import { ref, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getRoleMenuIds, saveRoleMenus } from '@/api/sys/role'
-import { getMenuTree } from '@/api/sys/menu'
+import { getRoleMenuIds, saveRoleMenus } from '@/api/system/role'
+import { getMenuTree } from '@/api/system/menu'
 
 /* =========================
    state

@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
-import { listDictData } from '@/api/sys/dict.ts'
+import { listDictData } from '@/api/system/dict'
 import { ElMessage } from 'element-plus'
 
 interface Props {

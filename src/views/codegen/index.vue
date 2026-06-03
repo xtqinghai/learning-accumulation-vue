@@ -542,8 +542,8 @@ import GeneratorAPI, {
 } from "@/api/codegen/codegen-api";
 import { ElLoading } from "element-plus";
 
-import { listDictType as DictAPI } from '@/api/sys/dict'
-import { getMenuTree as MenuAPI } from '@/api/sys/menu'
+import { listDictType as DictAPI } from '@/api/system/dict'
+import { getMenuTree as MenuAPI } from '@/api/system/menu'
 
 interface TreeNode {
   label: string;

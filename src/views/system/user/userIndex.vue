@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { listUser, deleteUser, resetPwd } from '@/api/sys/user';
-import { getDeptTree } from '@/api/sys/dept.ts';
-import PostAPI from '@/api/sys/post';
+import { listUser, deleteUser, resetPwd } from '@/api/system/user';
+import { getDeptTree } from '@/api/system/dept';
+import PostAPI from '@/api/system/post';
 import UserForm from './UserForm.vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 

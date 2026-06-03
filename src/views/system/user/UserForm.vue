@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { addUser, getUser, updateUser } from '@/api/sys/user'
+import { addUser, getUser, updateUser } from '@/api/system/user'
 import { ElMessage, ElTreeSelect } from 'element-plus'
-import { getDeptTree } from '@/api/sys/dept.ts'
-import PostAPI from '@/api/sys/post'
-import { getRolePage } from '@/api/sys/role'
+import { getDeptTree } from '@/api/system/dept'
+import PostAPI from '@/api/system/post'
+import { getRolePage } from '@/api/system/role'
 
 const emit = defineEmits(['refresh'])
 

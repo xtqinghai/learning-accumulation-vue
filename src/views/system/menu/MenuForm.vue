@@ -63,7 +63,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { getMenuTree, addMenu, updateMenu, getMenu } from "@/api/sys/menu";
+import { getMenuTree, addMenu, updateMenu, getMenu } from "@/api/system/menu";
 
 // 添加这一行来声明自定义事件
 const emit = defineEmits(['success']); // 👈 添加这行

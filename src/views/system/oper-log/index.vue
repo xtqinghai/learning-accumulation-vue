@@ -313,7 +313,7 @@ import { ref, reactive,onMounted } from 'vue'
     inheritAttrs: false,
   });
 
-  import OperLogAPI, { OperLogPageVO, OperLogForm, OperLogPageQuery } from "@/api/sys/oper-log-api";
+  import OperLogAPI, { OperLogPageVO, OperLogForm, OperLogPageQuery } from "@/api/system/oper-log-api";
 
   const queryFormRef = ref();
   const dataFormRef = ref();

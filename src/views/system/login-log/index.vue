@@ -230,7 +230,7 @@ import { ref, reactive,onMounted } from 'vue'
     inheritAttrs: false,
   });
 
-  import LoginLogAPI, { LoginLogPageVO, LoginLogForm, LoginLogPageQuery } from "@/api/sys/login-log-api";
+  import LoginLogAPI, { LoginLogPageVO, LoginLogForm, LoginLogPageQuery } from "@/api/system/login-log-api";
 
   const queryFormRef = ref();
   const dataFormRef = ref();

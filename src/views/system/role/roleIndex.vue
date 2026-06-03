@@ -67,7 +67,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from "vue";
-import { getRolePage, deleteRole } from "@/api/sys/role";
+import { getRolePage, deleteRole } from "@/api/system/role";
 import RoleForm from "./RoleForm.vue";
 import RoleMenu from "./RoleMenuForm.vue";
 

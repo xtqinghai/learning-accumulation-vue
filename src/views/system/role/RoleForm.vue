@@ -32,8 +32,8 @@
 
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { addRole, updateRole } from "@/api/sys/role";
-import type { Role } from "@/api/sys/role";
+import { addRole, updateRole } from "@/api/system/role";
+import type { Role } from "@/api/system/role";
 
 const emit = defineEmits(['refresh'])
 

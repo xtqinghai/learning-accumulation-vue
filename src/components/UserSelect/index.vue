@@ -60,7 +60,7 @@
 
 <script setup lang="ts">
 import type { UserVO } from '@/api/system/user/types';
-import { listUser } from '@/api/sys/user';
+import { listUser } from '@/api/system/user';
 import DictLabel from '@/components/dict/DictLabel.vue';
 
 interface Props {

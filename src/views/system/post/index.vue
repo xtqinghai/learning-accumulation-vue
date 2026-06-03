@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import PostAPI, { type PostForm, type PostPageQuery, type PostPageVO } from '@/api/sys/post';
-import { getDeptTree } from '@/api/sys/dept.ts';
+import PostAPI, { type PostForm, type PostPageQuery, type PostPageVO } from '@/api/system/post';
+import { getDeptTree } from '@/api/system/dept';
 
 defineOptions({
   name: 'SysPost',

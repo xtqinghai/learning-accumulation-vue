@@ -6,7 +6,7 @@
 import { ref, watch, onMounted } from 'vue'
 import {
   listDictData,
-} from '@/api/sys/dict.ts'
+} from '@/api/system/dict'
 
 interface Props {
   modelValue?: string | number

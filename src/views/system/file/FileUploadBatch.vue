@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue'
 import SparkMD5 from 'spark-md5'
-import { upload as directUpload, uploadChunk } from '@/utils/request/upload.ts'
-import FileAPI from '@/api/sys/file-api.ts'
+import { upload as directUpload, uploadChunk } from '@/utils/request/upload'
+import FileAPI from '@/api/system/file-api'
 import { ElMessage } from 'element-plus'
 
 const emit = defineEmits(['success'])

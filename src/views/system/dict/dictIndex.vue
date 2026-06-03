@@ -119,7 +119,7 @@ import {
   listDictType,
   saveDictData,
   saveDictType,
-} from '@/api/sys/dict'
+} from '@/api/system/dict'
 
 // 数据
 const dictTypeList = ref([])

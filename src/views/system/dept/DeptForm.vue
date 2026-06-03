@@ -40,8 +40,8 @@
 
 <script setup lang="ts">
 import { ref, reactive } from "vue";
-import { addDept, updateDept ,getDeptTree} from "@/api/sys/dept";
-import type { Dept } from "@/api/sys/dept";
+import { addDept, updateDept ,getDeptTree} from "@/api/system/dept";
+import type { Dept } from "@/api/system/dept";
 import { ElTreeSelect } from 'element-plus';
 
 // 添加这一行来声明自定义事件

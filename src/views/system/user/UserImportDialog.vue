@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { addUser as importUser } from '@/api/sys/user'
+import { addUser as importUser } from '@/api/system/user'
 
 const props = defineProps({
   visible: Boolean

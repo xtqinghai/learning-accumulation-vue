@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { deleteDept, getDeptTree } from '@/api/sys/dept'
+import { deleteDept, getDeptTree } from '@/api/system/dept'
 import DeptForm from './DeptForm.vue'
 
 // 定义部门数据结构类型
