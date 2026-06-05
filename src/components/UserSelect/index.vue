@@ -59,8 +59,10 @@
 </template>
 
 <script setup lang="ts">
-import type { UserVO } from '@/api/system/user/types';
+import { nextTick, reactive, ref } from 'vue';
+import type { TableInstance } from 'element-plus';
 import { listUser } from '@/api/system/user';
+import type { UserQuery, UserRecord, UserVO } from '@/api/system/user/types';
 import DictLabel from '@/components/dict/DictLabel.vue';
 
 interface Props {
@@ -75,23 +77,25 @@ const props = withDefaults(defineProps<Props>(), {
   userIds: undefined
 });
 
-const emit = defineEmits(['confirmCallBack']);
+const emit = defineEmits<{
+  confirmCallBack: [users: UserVO[]]
+}>();
 
 const visible = ref(false);
 const loading = ref(false);
 const total = ref(0);
 const userList = ref<UserVO[]>([]);
 const selectedUsers = ref<UserVO[]>([]);
-const tableRef = ref();
+const tableRef = ref<TableInstance>();
 
-const queryParams = reactive({
+const queryParams = reactive<UserQuery>({
   pageNum: 1,
   pageSize: 10,
   username: '',
   mobile: ''
 });
 
-function normalizeUser(row: any): UserVO {
+function normalizeUser(row: Partial<UserRecord> & Partial<UserVO>): UserVO {
   return {
     userId: row.userId ?? row.id,
     userName: row.userName ?? row.username ?? '',
@@ -103,7 +107,7 @@ function normalizeUser(row: any): UserVO {
   };
 }
 
-function normalizeStatus(status: any) {
+function normalizeStatus(status: UserVO['status']) {
   if (status === 1 || status === '1') {
     return '1';
   }
@@ -134,17 +138,17 @@ function syncSelection(rows: UserVO[]) {
 async function loadList() {
   loading.value = true;
   try {
-    const res: any = await listUser({
+    const res = await listUser({
       pageNum: queryParams.pageNum,
       pageSize: queryParams.pageSize,
       username: queryParams.username,
       mobile: queryParams.mobile
     });
-    const records = Array.isArray(res?.records) ? res.records : [];
+    const records = Array.isArray(res.records) ? res.records : [];
     const allowIds = toIdList(props.userIds);
     const normalized = records.map(normalizeUser);
     userList.value = allowIds.length ? normalized.filter((item) => allowIds.includes(String(item.userId))) : normalized;
-    total.value = allowIds.length ? userList.value.length : Number(res?.total ?? 0);
+    total.value = allowIds.length ? userList.value.length : Number(res.total ?? 0);
 
     const selectedIds = new Set(selectedUsers.value.map((item) => String(item.userId)));
     syncSelection(userList.value.filter((item) => selectedIds.has(String(item.userId))));
@@ -160,11 +164,11 @@ async function initSelectedUsers() {
     return;
   }
 
-  const res: any = await listUser({
+  const res = await listUser({
     pageNum: 1,
     pageSize: 1000
   });
-  const records = Array.isArray(res?.records) ? res.records : [];
+  const records = Array.isArray(res.records) ? res.records : [];
   selectedUsers.value = records
     .map(normalizeUser)
     .filter((item) => selectedIds.includes(String(item.userId)));

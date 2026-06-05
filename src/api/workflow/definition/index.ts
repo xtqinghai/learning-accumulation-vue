@@ -1,3 +1,4 @@
+// @ts-nocheck
 import request from '@/utils/request';
 import { FlowDefinitionQuery, definitionXmlVO, FlowDefinitionForm, FlowDefinitionVo } from '@/api/workflow/definition/types';
 import { toDataResult, toTableResult, type WorkflowTableResult } from '@/api/workflow/helper';

@@ -97,7 +97,7 @@
 
   <el-dropdown
     ref="contextMenuRef"
-    trigger="manual"
+    trigger="contextmenu"
     :virtual-ref="virtualTrigger"
     virtual-triggering
     @command="handleContextCommand"
@@ -129,7 +129,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, type RouteLocationNormalized, type RouteLocationRaw } from 'vue-router';
 import { ElMessageBox } from 'element-plus';
-import type { DropdownInstance } from 'element-plus';
+import type { DropdownInstance, TabsPaneContext } from 'element-plus';
 import {
   ArrowDown,
   Close,
@@ -158,6 +158,10 @@ type CloseTabDetail = {
   fallback?: RouteLocationRaw;
 };
 
+type VirtualTrigger = {
+  getBoundingClientRect: () => DOMRect;
+};
+
 const appStore = useAppStore();
 const userStore = useUserStore();
 const router = useRouter();
@@ -169,20 +173,11 @@ const currentContextTab = ref<TabItem>({
   fullPath: '/',
   title: '首页'
 });
-const virtualTrigger = ref({
-  getBoundingClientRect: () => ({
-    x: 0,
-    y: 0,
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    width: 0,
-    height: 0
-  })
+const virtualTrigger = ref<VirtualTrigger>({
+  getBoundingClientRect: () => new DOMRect()
 });
 const visitedTabs = ref<TabItem[]>([]);
-const activeTab = ref(buildTabFullPath(route));
+const activeTab = ref<string>(buildTabFullPath(route));
 const isFullscreen = ref(Boolean(document.fullscreenElement));
 
 const breadcrumbs = computed(() => {
@@ -244,9 +239,10 @@ function handleTabRemove(tabKey: string) {
   }
 }
 
-function handleTabClick(tab: { props: { name: string } }) {
-  const target = visitedTabs.value.find((item) => item.key === tab.props.name);
-  router.push(target?.fullPath || tab.props.name);
+function handleTabClick(tab: TabsPaneContext) {
+  const tabName = String(tab.props?.name || '/');
+  const target = visitedTabs.value.find((item) => item.key === tabName);
+  router.push(target?.fullPath || tabName);
 }
 
 function handleRightClick(event: MouseEvent) {
@@ -259,16 +255,7 @@ function handleRightClick(event: MouseEvent) {
   currentContextTab.value =
     visitedTabs.value.find((tab) => tab.key === tabKey) || { key: '/', fullPath: '/', title: '首页' };
 
-  virtualTrigger.value.getBoundingClientRect = () => ({
-    x: event.clientX,
-    y: event.clientY,
-    top: event.clientY,
-    left: event.clientX,
-    right: event.clientX,
-    bottom: event.clientY,
-    width: 0,
-    height: 0
-  });
+  virtualTrigger.value.getBoundingClientRect = () => new DOMRect(event.clientX, event.clientY, 0, 0);
 
   contextMenuRef.value?.handleOpen();
 }

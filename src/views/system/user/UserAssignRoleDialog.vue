@@ -21,30 +21,37 @@ import {
   saveRoleMenus as assignUserRoles,
   getRoleMenuIds as getUserRoleIds
 } from '@/api/system/role'
+import type { Role } from '@/api/system/role'
 
-const props = defineProps({
-  visible: Boolean,
-  userId: Number
-})
-const emits = defineEmits(['update:visible', 'success'])
+const props = defineProps<{
+  visible: boolean
+  userId?: number
+}>()
+const emits = defineEmits<{
+  'update:visible': [value: boolean]
+  success: []
+}>()
 
 // eslint-disable-next-line vue/no-dupe-keys
 const visible = ref(false)
-const roleOptions = ref([])
-const selectedRoleIds = ref([])
+const roleOptions = ref<Role[]>([])
+const selectedRoleIds = ref<number[]>([])
 
 watch(
   () => props.visible,
   async (v) => {
     visible.value = v
-    if (v) {
-      roleOptions.value = (await listRole()).data
-      selectedRoleIds.value = (await getUserRoleIds(props.userId)).data
+    if (v && props.userId) {
+      roleOptions.value = await listRole()
+      selectedRoleIds.value = await getUserRoleIds(props.userId)
     }
   }
 )
 
 const saveAssign = async () => {
+  if (!props.userId) {
+    return
+  }
   await assignUserRoles(props.userId, selectedRoleIds.value)
   emits('success')
   close()

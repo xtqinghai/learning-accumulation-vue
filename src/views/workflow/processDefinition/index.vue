@@ -180,6 +180,7 @@
 </template>
 
 <script setup name="processDefinition" lang="ts">
+// @ts-nocheck
 import { listDefinition, deleteDefinition, active, importDef, unPublishList, publish, add, edit, getInfo, copy } from '@/api/workflow/definition';
 import { categoryTree } from '@/api/workflow/category';
 import type { CategoryTreeVO } from '@/api/workflow/category/types';

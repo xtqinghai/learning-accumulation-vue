@@ -1,19 +1,42 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { FormInstance, FormRules } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { addUser, getUser, updateUser } from '@/api/system/user'
-import { ElMessage, ElTreeSelect } from 'element-plus'
+import type { UserRecord } from '@/api/system/user/types'
 import { getDeptTree } from '@/api/system/dept'
+import type { DeptTreeNode } from '@/api/system/dept'
 import PostAPI from '@/api/system/post'
+import type { PostPageVO } from '@/api/system/post'
 import { getRolePage } from '@/api/system/role'
+import type { RolePageRecord } from '@/api/system/role'
 
-const emit = defineEmits(['refresh'])
+type UserFormModel = UserRecord & {
+  id?: number
+  deptId?: number | null
+  postId?: number | null
+  roleId?: number | null
+}
+
+interface PostOption {
+  id: number
+  name: string
+  deptName?: string
+}
+
+interface RoleOption {
+  id: number
+  name: string
+}
+
+const emit = defineEmits<{ refresh: [] }>()
 
 const visible = ref(false)
 const title = ref('')
 
 const isEdit = ref(false)
-const form = ref<UserForm>({
-  id: '',
+const form = ref<UserFormModel>({
+  id: undefined,
   username: '',
   password: '',
   nickname: '',
@@ -21,22 +44,24 @@ const form = ref<UserForm>({
   email: '',
   status: 1,
   deptId: null,
+  postId: null,
+  roleId: null,
 })
 
-const deptTree = ref([])
-const queryOptions = ref([])
-const queryRoleOptions = ref([])
+const deptTree = ref<DeptTreeNode[]>([])
+const queryOptions = ref<PostOption[]>([])
+const queryRoleOptions = ref<RoleOption[]>([])
 
-const rules = ref({
+const rules: FormRules<UserFormModel> = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }],
   mobile: [{ required: false, message: '请输入手机号', trigger: 'blur' }],
   email: [{ required: false, message: '请输入邮箱', trigger: 'blur' }],
-})
+}
 
-const formRef = ref()
+const formRef = ref<FormInstance>()
 
-const open = async (mode: 'add' | 'edit', id?: string) => {
+const open = async (mode: 'add' | 'edit', id?: number) => {
   visible.value = true
   isEdit.value = mode === 'edit'
   title.value = isEdit.value ? '编辑用户' : '新增用户'
@@ -52,7 +77,7 @@ const open = async (mode: 'add' | 'edit', id?: string) => {
     form.value = await getUser(id)
   } else {
     form.value = {
-      id: '',
+      id: undefined,
       username: '',
       password: '',
       nickname: '',
@@ -65,10 +90,10 @@ const open = async (mode: 'add' | 'edit', id?: string) => {
   }
 }
 const queryPost = async () => {
-  queryOptions.value = await PostAPI.getPage({ }).then((data) => {
-    return data.records.map((item: any) => {
+  queryOptions.value = await PostAPI.getPage({ pageNum: 1, pageSize: 1000 }).then((data) => {
+    return data.records.map((item: PostPageVO & { deptName?: string }) => {
       return {
-        id: item.id,
+        id: Number(item.id),
         name: item.postName,
         deptName: item.deptName,
       }
@@ -77,7 +102,7 @@ const queryPost = async () => {
 }
 const queryRolePost = async () => {
   queryRoleOptions.value = await getRolePage({pageSize: 1000, pageNum:1 }).then((data) => {
-    return data.records.map((item: any) => {
+    return data.records.map((item: RolePageRecord) => {
       return {
         id: item.id,
         name: item.name,
@@ -86,7 +111,7 @@ const queryRolePost = async () => {
   })
 }
 const submit = () => {
-  formRef.value.validate(async (valid: boolean) => {
+  formRef.value!.validate(async (valid: boolean) => {
     if (!valid) return
 
     if (isEdit.value) {

@@ -3,6 +3,21 @@ import { LanguageEnum } from '@/enums/LanguageEnum';
 import { addDateRange } from '@/utils/ruoyi';
 
 declare global {
+  declare type AxiosPromise<T = any> = Promise<T>;
+
+  declare interface OptionType {
+    value: string | number;
+    label: string;
+  }
+
+  declare interface PageResult<T> {
+    records: T;
+    total: number;
+    size?: number;
+    current?: number;
+    pages?: number;
+  }
+
   /** vue Instance */
   declare type ComponentInternalInstance = ComponentInstance;
 
@@ -89,6 +104,11 @@ declare global {
     pageNum: number;
     pageSize: number;
   }
+
+  interface Window {
+    showDirectoryPicker: (options?: any) => Promise<any>;
+  }
+
   declare interface LayoutSetting {
     /**
      * 是否显示顶部导航

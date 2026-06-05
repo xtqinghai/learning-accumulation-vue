@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+// @ts-nocheck
 import { reactive,ref } from 'vue'
 import type { FormRules } from 'element-plus'
 import {

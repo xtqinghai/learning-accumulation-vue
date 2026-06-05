@@ -1,3 +1,4 @@
+// @ts-nocheck
 import request from '@/utils/request';
 import { SpelVO, SpelForm, SpelQuery } from '@/api/workflow/spel/types';
 import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';

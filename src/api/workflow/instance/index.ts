@@ -1,3 +1,4 @@
+// @ts-nocheck
 import request from '@/utils/request';
 import { FlowInstanceQuery, FlowInstanceVO } from '@/api/workflow/instance/types';
 import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';

@@ -1,4 +1,4 @@
-import request from "@/utils/request";
+import request from '@/utils/request';
 
 export interface Role {
   id?: number;
@@ -7,43 +7,49 @@ export interface Role {
   sort: number;
   status: number;
 }
-// 添加分页查询参数接口
+
+export interface RolePageRecord {
+  id: number;
+  name: string;
+  code?: string;
+  sort?: number;
+  status?: number;
+}
+
 export interface RolePageParams {
   pageNum?: number;
   pageSize?: number;
   name?: string;
   code?: string;
   status?: number;
-  // 可以根据实际API需求添加其他查询参数
 }
+
 export function getRolePage(params: RolePageParams) {
-  return request.get("/sys/role/page", { params });
+  return request.get<never, PageResult<RolePageRecord[]>>('/sys/role/page', { params });
 }
 
 export function getRoleList() {
-  return request.get("/sys/role/list");
+  return request.get<never, Role[]>('/sys/role/list');
 }
 
 export function addRole(data: Role) {
-  return request.post("/sys/role", data);
+  return request.post<Role, boolean>('/sys/role', data);
 }
 
 export function updateRole(data: Role) {
-  return request.put("/sys/role", data);
+  return request.put<Role, boolean>('/sys/role', data);
 }
 
 export function deleteRole(id: number) {
-  return request.delete(`/sys/role/${id}`);
+  return request.delete<never, boolean>(`/sys/role/${id}`);
 }
 
-// 获取角色绑定的菜单 ID 列表
 export function getRoleMenuIds(roleId: number) {
-  return request.get(`/sys/role/${roleId}/menus`);
+  return request.get<never, number[]>(`/sys/role/${roleId}/menus`);
 }
 
-// 保存角色菜单
 export function saveRoleMenus(roleId: number, menuIds: number[]) {
-  return request.post(`/sys/role/${roleId}/menus`, menuIds, {
-    headers: { 'Content-Type': 'application/json' }}
-  );
+  return request.post<number[], boolean>(`/sys/role/${roleId}/menus`, menuIds, {
+    headers: { 'Content-Type': 'application/json' }
+  });
 }

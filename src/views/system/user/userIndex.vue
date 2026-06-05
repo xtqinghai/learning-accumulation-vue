@@ -1,37 +1,31 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { listUser, deleteUser, resetPwd } from '@/api/system/user';
+import type { UserQuery, UserRecord } from '@/api/system/user/types';
 import { getDeptTree } from '@/api/system/dept';
+import type { DeptTreeNode } from '@/api/system/dept';
 import PostAPI from '@/api/system/post';
+import type { PostPageVO } from '@/api/system/post';
 import UserForm from './UserForm.vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 
-type UserItem = {
+type UserItem = UserRecord & {
   id: number;
   username: string;
   nickname: string;
   mobile: string;
   email: string;
-  deptId?: number;
-  deptName?: string;
-  postId?: number;
-  postName?: string;
-  roleName?: string;
   status: number;
 };
 
-type DeptNode = {
+type DeptNode = Omit<DeptTreeNode, 'id' | 'parentId' | 'children'> & {
   id: number;
   parentId: number;
-  name: string;
-  deptLeader?: number | null;
   children?: DeptNode[];
 };
 
-type PostNode = {
+type PostNode = PostPageVO & {
   id: number;
-  deptId?: number;
-  postName?: string;
 };
 
 type TreeNode = {
@@ -58,7 +52,7 @@ const deptFlat = ref<DeptNode[]>([]);
 const postList = ref<PostNode[]>([]);
 const userList = ref<UserItem[]>([]);
 
-const queryParams = ref({
+const queryParams = ref<UserQuery>({
   pageNum: 1,
   pageSize: 500,
   username: '',
@@ -67,7 +61,7 @@ const queryParams = ref({
   status: ''
 });
 
-const formRef = ref();
+const formRef = ref<InstanceType<typeof UserForm>>();
 
 const flattenDeptTree = (nodes: DeptNode[], bucket: DeptNode[] = []) => {
   nodes.forEach((node) => {
@@ -178,20 +172,31 @@ const treeData = computed<TreeNode[]>(() => {
 
 const loadDeptTree = async () => {
   const data = await getDeptTree();
-  deptTree.value = data;
-  deptFlat.value = flattenDeptTree(data, []);
+  deptTree.value = data as DeptNode[];
+  deptFlat.value = flattenDeptTree(data as DeptNode[], []);
 };
 
 const loadPosts = async () => {
   const data = await PostAPI.getPage({ pageNum: 1, pageSize: 500 });
-  postList.value = data.records || [];
+  postList.value = (data.records || []).map((item) => ({
+    ...item,
+    id: Number(item.id)
+  }));
 };
 
 const getList = async () => {
   loading.value = true;
   try {
     const data = await listUser(queryParams.value);
-    userList.value = data.records || [];
+    userList.value = (data.records || []).map((item) => ({
+      ...item,
+      id: Number(item.id),
+      username: item.username,
+      nickname: item.nickname,
+      mobile: item.mobile || '',
+      email: item.email || '',
+      status: item.status
+    }));
     total.value = data.total || 0;
   } finally {
     loading.value = false;
@@ -216,11 +221,11 @@ const handleReset = () => {
 };
 
 const handleAdd = () => {
-  formRef.value.open('add');
+  formRef.value?.open('add');
 };
 
 const handleEdit = (row: UserItem) => {
-  formRef.value.open('edit', row.id);
+  formRef.value?.open('edit', row.id);
 };
 
 const handleDelete = (row: UserItem) => {

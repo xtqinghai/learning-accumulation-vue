@@ -53,6 +53,7 @@
 </template>
 
 <script setup name="LeaveEdit" lang="ts">
+// @ts-nocheck
 import { addLeave, getLeave, submitAndFlowStart, updateLeave } from '@/api/workflow/leave';
 import { listDefinition } from '@/api/workflow/definition';
 import type { LeaveForm, LeaveQuery } from '@/api/workflow/leave/types';

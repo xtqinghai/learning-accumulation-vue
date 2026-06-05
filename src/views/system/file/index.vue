@@ -5,30 +5,20 @@
         <el-form-item label="原始文件名" prop="fileName">
           <el-input
             v-model="queryParams.fileName"
-            placeholder="原始文件名"
+            placeholder="请输入原始文件名"
             clearable
-            @keyup.enter="handleQuery()"
+            @keyup.enter="handleQuery"
           />
         </el-form-item>
         <el-form-item class="search-buttons">
-          <el-button type="primary" icon="search" @click="handleQuery">搜索</el-button>
-          <el-button icon="refresh" @click="handleResetQuery">重置</el-button>
-
-          <!-- 批量上传按钮 -->
-          <el-button
-            type="success"
-            icon="Upload"
-            @click="uploadDialogVisible = true"
-            style="margin-left: 15px;"
-          >
-            批量上传
-          </el-button>
-
+          <el-button type="primary" icon="Search" @click="handleQuery">查询</el-button>
+          <el-button icon="Refresh" @click="handleResetQuery">重置</el-button>
+          <el-button type="success" icon="Upload" @click="uploadDialogVisible = true">批量上传</el-button>
           <el-button
             v-hasPerm="['system:file:delete']"
             type="danger"
             :disabled="removeIds.length === 0"
-            icon="delete"
+            icon="Delete"
             @click="handleDelete()"
           >
             删除
@@ -39,124 +29,44 @@
 
     <el-card shadow="never">
       <el-table
-        ref="dataTableRef"
         v-loading="loading"
         :data="pageData"
-        highlight-current-row
         border
         max-height="calc(100vh - 235px)"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column
-          key="fileName"
-          label="原始文件名"
-          prop="fileName"
-          min-width="300"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          key="fileExt"
-          label="扩展名"
-          prop="fileExt"
-          min-width="80"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          key="contentType"
-          label="MIME类型"
-          prop="contentType"
-          min-width="150"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          key="fileSize"
-          label="文件大小"
-          prop="fileSize"
-          min-width="150"
-          align="center"
-          show-overflow-tooltip
-        >
-          <template #default="scope">
-            {{ formatFileSize(scope.row.fileSize) }}
+        <el-table-column prop="fileName" label="原始文件名" min-width="260" align="center" show-overflow-tooltip />
+        <el-table-column prop="fileExt" label="扩展名" min-width="90" align="center" />
+        <el-table-column prop="contentType" label="MIME 类型" min-width="160" align="center" show-overflow-tooltip />
+        <el-table-column prop="fileSize" label="文件大小" min-width="120" align="center">
+          <template #default="{ row }">
+            {{ formatFileSize(row.fileSize) }}
           </template>
         </el-table-column>
-        <el-table-column
-          key="fileHash"
-          label="文件hash"
-          prop="fileHash"
-          min-width="150"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          key="storageType"
-          label="存储类型"
-          prop="storageType"
-          min-width="80"
-          align="center"
-        />
-        <el-table-column
-          key="storagePath"
-          label="存储路径或对象key"
-          prop="storagePath"
-          min-width="150"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          key="url"
-          label="访问URL"
-          prop="url"
-          min-width="150"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          key="status"
-          label="状态"
-          prop="status"
-          min-width="150"
-          align="center">
-          <template #default="scope">
-            <el-tag v-if="scope.row.status === 1" type="success">正常</el-tag>
-            <el-tag v-else type="danger">禁用</el-tag>
+        <el-table-column prop="fileHash" label="文件 Hash" min-width="180" align="center" show-overflow-tooltip />
+        <el-table-column prop="storageType" label="存储类型" min-width="100" align="center" />
+        <el-table-column prop="storagePath" label="存储路径" min-width="220" align="center" show-overflow-tooltip />
+        <el-table-column prop="url" label="访问 URL" min-width="180" align="center" show-overflow-tooltip />
+        <el-table-column prop="status" label="状态" width="100" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'">
+              {{ row.status === 1 ? '正常' : '禁用' }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column
-          key="createTime"
-          label="创建时间"
-          prop="createTime"
-          min-width="120"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          key="updateTime"
-          label="更新时间"
-          prop="updateTime"
-          min-width="120"
-          align="center"
-          show-overflow-tooltip
-        />
-        <el-table-column fixed="right" label="操作" width="220">
-          <template #default="scope">
-            <el-button type="primary" size="small" link icon="View" @click="handlePreview(scope.row)">
-              预览
-            </el-button>
-            <el-button type="success" size="small" link icon="Download" @click="handleDownload(scope.row)">
-              下载
-            </el-button>
+        <el-table-column prop="createTime" label="创建时间" min-width="180" align="center" />
+        <el-table-column prop="updateTime" label="更新时间" min-width="180" align="center" />
+        <el-table-column fixed="right" label="操作" width="220" align="center">
+          <template #default="{ row }">
+            <el-button type="primary" link icon="View" @click="handlePreview(row)">预览</el-button>
+            <el-button type="success" link icon="Download" @click="handleDownload(row)">下载</el-button>
             <el-button
               v-hasPerm="['system:file:delete']"
               type="danger"
-              size="small"
               link
-              icon="delete"
-              @click="handleDelete(scope.row.id)"
+              icon="Delete"
+              @click="handleDelete(row.id)"
             >
               删除
             </el-button>
@@ -168,16 +78,12 @@
         v-model:total="total"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        :size="queryParams.pageSize"
-        :disabled="disabled"
-        :background="background"
         layout="total, sizes, prev, pager, next, jumper"
-        @size-change="(val)=>{queryParams.pageSize=val;handleQuery();}"
-        @current-change="(val)=>{queryParams.pageNum=val;handleQuery();}"
+        @size-change="handlePageSizeChange"
+        @current-change="handlePageChange"
       />
     </el-card>
 
-    <!-- 批量上传对话框 -->
     <el-dialog
       v-model="uploadDialogVisible"
       title="批量上传文件"
@@ -191,147 +97,154 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { reactive, ref, onMounted } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import type { FormInstance } from 'element-plus';
+import FileAPI, { type FilePageQuery, type FilePageVO } from '@/api/system/file-api';
+import FileUploadBatch from './FileUploadBatch.vue';
 
 defineOptions({
-  name: "SysFile",
-  inheritAttrs: false,
+  name: 'SysFile',
+  inheritAttrs: false
 });
 
-import FileAPI, { FilePageVO, FileForm, FilePageQuery } from "@/api/system/file-api";
-import FileUploadBatch from './FileUploadBatch.vue'
+type UploadBatchExpose = {
+  resetComponent?: () => void;
+};
 
-const queryFormRef = ref();
-const dataFormRef = ref();
-const uploadBatchRef = ref() // ✅ 添加上传组件的引用
-
+const queryFormRef = ref<FormInstance>();
+const uploadBatchRef = ref<UploadBatchExpose>();
 const loading = ref(false);
-const removeIds = ref<number[]>([]);
 const total = ref(0);
+const removeIds = ref<number[]>([]);
 const uploadDialogVisible = ref(false);
 
 const queryParams = reactive<FilePageQuery>({
   pageNum: 1,
   pageSize: 10,
+  fileName: ''
 });
 
-// 文件管理表格数据
 const pageData = ref<FilePageVO[]>([]);
 
-/** 查询文件管理 */
-function handleQuery() {
+async function loadData() {
   loading.value = true;
-  FileAPI.getPage(queryParams)
-    .then((data) => {
-      pageData.value = data.records;
-      total.value = data.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
+  try {
+    const data = await FileAPI.getPage(queryParams);
+    pageData.value = data.records || [];
+    total.value = data.total || 0;
+  } finally {
+    loading.value = false;
+  }
 }
 
-/** 重置文件管理查询 */
-function handleResetQuery() {
-  queryFormRef.value!.resetFields();
+async function handleQuery() {
   queryParams.pageNum = 1;
-  handleQuery();
+  await loadData();
 }
 
-/** 行复选框选中记录选中ID集合 */
-function handleSelectionChange(selection: any) {
-  removeIds.value = selection.map((item: any) => item.id);
+async function handleResetQuery() {
+  queryFormRef.value?.resetFields();
+  queryParams.pageNum = 1;
+  queryParams.pageSize = 10;
+  await loadData();
 }
 
-/** 删除文件管理 */
-function handleDelete(id?: number) {
-  const ids = [id || removeIds.value].join(",");
+function handleSelectionChange(selection: FilePageVO[]) {
+  removeIds.value = selection.map((item) => Number(item.id)).filter((id) => !Number.isNaN(id));
+}
+
+async function handleDelete(id?: number) {
+  const ids = id ? String(id) : removeIds.value.join(',');
   if (!ids) {
-    ElMessage.warning("请勾选删除项");
+    ElMessage.warning('请选择需要删除的数据');
     return;
   }
 
-  ElMessageBox.confirm("确认删除已选中的数据项?", "警告", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    type: "warning",
-  }).then(
-    () => {
-      loading.value = true;
-      FileAPI.deleteByIds(ids)
-        .then(() => {
-          ElMessage.success("删除成功");
-          handleResetQuery();
-        })
-        .finally(() => (loading.value = false));
-    },
-    () => {
-      ElMessage.info("已取消删除");
-    }
-  );
-}
+  await ElMessageBox.confirm('确认删除已选中的数据项吗？', '提示', {
+    type: 'warning',
+    confirmButtonText: '确定',
+    cancelButtonText: '取消'
+  });
 
-// 预览 - 在新窗口打开 blob
-const handlePreview = async (row: any) => {
+  loading.value = true;
   try {
-    const response = await FileAPI.previewFile(row.id)
-    const contentType = response.headers?.['content-type'] || row.contentType || 'application/octet-stream'
-    const blob = new Blob([response.data], { type: contentType })
-    const url = URL.createObjectURL(blob)
-    window.open(url, '_blank')
-    setTimeout(() => URL.revokeObjectURL(url), 10000)
-  } catch (error) {
-    console.error('预览失败:', error)
-    ElMessage.error('预览失败')
+    await FileAPI.deleteByIds(ids);
+    ElMessage.success('删除成功');
+    await loadData();
+  } finally {
+    loading.value = false;
   }
 }
 
-// 下载
-const handleDownload = async (row: any) => {
+async function handlePreview(row: FilePageVO) {
+  if (!row.id) {
+    ElMessage.warning('文件 ID 缺失，无法预览');
+    return;
+  }
   try {
-    const response = await FileAPI.downloadFile(row.id)
-    const blob = new Blob([response.data])
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = row.fileName
-    link.click()
-    URL.revokeObjectURL(url)
+    const response = await FileAPI.previewFile(Number(row.id));
+    const contentType = response.headers?.['content-type'] || row.contentType || 'application/octet-stream';
+    const blob = new Blob([response.data], { type: contentType });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   } catch (error) {
-    console.error('下载失败:', error)
-    ElMessage.error('下载失败')
+    console.error('预览失败:', error);
+    ElMessage.error('预览失败');
   }
 }
 
-// 格式化文件大小
-const formatFileSize = (bytes: number): string => {
-  if (!bytes || bytes === 0) return '0 B'
-  const units = ['B', 'KB', 'MB', 'GB', 'TB']
-  const k = 1024
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + units[i]
+async function handleDownload(row: FilePageVO) {
+  if (!row.id) {
+    ElMessage.warning('文件 ID 缺失，无法下载');
+    return;
+  }
+  try {
+    const response = await FileAPI.downloadFile(Number(row.id));
+    const blob = new Blob([response.data]);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = row.fileName || `file-${row.id}`;
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('下载失败:', error);
+    ElMessage.error('下载失败');
+  }
 }
 
-// ✅ 上传成功回调
-const handleUploadSuccess = () => {
-  handleQuery()
-  // 可选：上传成功后关闭弹窗
-  // uploadDialogVisible.value = false
+function formatFileSize(bytes?: number) {
+  if (!bytes) {
+    return '0 B';
+  }
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / 1024 ** index).toFixed(2).replace(/\.00$/, '')} ${units[index]}`;
 }
 
-// ✅ 关闭上传对话框 - 重置组件状态
-const handleCloseUploadDialog = () => {
-  uploadDialogVisible.value = false
+async function handlePageSizeChange(pageSize: number) {
+  queryParams.pageSize = pageSize;
+  queryParams.pageNum = 1;
+  await loadData();
+}
 
-  // 延迟重置，确保弹窗关闭动画完成
+async function handlePageChange(pageNum: number) {
+  queryParams.pageNum = pageNum;
+  await loadData();
+}
+
+async function handleUploadSuccess() {
+  await loadData();
+}
+
+function handleCloseUploadDialog() {
+  uploadDialogVisible.value = false;
   setTimeout(() => {
-    if (uploadBatchRef.value && uploadBatchRef.value.resetComponent) {
-      uploadBatchRef.value.resetComponent()
-    }
-  }, 300)
+    uploadBatchRef.value?.resetComponent?.();
+  }, 300);
 }
 
-onMounted(() => {
-  handleQuery();
-});
+onMounted(loadData);
 </script>

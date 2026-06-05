@@ -1,38 +1,22 @@
 import request from '@/utils/request';
-// import { SysMenu, SysUser } from '@/types/auth';
-export interface SysUser {
-  id: number;
-  username: string;
-  nickname?: string;
-  deptId?: number;
-  // ...
-}
+import type { AuthUser, SysMenu } from '@/types/auth';
 
-export interface SysMenu {
-  id: number;
-  parentId?: number;
-  name: string;
-  path: string;
-  component?: string;
-  permission?: string;
-  type?: number; // 0 dir 1 menu 2 button
-  children?: SysMenu[];
-}
 export interface LoginResp {
   token: string;
-  user: SysUser;
+  user: AuthUser;
   menus: SysMenu[];
 }
 
 export interface LoginMe {
-  user: SysUser;
+  user: AuthUser;
+  permissions: string[];
   menus: SysMenu[];
 }
 
 
 export const loginApi = (payload: { username: string; password: string }) =>
-  request.post('/auth/login', payload);
+  request.post<typeof payload, LoginResp>('/auth/login', payload);
 
-export const meApi = () => request.get('/auth/me');
+export const meApi = () => request.get<never, LoginMe>('/auth/me');
 
-export const menusApi = () => request.get('/auth/menus');
+export const menusApi = () => request.get<never, SysMenu[]>('/auth/menus');

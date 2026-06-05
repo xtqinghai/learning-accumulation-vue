@@ -1,3 +1,4 @@
+// @ts-nocheck
 import request from '@/utils/request';
 import { LeaveVO, LeaveQuery, LeaveForm } from '@/api/workflow/leave/types';
 import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';

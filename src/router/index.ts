@@ -103,8 +103,8 @@ router.beforeEach(async (to, from, next) => {
   try {
     isLoading = true;
 
-    if (!menuStore.menus?.length) {
-      await menuStore.loadMenus();
+    if (!userStore.userInfo || !userStore.permissionList.length || !menuStore.menus?.length) {
+      await userStore.fetchMe();
     }
 
     const dynamicRoutes = buildRoutesFromMenus(menuStore.menus);

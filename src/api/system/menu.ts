@@ -1,10 +1,11 @@
 import request from "@/utils/request";
+import type { SysMenu } from '@/types/auth';
 
-export interface Menu {
+export interface MenuFormData {
   id?: number;
   parentId: number;
   name: string;
-  menuType: string; // "DIR" | "MENU" | "BUTTON"
+  type: 0 | 1 | 2 | 3;
   path?: string;
   component?: string;
   icon?: string;
@@ -13,25 +14,25 @@ export interface Menu {
 }
 
 export function getMenuTree() {
-  return request.get("/sys/menu/tree");
+  return request.get<never, SysMenu[]>("/sys/menu/tree");
 }
 
 export function getMenuList() {
-  return request.get("/sys/menu/list");
+  return request.get<never, SysMenu[]>("/sys/menu/list");
 }
 
 export function getMenu(id: number) {
-  return request.get(`/sys/menu/${id}`);
+  return request.get<never, MenuFormData>(`/sys/menu/${id}`);
 }
 
-export function addMenu(data: Menu) {
-  return request.post("/sys/menu", data);
+export function addMenu(data: MenuFormData) {
+  return request.post<MenuFormData, boolean>("/sys/menu", data);
 }
 
-export function updateMenu(data: Menu) {
-  return request.put("/sys/menu", data);
+export function updateMenu(data: MenuFormData) {
+  return request.put<MenuFormData, boolean>("/sys/menu", data);
 }
 
 export function deleteMenu(id: number) {
-  return request.delete(`/sys/menu/${id}`);
+  return request.delete<never, boolean>(`/sys/menu/${id}`);
 }

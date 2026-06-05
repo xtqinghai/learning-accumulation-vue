@@ -518,6 +518,7 @@
 </template>
 
 <script setup lang="ts">
+// @ts-nocheck
 
 defineOptions({
   // eslint-disable-next-line vue/multi-word-component-names

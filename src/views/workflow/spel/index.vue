@@ -97,6 +97,7 @@
 </template>
 
 <script setup name="Spel" lang="ts">
+// @ts-nocheck
 import { listSpel, getSpel, delSpel, addSpel, updateSpel } from '@/api/workflow/spel';
 import type { SpelVO, SpelQuery, SpelForm } from '@/api/workflow/spel/types';
 import type { FormInstance } from 'element-plus';

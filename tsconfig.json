@@ -1,21 +1,11 @@
 {
-  "compilerOptions": {
-    "strict": true,
-    "jsx": "preserve",
-    "module": "ESNext",
-    "target": "ESNext",
-    "moduleResolution": "Node",
-    "types": ["vite/client"],
-    "baseUrl": "./",
-    "paths": {
-      "@/*": ["src/*"]
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.node.json"
     }
-  },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "src/**/*.vue",
-    "auto-imports.d.ts",
-    "components.d.ts"
   ]
 }

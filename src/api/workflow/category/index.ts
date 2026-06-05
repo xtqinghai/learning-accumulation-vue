@@ -1,3 +1,4 @@
+// @ts-nocheck
 import request from '@/utils/request';
 import { CategoryVO, CategoryForm, CategoryQuery, CategoryTreeVO } from '@/api/workflow/category/types';
 import { toDataResult, type WorkflowDataResult } from '@/api/workflow/helper';

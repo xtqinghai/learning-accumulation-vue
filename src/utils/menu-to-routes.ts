@@ -1,86 +1,53 @@
-/**
- * @file 菜单转路由工具函数
- * @description 将后端返回的菜单数据转换为 Vue Router 路由配置
- */
 import type { RouteRecordRaw } from 'vue-router';
-import type { SysMenu } from '@/store/user';
+import type { SysMenu } from '@/types/auth';
 import EmptyLayout from '@/layout/EmptyLayout.vue';
 
-// ==================== 视图组件预加载 ====================
-/**
- * 预加载所有视图组件
- * @description 使用 Vite 的 import.meta.glob 自动扫描 views 目录
- * @note eager: false 表示懒加载，首次访问时才加载组件
- */
-const viewModules = import.meta.glob('/src/views/**/*.vue', { eager: false });
+type ViewModuleLoader = () => Promise<unknown>;
 
-// ==================== 类型定义 ====================
-/** 菜单类型枚举 */
+const viewModules = import.meta.glob('/src/views/**/*.vue', { eager: false }) as Record<
+  string,
+  ViewModuleLoader
+>;
+const notFoundView: ViewModuleLoader = () => import('@/views/404.vue');
+
 enum MenuType {
-  /** 目录 */
   DIRECTORY = 0,
-  /** 菜单（页面） */
   MENU = 1,
-  /** 按钮（权限） */
   BUTTON = 2,
-  /** 外链 */
   EXTERNAL_LINK = 3
 }
 
-// ==================== 核心转换函数 ====================
-/**
- * 菜单转路由核心函数
- * @param menus - 后端返回的菜单列表
- * @returns 标准化的 RouteRecordRaw 数组
- * @example
- * ```ts
- * const routes = buildRoutesFromMenus(menuStore.menus);
- * routes.forEach(route => router.addRoute('Root', route));
- * ```
- */
 export function buildRoutesFromMenus(menus: SysMenu[]): RouteRecordRaw[] {
   const routes: RouteRecordRaw[] = [];
-
-  /** 已使用的路由名称集合（防止重复） */
   const usedRouteNames = new Set<string>();
 
-  /**
-   * 递归转换单个菜单为路由
-   * @param menu - 菜单项
-   * @returns 路由配置或 null
-   */
   const transformMenu = (menu: SysMenu): RouteRecordRaw | null => {
-    // ========== 1. 过滤无效菜单 ==========
-    // 按钮类型、无路径、无名称的菜单不生成路由
     if (menu.type === MenuType.BUTTON || !menu.path || !menu.name) {
       return null;
     }
 
-    // ========== 2. 路由名称去重检查 ==========
     if (usedRouteNames.has(menu.name)) {
-      console.warn(`[Route] 菜单名称重复: ${menu.name} (path: ${menu.path})`);
+      console.warn(`[Route] duplicate route name skipped: ${menu.name} (${menu.path})`);
       return null;
     }
     usedRouteNames.add(menu.name);
 
-    // ========== 3. 组件匹配逻辑 ==========
-    let component: RouteRecordRaw['component'] = () => import('@/views/404.vue');
+    const childRoutes = (menu.children || [])
+      .map(transformMenu)
+      .filter((routeItem): routeItem is RouteRecordRaw => routeItem !== null);
+    const hasRouteChildren = childRoutes.length > 0;
 
-    const hasChildren = menu.children && menu.children.length > 0;
+    let component: RouteRecordRaw['component'] = notFoundView;
 
-    if (menu.type === MenuType.DIRECTORY || hasChildren) {
-      // 目录或有子菜单 → 使用空布局容器
+    if (menu.type === MenuType.DIRECTORY || hasRouteChildren) {
       component = EmptyLayout;
     } else if (menu.type === MenuType.MENU && menu.component) {
-      // 菜单页面 → 匹配业务组件
       component = resolveComponent(menu.component);
     } else if (menu.type === MenuType.EXTERNAL_LINK) {
-      // 外部链接 → 可使用 iframe 组件（需自行实现）
-      // component = () => import('@/layout/ExternalLink.vue');
+      component = notFoundView;
     }
 
-    // ========== 4. 构建路由配置 ==========
-    const route: RouteRecordRaw = {
+    const route = {
       path: menu.path,
       name: menu.name,
       component,
@@ -88,39 +55,29 @@ export function buildRoutesFromMenus(menus: SysMenu[]): RouteRecordRaw[] {
         title: menu.name,
         menuId: menu.id,
         icon: menu.icon,
-        permission: menu.permission,
-        // 可扩展更多 meta 字段
+        permission: menu.permission
       }
+    } as RouteRecordRaw & {
+      children?: RouteRecordRaw[];
+      redirect?: RouteRecordRaw['redirect'];
     };
 
-    // ========== 5. 处理子菜单（递归） ==========
-    if (hasChildren) {
-      const childRoutes = menu.children!
-        .map(transformMenu)
-        .filter((r): r is RouteRecordRaw => r !== null);
-
-      if (childRoutes.length > 0) {
-        route.children = childRoutes;
-        // 目录默认重定向到第一个子菜单
-        // 使用 name 重定向更可靠，避免相对路径问题
-        const firstChild = childRoutes[0];
-        if (firstChild.name) {
-          route.redirect = { name: firstChild.name };
-        } else {
-          // 如果子路由没有 name，使用完整路径
-          const childPath = firstChild.path.startsWith('/')
-            ? firstChild.path
-            : `${menu.path}/${firstChild.path}`.replace(/\/+/g, '/');
-          route.redirect = childPath;
-        }
+    if (hasRouteChildren) {
+      route.children = childRoutes;
+      const firstChild = childRoutes[0];
+      if (firstChild.name) {
+        route.redirect = { name: firstChild.name };
+      } else {
+        route.redirect = firstChild.path.startsWith('/')
+          ? firstChild.path
+          : `${menu.path}/${firstChild.path}`.replace(/\/+/g, '/');
       }
     }
 
     return route;
   };
 
-  // ========== 遍历菜单生成路由 ==========
-  menus.forEach(menu => {
+  menus.forEach((menu) => {
     const route = transformMenu(menu);
     if (route) {
       routes.push(route);
@@ -130,56 +87,27 @@ export function buildRoutesFromMenus(menus: SysMenu[]): RouteRecordRaw[] {
   return routes;
 }
 
-// ==================== 辅助函数 ====================
-/**
- * 解析组件路径
- * @param componentPath - 后端返回的组件路径
- * @returns 组件加载函数
- * @description 支持多种路径格式：
- * - 相对路径：./User/UserList.vue
- * - 无前缀：User/UserList
- * - 带 .vue 后缀或不带
- */
-function resolveComponent(componentPath: string): () => Promise<any> {
+function resolveComponent(componentPath: string): ViewModuleLoader {
   try {
-    // 清理路径前缀（./、../）
     let cleanPath = componentPath.replace(/^\.{1,2}\//, '');
-
-    // 构建完整路径
     let fullPath = `/src/views/${cleanPath}`;
 
-    // 确保以 .vue 结尾
     if (!fullPath.endsWith('.vue')) {
       fullPath += '.vue';
     }
 
-    // 尝试匹配组件
-    const matchedModule = viewModules[fullPath];
-
-    if (matchedModule) {
-      return matchedModule as () => Promise<any>;
-    }
-
-    // 未匹配到组件，使用 404 页面
-    console.warn(`[Route] 组件未找到: ${fullPath}`);
-    return () => import('@/views/404.vue');
+    return viewModules[fullPath] || notFoundView;
   } catch (error) {
-    console.error(`[Route] 解析组件失败: ${componentPath}`, error);
-    return () => import('@/views/404.vue');
+    console.error(`[Route] resolve component failed: ${componentPath}`, error);
+    return notFoundView;
   }
 }
 
-/**
- * 扁平化路由列表
- * @param routes - 路由列表
- * @returns 扁平化后的路由数组
- * @description 将嵌套的路由树展平为一维数组，便于查找和遍历
- */
 export function flattenRoutes(routes: RouteRecordRaw[]): RouteRecordRaw[] {
   const result: RouteRecordRaw[] = [];
 
   const traverse = (routeList: RouteRecordRaw[]) => {
-    routeList.forEach(route => {
+    routeList.forEach((route) => {
       result.push(route);
       if (route.children?.length) {
         traverse(route.children);

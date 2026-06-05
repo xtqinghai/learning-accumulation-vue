@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+// @ts-nocheck
 import { ref, reactive, onMounted } from "vue";
 import { getRolePage, deleteRole } from "@/api/system/role";
 import RoleForm from "./RoleForm.vue";

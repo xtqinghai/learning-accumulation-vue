@@ -84,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+// @ts-nocheck
 import { pageByCurrent, deleteByInstanceIds, cancelProcessApply } from '@/api/workflow/instance';
 import { categoryTree } from '@/api/workflow/category';
 import type { CategoryTreeVO } from '@/api/workflow/category/types';

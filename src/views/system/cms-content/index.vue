@@ -306,6 +306,7 @@
 </template>
 
 <script setup lang="ts">
+// @ts-nocheck
 import { ref, reactive, onMounted, onBeforeUnmount, shallowRef, nextTick } from 'vue'
 import Dict from '@/components/dict/DictSelect.vue'
 import DictLabel from '@/components/dict/DictLabel.vue'

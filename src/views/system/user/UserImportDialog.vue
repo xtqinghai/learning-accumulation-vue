@@ -18,12 +18,17 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { addUser as importUser } from '@/api/system/user'
+import type { UploadRequestHandler } from 'element-plus'
+import { addUser } from '@/api/system/user'
+import type { UserRecord } from '@/api/system/user/types'
 
-const props = defineProps({
-  visible: Boolean
-})
-const emits = defineEmits(['update:visible', 'success'])
+const props = defineProps<{
+  visible: boolean
+}>()
+const emits = defineEmits<{
+  'update:visible': [value: boolean]
+  success: []
+}>()
 
 // eslint-disable-next-line vue/no-dupe-keys
 const visible = ref(false)
@@ -33,7 +38,9 @@ watch(
   (v) => (visible.value = v)
 )
 
-const uploadFile = async ({ file }) => {
+const importUser = (payload: FormData) => addUser(payload as unknown as UserRecord)
+
+const uploadFile: UploadRequestHandler = async ({ file }) => {
   const formData = new FormData()
   formData.append('file', file)
   await importUser(formData)

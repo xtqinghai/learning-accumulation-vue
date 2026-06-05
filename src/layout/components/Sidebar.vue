@@ -2,7 +2,7 @@
   <div class="sidebar-container">
     <div class="logo-section">
       <div class="logo-badge">
-        <el-image :src="logoSvg" class="logo-image" fit="contain" />
+        <el-image :src="logoUrl" class="logo-image" fit="contain" />
       </div>
       <div v-show="!isCollapsed" class="logo-text">
         <strong>h-boot Lab</strong>
@@ -62,6 +62,7 @@ const appStore = useAppStore();
 const menuStore = useMenuStore();
 const route = useRoute();
 const router = useRouter();
+const logoUrl = logoSvg;
 
 const isCollapsed = computed(() => !appStore.isMobile && appStore.sidebarCollapsed);
 const menus = computed(() => menuStore.visibleMenus);

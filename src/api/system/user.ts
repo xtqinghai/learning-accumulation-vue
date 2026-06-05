@@ -1,42 +1,26 @@
-import request from "@/utils/request";
-
-export interface UserQuery {
-  username?: string;
-  phone?: string;
-  page: number;
-  size: number;
-}
-
-export interface SysUser {
-  id?: number;
-  username: string;
-  nickname: string;
-  phone: string;
-  deptId?: number;
-  status: number;
-}
+import request from '@/utils/request';
+import type { UserQuery, UserRecord } from '@/api/system/user/types';
 
 export function listUser(params: UserQuery) {
-  return request.get("/sys/user/page", { params });
+  return request.get<never, PageResult<UserRecord[]>>('/sys/user/page', { params });
 }
 
-// 查询详情
-export function getUser(id: string) {
-  return request.get(`/sys/user/${id}`)
+export function getUser(id: number) {
+  return request.get<never, UserRecord>(`/sys/user/${id}`);
 }
 
-export function addUser(data: SysUser) {
-  return request.post("/sys/user", data);
+export function addUser(data: UserRecord) {
+  return request.post<UserRecord, boolean>('/sys/user', data);
 }
 
-export function updateUser(data: SysUser) {
-  return request.put("/sys/user", data);
+export function updateUser(data: UserRecord) {
+  return request.put<UserRecord, boolean>('/sys/user', data);
 }
 
 export function deleteUser(id: number) {
-  return request.delete(`/sys/user/${id}`);
+  return request.delete<never, boolean>(`/sys/user/${id}`);
 }
 
 export function resetPwd(id: number) {
-  return request.put(`/sys/user/resetPwd/${id}`);
+  return request.put<never, boolean>(`/sys/user/resetPwd/${id}`);
 }

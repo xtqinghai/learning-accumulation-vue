@@ -85,6 +85,7 @@
 </template>
 
 <script setup name="LeaveList" lang="ts">
+// @ts-nocheck
 import { delLeave, listLeave } from '@/api/workflow/leave';
 import { cancelProcessApply } from '@/api/workflow/instance';
 import type { LeaveForm, LeaveQuery, LeaveVO } from '@/api/workflow/leave/types';

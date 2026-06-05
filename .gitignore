@@ -42,6 +42,7 @@ src/**/*.js.map
 # Generated alongside TypeScript sources in this project
 src/main.js
 src/api/**/*.js
+src/directives/**/*.js
 src/router/**/*.js
 src/store/**/*.js
 src/stores/**/*.js

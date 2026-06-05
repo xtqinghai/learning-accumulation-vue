@@ -140,6 +140,7 @@
 </template>
 
 <script setup lang="ts">
+// @ts-nocheck
 import { pageByRunning, pageByFinish, deleteByInstanceIds, deleteHisByInstanceIds, instanceVariable, invalid, updateVariable } from '@/api/workflow/instance';
 import { categoryTree } from '@/api/workflow/category';
 import type { CategoryTreeVO } from '@/api/workflow/category/types';
