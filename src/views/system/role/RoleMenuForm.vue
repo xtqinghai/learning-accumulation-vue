@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="分配权限" v-model="visible" width="500px">
+  <el-dialog v-model="visible" title="分配权限" width="500px">
     <el-tree
       ref="treeRef"
       :data="menuTree"
@@ -17,88 +17,76 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
-import { getRoleMenuIds, saveRoleMenus } from '@/api/system/role'
-import { getMenuTree } from '@/api/system/menu'
+import { nextTick, ref } from 'vue';
+import { ElMessage } from 'element-plus';
+import { getRoleMenuIds, saveRoleMenus } from '@/api/system/role';
+import { getMenuTree } from '@/api/system/menu';
+import type { SysMenu } from '@/types/auth';
 
-/* =========================
-   state
-========================= */
-const visible = ref(false)
-const roleId = ref<number>()
-const menuTree = ref<any[]>([])
-const treeRef = ref()
+type TreeNode = Pick<SysMenu, 'id' | 'name'> & {
+  children?: TreeNode[];
+};
+
+interface TreeInstanceLike {
+  setCheckedKeys: (keys: number[]) => void;
+  getCheckedKeys: () => number[];
+  getHalfCheckedKeys: () => number[];
+}
+
+const visible = ref(false);
+const roleId = ref<number>();
+const menuTree = ref<TreeNode[]>([]);
+const treeRef = ref<TreeInstanceLike>();
 
 const treeProps = {
   label: 'name',
   children: 'children'
-}
+} as const;
 
-const emit = defineEmits(['refresh'])
+const emit = defineEmits<{ refresh: [] }>();
 
-/* =========================
-   工具方法：只取叶子节点
-========================= */
-function getLeafIds(tree: any[], checkedIds: number[]) {
-  const result: number[] = []
+function getLeafIds(tree: TreeNode[], checkedIds: number[]) {
+  const result: number[] = [];
 
-  const dfs = (nodes: any[]) => {
-    nodes.forEach(node => {
-      const hasChildren = node.children && node.children.length > 0
+  const dfs = (nodes: TreeNode[]) => {
+    nodes.forEach((node) => {
+      const hasChildren = Boolean(node.children && node.children.length > 0);
       if (checkedIds.includes(node.id) && !hasChildren) {
-        result.push(node.id)
+        result.push(node.id);
       }
       if (hasChildren) {
-        dfs(node.children)
+        dfs(node.children!);
       }
-    })
-  }
+    });
+  };
 
-  dfs(tree)
-  return result
+  dfs(tree);
+  return result;
 }
 
-/* =========================
-   打开弹窗 & 回显
-========================= */
 async function open(id: number) {
-  visible.value = true
-  roleId.value = id
+  visible.value = true;
+  roleId.value = id;
 
-  // 1. 获取菜单树
-  menuTree.value = await getMenuTree()
+  menuTree.value = await getMenuTree();
+  const checkedIds = await getRoleMenuIds(id);
 
-  // 2. 获取角色已有权限
-  const checkedIds = await getRoleMenuIds(id)
-
-  // 3. 等待 Tree 渲染完成
-  await nextTick()
-
-  // 4. 只勾选叶子节点，避免“全选”
-  const leafIds = getLeafIds(menuTree.value, checkedIds)
-  treeRef.value.setCheckedKeys(leafIds)
+  await nextTick();
+  const leafIds = getLeafIds(menuTree.value, checkedIds);
+  treeRef.value?.setCheckedKeys(leafIds);
 }
 
-/* =========================
-   保存权限
-========================= */
 async function submitMenus() {
-  const checkedKeys = treeRef.value.getCheckedKeys()
-  const halfCheckedKeys = treeRef.value.getHalfCheckedKeys()
+  const checkedKeys = treeRef.value?.getCheckedKeys() ?? [];
+  const halfCheckedKeys = treeRef.value?.getHalfCheckedKeys() ?? [];
+  const menuIds = [...checkedKeys, ...halfCheckedKeys];
 
-  // 全量权限（父 + 子）
-  const menuIds = [...checkedKeys, ...halfCheckedKeys]
+  await saveRoleMenus(roleId.value!, menuIds);
 
-  await saveRoleMenus(roleId.value!, menuIds)
-
-  ElMessage.success('保存成功')
-  visible.value = false
-  emit('refresh')
+  ElMessage.success('保存成功');
+  visible.value = false;
+  emit('refresh');
 }
 
-/* =========================
-   对外暴露
-========================= */
-defineExpose({ open })
+defineExpose({ open });
 </script>

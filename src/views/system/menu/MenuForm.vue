@@ -39,7 +39,7 @@
       </template>
 
       <el-form-item label="排序" prop="sort">
-        <el-input-number v-model="form.sort" :min="0" controls-position="right" style="width: 100%;" />
+        <el-input-number v-model="form.sort" :min="0" controls-position="right" style="width: 100%" />
       </el-form-item>
 
       <el-form-item label="状态" prop="status">
@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import type { FormInstance, FormRules } from 'element-plus';
+import type { FormInstance, FormItemRule, FormRules } from 'element-plus';
 import { addMenu, getMenu, getMenuTree, updateMenu, type MenuFormData } from '@/api/system/menu';
 import type { SysMenu } from '@/types/auth';
 
@@ -94,34 +94,28 @@ const createDefaultForm = (): MenuFormData => ({
 
 const form = reactive<MenuFormData>(createDefaultForm());
 
+const pathValidator: FormItemRule['validator'] = (_rule, value, callback) => {
+  if (form.type !== 2 && !value) {
+    callback(new Error('请输入路由路径'));
+    return;
+  }
+  callback();
+};
+
+const componentValidator: FormItemRule['validator'] = (_rule, value, callback) => {
+  if (form.type === 1 && !value) {
+    callback(new Error('请输入组件路径'));
+    return;
+  }
+  callback();
+};
+
 const rules: FormRules<MenuFormData> = {
   name: [{ required: true, message: '请输入菜单名称', trigger: 'blur' }],
   type: [{ required: true, message: '请选择菜单类型', trigger: 'change' }],
   parentId: [{ required: true, message: '请选择上级菜单', trigger: 'change' }],
-  path: [
-    {
-      validator: (_rule, value, callback) => {
-        if (form.type !== 2 && !value) {
-          callback(new Error('请输入路由路径'));
-          return;
-        }
-        callback();
-      },
-      trigger: 'blur'
-    }
-  ],
-  component: [
-    {
-      validator: (_rule, value, callback) => {
-        if (form.type === 1 && !value) {
-          callback(new Error('请输入组件路径'));
-          return;
-        }
-        callback();
-      },
-      trigger: 'blur'
-    }
-  ]
+  path: [{ validator: pathValidator, trigger: 'blur' }],
+  component: [{ validator: componentValidator, trigger: 'blur' }]
 };
 
 function resetForm() {

@@ -94,7 +94,7 @@ export const useUserStore = defineStore('user', {
 
       removeToken();
       resetRouter();
-      router.replace('/login');
+      void router.replace('/login');
     },
 
     updateUserInfo(userInfo: Partial<AuthUser>) {

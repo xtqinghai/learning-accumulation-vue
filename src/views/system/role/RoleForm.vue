@@ -1,7 +1,6 @@
 <template>
   <el-dialog v-model="visible" :title="isEdit ? '编辑角色' : '新增角色'" width="500px">
-    <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
-
+    <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
       <el-form-item label="角色名称" prop="name">
         <el-input v-model="form.name" />
       </el-form-item>
@@ -20,7 +19,6 @@
           <el-radio :value="0">禁用</el-radio>
         </el-radio-group>
       </el-form-item>
-
     </el-form>
 
     <template #footer>
@@ -31,56 +29,52 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from "vue";
-import { addRole, updateRole } from "@/api/system/role";
-import type { Role } from "@/api/system/role";
+import { reactive, ref } from 'vue';
+import type { FormInstance, FormRules } from 'element-plus';
+import { addRole, updateRole, type Role, type RolePageRecord } from '@/api/system/role';
 
-const emit = defineEmits(['refresh'])
+const emit = defineEmits<{ refresh: [] }>();
 
 const visible = ref(false);
 const isEdit = ref(false);
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
-const form = reactive<Role>({
+const createDefaultRole = (): Role => ({
   id: undefined,
-  name: "",
-  code: "",
+  name: '',
+  code: '',
   sort: 0,
   status: 1
 });
 
-const rules = {
-  name: [{ required: true, message: "请输入角色名称", trigger: "blur" }],
-  code: [{ required: true, message: "请输入角色编码", trigger: "blur" }]
+const form = reactive<Role>(createDefaultRole());
+
+const rules: FormRules<Role> = {
+  name: [{ required: true, message: '请输入角色名称', trigger: 'blur' }],
+  code: [{ required: true, message: '请输入角色编码', trigger: 'blur' }]
 };
 
-function open(role: Role | null) {
+function open(role: RolePageRecord | null) {
   visible.value = true;
 
   if (role) {
     isEdit.value = true;
-    Object.assign(form, role);
+    Object.assign(form, createDefaultRole(), role);
   } else {
     isEdit.value = false;
-    Object.assign(form, {
-      id: undefined,
-      name: "",
-      code: "",
-      sort: 0,
-      status: 1
-    });
+    Object.assign(form, createDefaultRole());
   }
 }
 
 async function submitForm() {
-  await formRef.value.validate();
+  await formRef.value?.validate();
   if (isEdit.value) {
     await updateRole(form);
   } else {
     await addRole(form);
   }
   visible.value = false;
-  emit("refresh");
+  emit('refresh');
 }
 
 defineExpose({ open });

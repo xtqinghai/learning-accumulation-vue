@@ -7,11 +7,7 @@
       <span>{{ item.name }}</span>
     </template>
 
-    <SidebarItem
-      v-for="child in children"
-      :key="child.id"
-      :item="child"
-    />
+    <SidebarItem v-for="child in children" :key="child.id" :item="child" />
   </el-sub-menu>
 
   <el-menu-item v-else :index="item.path">
@@ -19,12 +15,7 @@
       <component :is="resolvedIcon" />
     </el-icon>
     <span>{{ item.name }}</span>
-    <el-tag
-      v-if="isExternalLink"
-      class="external-tag"
-      size="small"
-      effect="plain"
-    >
+    <el-tag v-if="isExternalLink" class="external-tag" size="small" effect="plain">
       外链
     </el-tag>
   </el-menu-item>

@@ -1,7 +1,6 @@
 <template>
   <div class="dictionary-page">
     <el-row :gutter="20">
-      <!-- 左侧：字典类型 -->
       <el-col :span="6">
         <el-card>
           <div class="header">
@@ -18,27 +17,21 @@
             <el-table-column prop="dictName" label="名称" />
             <el-table-column prop="dictType" label="编码" width="120" />
             <el-table-column label="操作" width="120">
-              <template #default="scope">
-                <el-button link type="primary" @click="openTypeDialog(scope.row)">编辑</el-button>
-                <el-button link type="danger" @click="deleteType(scope.row.id)">删除</el-button>
+              <template #default="{ row }">
+                <el-button link type="primary" @click="openTypeDialog(row)">编辑</el-button>
+                <el-button link type="danger" @click="deleteType(row.id!)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
         </el-card>
       </el-col>
 
-      <!-- 右侧：字典数据 -->
       <el-col :span="18">
         <el-card>
           <template #header>
             <div class="header">
               <span>字典数据（{{ currentType?.dictName || '未选择字典类型' }}）</span>
-              <el-button
-                type="primary"
-                size="small"
-                :disabled="!currentType"
-                @click="openDataDialog()"
-              >
+              <el-button type="primary" size="small" :disabled="!currentType" @click="openDataDialog()">
                 新增
               </el-button>
             </div>
@@ -49,16 +42,16 @@
             <el-table-column prop="value" label="值" width="160" />
             <el-table-column prop="sort" label="排序" width="80" />
             <el-table-column prop="status" label="状态" width="100">
-              <template #default="scope">
-                <el-tag type="success" v-if="scope.row.status === 1">启用</el-tag>
+              <template #default="{ row }">
+                <el-tag type="success" v-if="row.status === 1">启用</el-tag>
                 <el-tag type="danger" v-else>禁用</el-tag>
               </template>
             </el-table-column>
 
             <el-table-column label="操作" width="160">
-              <template #default="scope">
-                <el-button link type="primary" @click="openDataDialog(scope.row)">编辑</el-button>
-                <el-button link type="danger" @click="deleteData(scope.row.id)">删除</el-button>
+              <template #default="{ row }">
+                <el-button link type="primary" @click="openDataDialog(row)">编辑</el-button>
+                <el-button link type="danger" @click="deleteData(row.id!)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -66,7 +59,6 @@
       </el-col>
     </el-row>
 
-    <!-- 字典类型 Dialog -->
     <el-dialog v-model="typeDialog.visible" title="字典类型" width="480px">
       <el-form :model="typeDialog.form" label-width="80px" :rules="rules">
         <el-form-item label="名称" prop="dictName">
@@ -85,7 +77,6 @@
       </template>
     </el-dialog>
 
-    <!-- 字典数据 Dialog -->
     <el-dialog v-model="dataDialog.visible" title="字典数据" width="480px">
       <el-form :model="dataDialog.form" label-width="80px" :rules="itemRules">
         <el-form-item label="名称" prop="label">
@@ -110,9 +101,8 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
-import { reactive,ref } from 'vue'
-import type { FormRules } from 'element-plus'
+import { reactive, ref } from 'vue';
+import type { FormRules } from 'element-plus';
 import {
   deleteDictData,
   deleteDictType,
@@ -120,105 +110,111 @@ import {
   listDictType,
   saveDictData,
   saveDictType,
-} from '@/api/system/dict'
+  type DictDataRecord,
+  type DictTypeRecord
+} from '@/api/system/dict';
 
-// 数据
-const dictTypeList = ref([])
-const dictDataList = ref([])
-const currentType = ref(null)
+interface TypeDialogState {
+  visible: boolean;
+  form: DictTypeRecord;
+}
 
-// Dialog 状态
-const typeDialog = ref({
+interface DataDialogState {
+  visible: boolean;
+  form: DictDataRecord;
+}
+
+const dictTypeList = ref<DictTypeRecord[]>([]);
+const dictDataList = ref<DictDataRecord[]>([]);
+const currentType = ref<DictTypeRecord | null>(null);
+
+const createTypeForm = (): DictTypeRecord => ({
+  dictType: '',
+  dictName: '',
+  remark: '',
+  status: 1
+});
+
+const createDataForm = (dictType = ''): DictDataRecord => ({
+  dictType,
+  label: '',
+  value: '',
+  sort: 0,
+  status: 1
+});
+
+const typeDialog = ref<TypeDialogState>({
   visible: false,
-  form: {},
-})
+  form: createTypeForm()
+});
 
-const dataDialog = ref({
+const dataDialog = ref<DataDialogState>({
   visible: false,
-  form: {},
-})
+  form: createDataForm()
+});
 
-/* 加载字典类型 */
 const loadTypes = async () => {
-  const res = await listDictType()
-  dictTypeList.value = res
-}
+  dictTypeList.value = await listDictType();
+};
 
-/* 切换类型，加载字典数据 */
-const onTypeSelect = async (row) => {
-  if(row=== null){
-    currentType.value = null
-    dictDataList.value = []
-  }else {
-    currentType.value = row
-    dictDataList.value = await listDictData(row.dictType)
+const onTypeSelect = async (row: DictTypeRecord | null) => {
+  if (row === null) {
+    currentType.value = null;
+    dictDataList.value = [];
+    return;
   }
-}
 
-/* 类型：新增/编辑 */
-const openTypeDialog = (row) => {
-  typeDialog.value.visible = true
-  typeDialog.value.form = row ? { ...row } : { name: '', code: '', remark: '' }
-}
+  currentType.value = row;
+  dictDataList.value = await listDictData(row.dictType);
+};
 
-/* 保存类型 */
+const openTypeDialog = (row?: DictTypeRecord) => {
+  typeDialog.value.visible = true;
+  typeDialog.value.form = row ? { ...row } : createTypeForm();
+};
+
 const saveType = async () => {
-  await saveDictType(typeDialog.value.form)
-  typeDialog.value.visible = false
-  loadTypes()
-}
+  await saveDictType(typeDialog.value.form);
+  typeDialog.value.visible = false;
+  await loadTypes();
+};
 
-/* 删除类型 */
-const deleteType = async (id) => {
-  await deleteDictType(id)
-  loadTypes()
-  onTypeSelect(null)
-}
+const deleteType = async (id: number) => {
+  await deleteDictType(id);
+  await loadTypes();
+  await onTypeSelect(null);
+};
 
-/* 数据：新增/编辑 */
-const openDataDialog = (row) => {
-  dataDialog.value.visible = true
+const openDataDialog = (row?: DictDataRecord) => {
+  dataDialog.value.visible = true;
   dataDialog.value.form = row
     ? { ...row }
-    : { typeCode: currentType.value.code, label: '', value: '', sort: 0, status: 1 }
-}
+    : createDataForm(currentType.value?.dictType ?? '');
+};
 
-/* 保存数据 */
 const saveData = async () => {
-  dataDialog.value.form.dictType = currentType.value.dictType
-  await saveDictData(dataDialog.value.form)
-  dataDialog.value.visible = false
-  onTypeSelect(currentType.value)
-}
+  dataDialog.value.form.dictType = currentType.value?.dictType ?? '';
+  await saveDictData(dataDialog.value.form);
+  dataDialog.value.visible = false;
+  await onTypeSelect(currentType.value);
+};
 
-/* 删除 */
-const deleteData = async (id) => {
-  await deleteDictData(id)
-  onTypeSelect(currentType.value)
-}
+const deleteData = async (id: number) => {
+  await deleteDictData(id);
+  await onTypeSelect(currentType.value);
+};
 
-//rules
-const rules = reactive<FormRules>({
-  dictName: [
-    { required: true, message: '请输入名称', trigger: 'blur' }
-  ],
-  dictType: [
-    { required: true, message: '请输入编码', trigger: 'blur' }
-  ]
-})
+const rules = reactive<FormRules<DictTypeRecord>>({
+  dictName: [{ required: true, message: '请输入名称', trigger: 'blur' }],
+  dictType: [{ required: true, message: '请输入编码', trigger: 'blur' }]
+});
 
-//itemRules
-const itemRules = reactive<FormRules>({
-  label: [
-    { required: true, message: '请输入名称', trigger: 'blur' }
-  ],
-  value: [
-    { required: true, message: '请输入值', trigger: 'blur' }
-  ],
-})
+const itemRules = reactive<FormRules<DictDataRecord>>({
+  label: [{ required: true, message: '请输入名称', trigger: 'blur' }],
+  value: [{ required: true, message: '请输入值', trigger: 'blur' }]
+});
 
-/* 初始化加载 */
-loadTypes()
+void loadTypes();
 </script>
 
 <style scoped>

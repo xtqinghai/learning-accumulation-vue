@@ -10,6 +10,7 @@ import 'element-plus/dist/index.css';
 import App from './App.vue';
 import router from './router';
 import permission from './directives/permission';
+import type { DictDataRecord } from './api/system/dict';
 import { addDateRange } from './utils/ruoyi';
 import { listDictData } from './api/system/dict';
 import { download as requestDownload } from './utils/request';
@@ -54,12 +55,12 @@ const dictFallbacks: DictMap = {
   ]
 };
 
-function normalizeDictOptions(list: any[]): DictDataOption[] {
+function normalizeDictOptions(list: DictDataRecord[]): DictDataOption[] {
   return list.map((item) => ({
-    label: String(item.label ?? item.dictLabel ?? item.itemText ?? item.name ?? ''),
-    value: String(item.value ?? item.dictValue ?? item.itemValue ?? item.code ?? ''),
-    elTagType: item.elTagType ?? item.listClass ?? item.cssClass,
-    elTagClass: item.elTagClass ?? item.cssClass
+    label: String(item.label ?? ''),
+    value: String(item.value ?? ''),
+    elTagType: undefined,
+    elTagClass: undefined
   }));
 }
 
@@ -72,9 +73,8 @@ async function fetchDict(type: string): Promise<DictDataOption[]> {
     dictCache.set(
       type,
       listDictData(type)
-        .then((response: any) => {
-          const source = Array.isArray(response) ? response : response?.data ?? [];
-          const options = normalizeDictOptions(Array.isArray(source) ? source : []);
+        .then((response) => {
+          const options = normalizeDictOptions(response);
           return options.length ? options : getFallbackDict(type);
         })
         .catch(() => getFallbackDict(type))
@@ -124,10 +124,10 @@ const tab = {
       })
     );
   },
-  async closeOpenPage(target?: any) {
+  async closeOpenPage(target?: unknown) {
     await this.closePage();
     if (target) {
-      await router.push(target);
+      await router.push(target as string);
       return;
     }
     if (window.history.length > 1) {

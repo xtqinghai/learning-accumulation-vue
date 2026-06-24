@@ -18,8 +18,8 @@
           <template #default="{ row }">
             <el-tag v-if="row.type === 0" type="info">目录</el-tag>
             <el-tag v-else-if="row.type === 1" type="success">菜单</el-tag>
-            <el-tag v-else-if="row.type === 2" type="success">按钮</el-tag>
-            <el-tag v-else type="warning">链接</el-tag>
+            <el-tag v-else-if="row.type === 2" type="warning">按钮</el-tag>
+            <el-tag v-else type="primary">外链</el-tag>
           </template>
         </el-table-column>
 
@@ -49,49 +49,45 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { deleteMenu, getMenuTree } from '@/api/system/menu'
-import MenuForm from './MenuForm.vue'
+import { onMounted, ref } from 'vue';
+import { deleteMenu, getMenuTree } from '@/api/system/menu';
+import type { SysMenu } from '@/types/auth';
+import MenuForm from './MenuForm.vue';
 
-// 定义菜单项类型
-interface MenuItem {
-  id: number
-  name: string
-  type: 0 | 1 | 2 | 3
-  path?: string
-  component?: string
-  sort: number
-  status: 0 | 1
-  children?: MenuItem[]
+interface MenuFormExpose {
+  open: (id?: number) => Promise<void> | void;
 }
 
-function handleEdit(row: MenuItem) {
-  formRef.value.open(row.id)
-}
+const formRef = ref<MenuFormExpose>();
+const menuData = ref<SysMenu[]>([]);
 
-const formRef = ref()
-const menuData = ref([])
+function handleEdit(row: SysMenu) {
+  void formRef.value?.open(row.id);
+}
 
 async function loadData() {
-  menuData.value = await getMenuTree()
+  menuData.value = await getMenuTree();
 }
 
 function handleAdd() {
-  formRef.value.open()
+  void formRef.value?.open();
 }
 
-async function handleDelete(row: MenuItem) {
-  await deleteMenu(row.id)
-  await loadData()
+async function handleDelete(row: SysMenu) {
+  await deleteMenu(row.id);
+  await loadData();
 }
 
-onMounted(loadData)
+onMounted(() => {
+  void loadData();
+});
 </script>
 
 <style scoped>
 .page-container {
   padding: 0;
 }
+
 .toolbar {
   margin-bottom: 15px;
 }

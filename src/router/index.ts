@@ -1,5 +1,5 @@
 /**
- * @file 路由配置文件
+ * @file 路由配置
  * @description 定义静态路由、动态路由注册和全局守卫逻辑
  */
 import { createRouter, createWebHistory } from 'vue-router';

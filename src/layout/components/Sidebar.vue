@@ -24,11 +24,7 @@
         class="sidebar-menu"
         @select="handleSelect"
       >
-        <SidebarItem
-          v-for="item in menus"
-          :key="item.id"
-          :item="item"
-        />
+        <SidebarItem v-for="item in menus" :key="item.id" :item="item" />
       </el-menu>
     </div>
 
@@ -84,7 +80,7 @@ function handleSelect(path: string) {
     return;
   }
 
-  router.push(path);
+  void router.push(path);
   if (appStore.isMobile) {
     appStore.closeSidebar();
   }
@@ -98,10 +94,6 @@ function isExternalLink(menu: MenuItem) {
   return menu.type === 3 && /^https?:\/\//.test(menu.component || '');
 }
 
-/**
- * 根据当前路由递归查找需要展开的父级菜单。
- * 目录菜单使用独立索引，避免与真实路由路径冲突。
- */
 function resolveOpenedMenus(menuItems: MenuItem[], currentPath: string, parentIndexes: string[] = []): string[] {
   for (const menu of menuItems) {
     if (menu.hidden) {

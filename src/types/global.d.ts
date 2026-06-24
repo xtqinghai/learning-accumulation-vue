@@ -3,6 +3,8 @@ import { LanguageEnum } from '@/enums/LanguageEnum';
 import { addDateRange } from '@/utils/ruoyi';
 
 declare global {
+  declare type DictTagType = 'primary' | 'success' | 'warning' | 'info' | 'danger';
+
   declare type AxiosPromise<T = any> = Promise<T>;
 
   declare interface OptionType {
@@ -75,7 +77,7 @@ declare global {
   declare interface DictDataOption {
     label: string;
     value: string;
-    elTagType?: ElTagType;
+    elTagType?: DictTagType;
     elTagClass?: string;
   }
 
