@@ -339,12 +339,12 @@ onMounted(async () => {
 
         <el-table-column label="操作" width="320">
           <template #default="{ row }">
-            <template v-if="row.nodeType === 'user'">
+            <div v-if="row.nodeType === 'user'" class="action-cell">
               <el-button text type="primary" @click="handleEdit(row)">编辑</el-button>
               <el-button text type="primary" @click="handleChangePassword(row)">修改密码</el-button>
               <el-button text type="warning" @click="handleResetPwd(row)">重置密码</el-button>
               <el-button text type="danger" @click="handleDelete(row)">删除</el-button>
-            </template>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -389,5 +389,18 @@ onMounted(async () => {
 .tree-level-user .tree-indent {
   width: 18px;
   border-left: 2px solid #cfd8e3;
+}
+
+.action-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.action-cell :deep(.el-button) {
+  margin-left: 0;
+  white-space: nowrap;
 }
 </style>
