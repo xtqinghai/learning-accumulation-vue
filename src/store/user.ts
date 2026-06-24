@@ -5,6 +5,7 @@ import router, { resetRouter } from '@/router';
 import { useMenuStore } from '@/store/menu';
 import type { AuthUser, SysMenu } from '@/types/auth';
 import { removeToken, setToken, syncWarmFlowToken } from '@/utils/auth';
+import { saveSessionMeta } from '@/utils/session';
 
 interface UserState {
   token: string;
@@ -38,6 +39,7 @@ export const useUserStore = defineStore('user', {
         this.permissions = new Set<string>();
 
         setToken(data.token);
+        saveSessionMeta(data.expiresInSeconds, data.activeTimeoutSeconds);
         syncWarmFlowToken(data.token);
 
         await this.fetchMe();
@@ -58,6 +60,7 @@ export const useUserStore = defineStore('user', {
         this.user = payload.user;
         this.menus = menus;
         this.permissions = new Set(payload.permissions || []);
+        saveSessionMeta(undefined, payload.activeTimeoutSeconds);
         syncWarmFlowToken(this.token);
 
         useMenuStore().setMenus(menus);
@@ -83,7 +86,7 @@ export const useUserStore = defineStore('user', {
       return perms.every((perm) => this.hasPermission(perm));
     },
 
-    logout() {
+    logout(redirectToLogin = true) {
       const menuStore = useMenuStore();
 
       this.token = '';
@@ -94,7 +97,9 @@ export const useUserStore = defineStore('user', {
 
       removeToken();
       resetRouter();
-      void router.replace('/login');
+      if (redirectToLogin) {
+        void router.replace('/login');
+      }
     },
 
     updateUserInfo(userInfo: Partial<AuthUser>) {

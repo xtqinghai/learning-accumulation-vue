@@ -15,7 +15,7 @@
     </el-card>
 
     <el-card>
-      <el-table :data="tableData.records" border style="width: 100%" max-height="calc(100vh - 235px)">
+      <el-table :data="tableData.records" border style="width: 100%">
         <el-table-column type="index" width="50" />
         <el-table-column prop="name" label="角色名称" />
         <el-table-column prop="code" label="角色编码" />
@@ -37,14 +37,11 @@
         </el-table-column>
       </el-table>
 
-      <el-pagination
-        v-model:total="tableData.total"
+      <Pagination
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        size="default"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handleCurrentChange"
+        :total="tableData.total"
+        @pagination="loadData"
       />
     </el-card>
 
@@ -56,6 +53,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import { deleteRole, getRolePage, type RolePageParams, type RolePageRecord } from '@/api/system/role';
+import Pagination from '@/components/Pagination.vue';
 import RoleForm from './RoleForm.vue';
 import RoleMenu from './RoleMenuForm.vue';
 

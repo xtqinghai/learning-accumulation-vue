@@ -15,6 +15,7 @@ import { addDateRange } from './utils/ruoyi';
 import { listDictData } from './api/system/dict';
 import { download as requestDownload } from './utils/request';
 import { buildTabFullPath, TAB_CLOSE_EVENT } from './utils/tab';
+import { startIdleSessionWatcher } from './utils/idle-session';
 
 type DictMap = Record<string, DictDataOption[]>;
 
@@ -166,5 +167,6 @@ app.use(router);
 app.use(ElementPlus, { locale: zhCn });
 app.directive('perm', permission);
 app.directive('hasPermi', permission);
+startIdleSessionWatcher();
 
 app.mount('#app');

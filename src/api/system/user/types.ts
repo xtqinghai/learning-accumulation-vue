@@ -33,3 +33,8 @@ export interface UserRecord {
   createTime?: string | number;
   updateTime?: string | number;
 }
+
+export interface ChangePasswordPayload {
+  userId: number;
+  newPassword: string;
+}

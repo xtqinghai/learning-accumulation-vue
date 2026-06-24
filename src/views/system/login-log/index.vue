@@ -18,7 +18,7 @@
     </el-card>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="pageData" border max-height="calc(100vh - 235px)">
+      <el-table v-loading="loading" :data="pageData" border>
         <el-table-column prop="username" label="用户名" min-width="140" align="center" />
         <el-table-column prop="ip" label="登录 IP" min-width="140" align="center" />
         <el-table-column prop="location" label="IP 归属地" min-width="160" align="center" />
@@ -35,13 +35,11 @@
         <el-table-column prop="loginTime" label="登录时间" min-width="180" align="center" />
       </el-table>
 
-      <el-pagination
-        v-model:total="total"
+      <Pagination
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handlePageChange"
+        :total="total"
+        @pagination="loadData"
       />
     </el-card>
   </div>
@@ -51,6 +49,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import type { FormInstance } from 'element-plus';
 import LoginLogAPI, { type LoginLogPageQuery, type LoginLogPageVO } from '@/api/system/login-log-api';
+import Pagination from '@/components/Pagination.vue';
 
 defineOptions({
   name: 'LoginLog',

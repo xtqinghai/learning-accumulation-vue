@@ -1,5 +1,5 @@
 import request from '@/utils/request';
-import type { UserQuery, UserRecord } from '@/api/system/user/types';
+import type { ChangePasswordPayload, UserQuery, UserRecord } from '@/api/system/user/types';
 
 export function listUser(params: UserQuery) {
   return request.get<never, PageResult<UserRecord[]>>('/sys/user/page', { params });
@@ -23,4 +23,8 @@ export function deleteUser(id: number) {
 
 export function resetPwd(id: number) {
   return request.put<never, boolean>(`/sys/user/resetPwd/${id}`);
+}
+
+export function changePassword(data: ChangePasswordPayload) {
+  return request.put<ChangePasswordPayload, boolean>('/sys/user/password', data);
 }

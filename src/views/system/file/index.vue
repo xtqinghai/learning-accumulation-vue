@@ -32,7 +32,6 @@
         v-loading="loading"
         :data="pageData"
         border
-        max-height="calc(100vh - 235px)"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
@@ -74,13 +73,11 @@
         </el-table-column>
       </el-table>
 
-      <el-pagination
-        v-model:total="total"
+      <Pagination
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handlePageChange"
+        :total="total"
+        @pagination="loadData"
       />
     </el-card>
 
@@ -101,6 +98,7 @@ import { reactive, ref, onMounted } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import type { FormInstance } from 'element-plus';
 import FileAPI, { type FilePageQuery, type FilePageVO } from '@/api/system/file-api';
+import Pagination from '@/components/Pagination.vue';
 import FileUploadBatch from './FileUploadBatch.vue';
 
 defineOptions({

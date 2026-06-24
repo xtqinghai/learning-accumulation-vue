@@ -42,7 +42,6 @@
         :data="pageData"
         highlight-current-row
         border
-        max-height="calc(100vh - 235px)"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
@@ -161,16 +160,11 @@
       </el-table>
 
       <!-- 分页组件 -->
-      <el-pagination
-        v-model:total="total"
+      <Pagination
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        :size="queryParams.pageSize"
-        :disabled="disabled"
-        :background="background"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange"
-        @current-change="handlePageChange"
+        :total="total"
+        @pagination="handleQuery"
       />
     </el-card>
 
@@ -310,6 +304,7 @@
 import { ref, reactive, onMounted, onBeforeUnmount, shallowRef, nextTick } from 'vue'
 import Dict from '@/components/dict/DictSelect.vue'
 import DictLabel from '@/components/dict/DictLabel.vue'
+import Pagination from '@/components/Pagination.vue'
 
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import '@wangeditor/editor/dist/css/style.css'

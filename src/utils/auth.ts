@@ -1,3 +1,5 @@
+import { clearSessionMeta } from './session';
+
 const TOKEN_KEY = 'token';
 const WARM_FLOW_PREFIX = 'Warm-';
 const WARM_FLOW_TOKEN_NAME_KEY = `${WARM_FLOW_PREFIX}TokenName`;
@@ -43,4 +45,5 @@ export function setToken(token: string) {
 export function removeToken() {
   localStorage.removeItem(TOKEN_KEY);
   clearWarmFlowToken();
+  clearSessionMeta();
 }

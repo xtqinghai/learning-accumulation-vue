@@ -1,10 +1,10 @@
 <template>
   <div class="pagination-wrapper">
     <el-pagination
-      :current-page="page"
-      :page-size="limit"
+      :current-page="currentPage"
+      :page-size="pageSize"
       :page-sizes="[10, 20, 50, 100]"
-      :total="total"
+      :total="totalCount"
       background
       layout="total, sizes, prev, pager, next, jumper"
       @current-change="handleCurrentChange"
@@ -14,14 +14,20 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+
 interface Props {
-  total: number;
-  page: number;
-  limit: number;
+  total: number | string;
+  page: number | string;
+  limit: number | string;
 }
 
 const props = defineProps<Props>();
 const emit = defineEmits(['update:page', 'update:limit', 'pagination']);
+
+const currentPage = computed(() => Number(props.page) || 1);
+const pageSize = computed(() => Number(props.limit) || 10);
+const totalCount = computed(() => Number(props.total) || 0);
 
 function emitPagination(page: number, limit: number) {
   emit('update:page', page);
@@ -30,7 +36,7 @@ function emitPagination(page: number, limit: number) {
 }
 
 function handleCurrentChange(currentPage: number) {
-  emitPagination(currentPage, props.limit);
+  emitPagination(currentPage, pageSize.value);
 }
 
 function handleSizeChange(pageSize: number) {

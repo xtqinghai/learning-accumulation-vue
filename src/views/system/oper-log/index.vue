@@ -34,7 +34,7 @@
     </el-card>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="pageData" border max-height="calc(100vh - 235px)">
+      <el-table v-loading="loading" :data="pageData" border>
         <el-table-column prop="module" label="模块名称" min-width="140" align="center" />
         <el-table-column prop="type" label="操作类型" min-width="120" align="center" />
         <el-table-column prop="method" label="方法名称" min-width="220" align="center" show-overflow-tooltip />
@@ -56,13 +56,11 @@
         <el-table-column prop="executionTime" label="执行耗时(ms)" min-width="120" align="center" />
       </el-table>
 
-      <el-pagination
-        v-model:total="total"
+      <Pagination
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handlePageSizeChange"
-        @current-change="handlePageChange"
+        :total="total"
+        @pagination="loadData"
       />
     </el-card>
   </div>
@@ -72,6 +70,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import type { FormInstance } from 'element-plus';
 import OperLogAPI, { type OperLogPageQuery, type OperLogPageVO } from '@/api/system/oper-log-api';
+import Pagination from '@/components/Pagination.vue';
 
 defineOptions({
   name: 'OperLog',

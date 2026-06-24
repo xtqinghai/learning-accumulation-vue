@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { listUser, deleteUser, resetPwd } from '@/api/system/user';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { deleteUser, listUser, resetPwd } from '@/api/system/user';
 import type { UserQuery, UserRecord } from '@/api/system/user/types';
 import { getDeptTree } from '@/api/system/dept';
 import type { DeptTreeNode } from '@/api/system/dept';
 import PostAPI from '@/api/system/post';
 import type { PostPageVO } from '@/api/system/post';
 import UserForm from './UserForm.vue';
-import { ElMessageBox, ElMessage } from 'element-plus';
+import UserPasswordDialog from './UserPasswordDialog.vue';
 
 type UserItem = UserRecord & {
   id: number;
@@ -46,7 +47,6 @@ type TreeNode = {
 };
 
 const loading = ref(false);
-const total = ref(0);
 const deptTree = ref<DeptNode[]>([]);
 const deptFlat = ref<DeptNode[]>([]);
 const postList = ref<PostNode[]>([]);
@@ -62,6 +62,7 @@ const queryParams = ref<UserQuery>({
 });
 
 const formRef = ref<InstanceType<typeof UserForm>>();
+const passwordDialogRef = ref<InstanceType<typeof UserPasswordDialog>>();
 
 const flattenDeptTree = (nodes: DeptNode[], bucket: DeptNode[] = []) => {
   nodes.forEach((node) => {
@@ -100,13 +101,11 @@ const treeData = computed<TreeNode[]>(() => {
 
   const postNodeMap = new Map<string, TreeNode>();
   postList.value.forEach((post) => {
-    if (!post.deptId) {
-      return;
-    }
+    if (!post.deptId) return;
+
     const deptNode = deptNodeMap.get(post.deptId);
-    if (!deptNode) {
-      return;
-    }
+    if (!deptNode) return;
+
     const postNode: TreeNode = {
       treeKey: `post-${post.id}`,
       nodeType: 'post',
@@ -122,7 +121,6 @@ const treeData = computed<TreeNode[]>(() => {
 
   userList.value.forEach((user) => {
     const deptInfo = deptFlat.value.find((item) => item.id === Number(user.deptId));
-    const isLeader = deptInfo?.deptLeader === user.id;
     const userNode: TreeNode = {
       treeKey: `user-${user.id}`,
       nodeType: 'user',
@@ -135,7 +133,7 @@ const treeData = computed<TreeNode[]>(() => {
       email: user.email,
       roleName: user.roleName,
       status: user.status,
-      isLeader,
+      isLeader: deptInfo?.deptLeader === user.id,
       children: []
     };
 
@@ -146,9 +144,7 @@ const treeData = computed<TreeNode[]>(() => {
     }
 
     const deptNode = deptNodeMap.get(Number(user.deptId));
-    if (deptNode) {
-      deptNode.children?.push(userNode);
-    }
+    deptNode?.children?.push(userNode);
   });
 
   deptNodeMap.forEach((node) => {
@@ -197,7 +193,6 @@ const getList = async () => {
       email: item.email || '',
       status: item.status
     }));
-    total.value = data.total || 0;
   } finally {
     loading.value = false;
   }
@@ -205,7 +200,7 @@ const getList = async () => {
 
 const handleSearch = () => {
   queryParams.value.pageNum = 1;
-  getList();
+  void getList();
 };
 
 const handleReset = () => {
@@ -217,7 +212,7 @@ const handleReset = () => {
     email: '',
     status: ''
   };
-  getList();
+  void getList();
 };
 
 const handleAdd = () => {
@@ -226,6 +221,10 @@ const handleAdd = () => {
 
 const handleEdit = (row: UserItem) => {
   formRef.value?.open('edit', row.id);
+};
+
+const handleChangePassword = (row: UserItem) => {
+  passwordDialogRef.value?.open(row.id, row.username);
 };
 
 const handleDelete = (row: UserItem) => {
@@ -259,15 +258,15 @@ onMounted(async () => {
     <el-card class="mb-2" style="margin-bottom: 6px; min-height: 70px;">
       <el-form :inline="true" :model="queryParams">
         <el-form-item label="用户名">
-          <el-input v-model="queryParams.username" placeholder="用户名" />
+          <el-input v-model="queryParams.username" placeholder="请输入用户名" />
         </el-form-item>
 
         <el-form-item label="手机号">
-          <el-input v-model="queryParams.mobile" placeholder="手机号" />
+          <el-input v-model="queryParams.mobile" placeholder="请输入手机号" />
         </el-form-item>
 
         <el-form-item label="状态">
-          <el-select v-model="queryParams.status" clearable placeholder="状态" style="width: 100px;">
+          <el-select v-model="queryParams.status" clearable placeholder="请选择状态" style="width: 120px;">
             <el-option label="正常" value="1" />
             <el-option label="禁用" value="0" />
           </el-select>
@@ -283,20 +282,22 @@ onMounted(async () => {
 
     <el-card>
       <el-table
+        v-loading="loading"
         :data="treeData"
         border
         row-key="treeKey"
         default-expand-all
         :tree-props="{ children: 'children' }"
-        v-loading="loading"
         max-height="calc(100vh - 235px)"
       >
-        <el-table-column label="组织/岗位/人员" min-width="320">
+        <el-table-column label="组织 / 岗位 / 人员" min-width="320">
           <template #default="{ row }">
             <div class="tree-name-cell" :class="`tree-level-${row.nodeType}`">
               <el-tag v-if="row.nodeType === 'dept'" type="primary">部门</el-tag>
               <el-tag v-else-if="row.nodeType === 'post'" type="success">岗位</el-tag>
-              <el-tag v-else :type="row.isLeader ? 'warning' : 'info'">{{ row.isLeader ? '负责人' : '人员' }}</el-tag>
+              <el-tag v-else :type="row.isLeader ? 'warning' : 'info'">
+                {{ row.isLeader ? '负责人' : '人员' }}
+              </el-tag>
               <span class="tree-indent" />
               <span>{{ row.displayName }}</span>
             </div>
@@ -336,12 +337,13 @@ onMounted(async () => {
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="260">
+        <el-table-column label="操作" width="320">
           <template #default="{ row }">
             <template v-if="row.nodeType === 'user'">
               <el-button text type="primary" @click="handleEdit(row)">编辑</el-button>
-              <el-button text type="danger" @click="handleDelete(row)">删除</el-button>
+              <el-button text type="primary" @click="handleChangePassword(row)">修改密码</el-button>
               <el-button text type="warning" @click="handleResetPwd(row)">重置密码</el-button>
+              <el-button text type="danger" @click="handleDelete(row)">删除</el-button>
             </template>
           </template>
         </el-table-column>
@@ -349,6 +351,7 @@ onMounted(async () => {
     </el-card>
 
     <UserForm ref="formRef" @refresh="getList" />
+    <UserPasswordDialog ref="passwordDialogRef" @refresh="getList" />
   </div>
 </template>
 

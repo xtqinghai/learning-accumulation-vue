@@ -1,7 +1,32 @@
 import axios from 'axios';
 import { ElMessage } from 'element-plus';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import type { R } from './types';
+import router from '@/router';
+import { useUserStore } from '@/store/user';
+import { isSessionExpired } from '@/utils/session';
+
+let handlingUnauthorized = false;
+
+function redirectToLogin(message = '登录状态已过期，请重新登录') {
+  if (handlingUnauthorized) {
+    return;
+  }
+
+  handlingUnauthorized = true;
+  const userStore = useUserStore();
+  const redirect = router.currentRoute.value.fullPath;
+
+  userStore.logout(false);
+  ElMessage.warning(message);
+  void router.replace({
+    path: '/login',
+    query: redirect && redirect !== '/login' ? { redirect } : undefined
+  });
+
+  window.setTimeout(() => {
+    handlingUnauthorized = false;
+  }, 300);
+}
 
 const service = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || '/api',
@@ -10,6 +35,11 @@ const service = axios.create({
 });
 
 service.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  if (isSessionExpired()) {
+    redirectToLogin();
+    return Promise.reject(new Error('SESSION_EXPIRED'));
+  }
+
   const token = localStorage.getItem('token');
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -36,10 +66,20 @@ service.interceptors.response.use(
       return payload.data;
     }
 
+    if (payload.code === 401) {
+      redirectToLogin(payload.message || '登录状态已过期，请重新登录');
+      return Promise.reject(payload);
+    }
+
     ElMessage.error(payload.message || '系统异常');
     return Promise.reject(payload);
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    if (error?.response?.status === 401) {
+      redirectToLogin(error.response?.data?.message || '登录状态已过期，请重新登录');
+    }
+    return Promise.reject(error);
+  }
 );
 
 export default service;

@@ -3,6 +3,8 @@ import type { AuthUser, SysMenu } from '@/types/auth';
 
 export interface LoginResp {
   token: string;
+  expiresInSeconds: number;
+  activeTimeoutSeconds: number;
   user: AuthUser;
   menus: SysMenu[];
 }
@@ -11,6 +13,7 @@ export interface LoginMe {
   user: AuthUser;
   permissions: string[];
   menus: SysMenu[];
+  activeTimeoutSeconds: number;
 }
 
 

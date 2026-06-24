@@ -34,7 +34,6 @@
         ref="dataTableRef"
         v-loading="loading"
         :data="pageData"
-        max-height="calc(100vh - 210px)"
         highlight-current-row
         border
         class="data-table__content"
@@ -78,16 +77,11 @@
         </el-table-column>
       </el-table>
 
-      <el-pagination
-        v-model:total="total"
+      <Pagination
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
-        :size="queryParams.pageSize"
-        :disabled="disabled"
-        :background="background"
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="(val)=>{queryParams.pageSize=val;handleQuery();}"
-        @current-change="(val)=>{queryParams.pageNum=val;handleQuery();}"
+        :total="total"
+        @pagination="handleQuery"
       />
     </el-card>
 
@@ -526,6 +520,7 @@ defineOptions({
 });
 import { ref, reactive, computed, watch, onMounted, nextTick, } from 'vue'
 import { useClipboard } from '@vueuse/core'
+import Pagination from '@/components/Pagination.vue'
 import Sortable from "sortablejs";
 import "codemirror/mode/javascript/javascript.js";
 import Codemirror from "codemirror-editor-vue3";
