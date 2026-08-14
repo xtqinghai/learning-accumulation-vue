@@ -149,11 +149,24 @@
         <el-table-column prop="description" label="说明" min-width="260" show-overflow-tooltip />
       </el-table>
     </el-card>
+
+    <el-tooltip content="打开 AI 助手" placement="left">
+      <button
+        type="button"
+        class="ai-robot-button"
+        aria-label="打开 AI 助手"
+        @click="openAiChat"
+      >
+        <el-icon :size="27"><Cpu /></el-icon>
+        <span class="robot-status" />
+      </button>
+    </el-tooltip>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import * as echarts from 'echarts';
 import {
   Connection,
@@ -165,6 +178,8 @@ import {
 defineOptions({
   name: 'AdminDashboard'
 });
+
+const router = useRouter();
 
 const metrics = [
   {
@@ -362,6 +377,10 @@ function handleResize() {
   trendChart?.resize();
 }
 
+function openAiChat() {
+  void router.push('/ai/chat');
+}
+
 onMounted(async () => {
   await nextTick();
   initCharts();
@@ -380,6 +399,47 @@ onBeforeUnmount(() => {
 <style scoped>
 .dashboard-page {
   gap: 18px;
+}
+
+.ai-robot-button {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-robot-button:hover {
+  background: #1d4ed8;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.4);
+  transform: translateY(-2px);
+}
+
+.ai-robot-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.28);
+  outline-offset: 3px;
+}
+
+.robot-status {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #22c55e;
 }
 
 .hero-panel {
@@ -581,6 +641,13 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 768px) {
+  .ai-robot-button {
+    right: 16px;
+    bottom: 18px;
+    width: 52px;
+    height: 52px;
+  }
+
   .hero-panel {
     padding: 20px;
   }
@@ -595,6 +662,12 @@ onBeforeUnmount(() => {
 
   .hero-main h1 {
     font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-robot-button {
+    transition: none;
   }
 }
 </style>
