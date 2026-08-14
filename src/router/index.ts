@@ -4,8 +4,8 @@
  */
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import { useUserStore } from '@/store/user';
 import { useMenuStore } from '@/store/menu';
+import { useUserStore } from '@/store/user';
 import Layout from '@/layout/MainLayout.vue';
 import { buildRoutesFromMenus } from '@/utils/menu-to-routes';
 
@@ -148,7 +148,7 @@ router.beforeEach(async (to, from, next) => {
 });
 
 router.afterEach(() => {
-  // 预留：可在此添加页面访问统计等逻辑
+  // 预留页面访问统计等逻辑
 });
 
 export function resetRouter() {
