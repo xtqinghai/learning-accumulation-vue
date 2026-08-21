@@ -36,6 +36,12 @@ const staticRoutes: RouteRecordRaw[] = [
         meta: { title: 'AI 助手', icon: 'ChatDotRound' }
       },
       {
+        path: 'knowledge',
+        name: 'KnowledgeWorkspace',
+        component: () => import('@/views/knowledge/index.vue'),
+        meta: { title: '知识库', icon: 'Reading' }
+      },
+      {
         path: '/workflow/leaveEdit/index',
         name: 'WorkflowLeaveEdit',
         component: () => import('@/views/workflow/leave/leaveEdit.vue'),

@@ -186,6 +186,7 @@
         </div>
         <div class="detail-actions">
           <el-button :icon="Download" @click="downloadMedia(detail)">下载原文件</el-button>
+          <el-button v-if="detail.mediaType === 'IMAGE'" :icon="Crop" type="primary" plain @click="openImageEditor">编辑图片</el-button>
           <el-button :icon="PriceTag" @click="openTag(detail)">标签</el-button>
         </div>
         <el-form label-position="top" class="detail-form">
@@ -207,18 +208,63 @@
         </dl>
       </div>
     </el-drawer>
+
+    <el-dialog
+      v-model="editorDialog.visible"
+      title="编辑图片"
+      width="min(1080px, 96vw)"
+      :close-on-click-modal="false"
+      :close-on-press-escape="!editorDialog.saving"
+      :show-close="!editorDialog.saving"
+      destroy-on-close
+      @closed="closeImageEditor"
+    >
+      <div class="image-editor">
+        <div class="editor-stage">
+          <img ref="editorImageRef" :src="detailUrl" :alt="detail?.displayName || '待编辑图片'" />
+        </div>
+        <div class="editor-toolbar">
+          <div class="editor-tool-group">
+            <span>裁剪比例</span>
+            <el-segmented v-model="aspectMode" :options="aspectOptions" @change="changeAspectRatio" />
+          </div>
+          <div class="editor-tool-group editor-transforms">
+            <el-tooltip content="向左旋转 90°"><el-button :icon="RefreshLeft" circle aria-label="向左旋转 90°" @click="rotateImage(-90)" /></el-tooltip>
+            <el-tooltip content="向右旋转 90°"><el-button :icon="RefreshRight" circle aria-label="向右旋转 90°" @click="rotateImage(90)" /></el-tooltip>
+            <el-button @click="flipImage('horizontal')">水平翻转</el-button>
+            <el-button @click="flipImage('vertical')">垂直翻转</el-button>
+            <el-button :icon="Refresh" @click="resetImage">重置</el-button>
+          </div>
+          <div class="editor-tool-group output-format">
+            <span>保存格式</span>
+            <el-radio-group v-model="editorDialog.format">
+              <el-radio-button value="image/jpeg">JPEG</el-radio-button>
+              <el-radio-button value="image/png">PNG</el-radio-button>
+            </el-radio-group>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button :disabled="editorDialog.saving" @click="editorDialog.visible = false">取消</el-button>
+        <el-button type="primary" :loading="editorDialog.saving" @click="saveEditedImage">保存图片</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
-  CircleCheck, CircleClose, Collection, CopyDocument, Delete, Download, Edit, FolderAdd,
-  FolderOpened, Grid, List, Menu, MoreFilled, PictureFilled, Plus, PriceTag, Rank, Search,
-  StarFilled, Upload, VideoPlay
+  CircleCheck, CircleClose, Collection, CopyDocument, Crop, Delete, Download, Edit, FolderAdd,
+  FolderOpened, Grid, List, Menu, MoreFilled, PictureFilled, Plus, PriceTag, Rank, Refresh,
+  RefreshLeft, RefreshRight, Search, StarFilled, Upload, VideoPlay
 } from '@element-plus/icons-vue';
+import Cropper from 'cropperjs';
+import 'cropperjs/dist/cropper.css';
 import { PhotoAPI, type PhotoAlbum, type PhotoMedia, type PhotoTag } from '@/api/photo';
+
+defineOptions({ name: 'PhotoGallery' });
 
 type UploadItem = { id: number; name: string; progress: number; status: 'waiting' | 'uploading' | 'done' | 'error'; error?: string };
 
@@ -244,6 +290,19 @@ const detailVisible = ref(false);
 const detail = ref<PhotoMedia>();
 const detailUrl = ref('');
 const detailForm = reactive({ displayName: '', description: '', locationName: '', favorite: false });
+const editorImageRef = ref<HTMLImageElement>();
+const editorDialog = reactive({ visible: false, saving: false, format: 'image/jpeg' as 'image/jpeg' | 'image/png' });
+const aspectMode = ref('free');
+const aspectOptions = [
+  { label: '自由', value: 'free' },
+  { label: '原图', value: 'original' },
+  { label: '1:1', value: '1:1' },
+  { label: '4:3', value: '4:3' },
+  { label: '16:9', value: '16:9' }
+];
+let cropper: Cropper | null = null;
+let scaleX = 1;
+let scaleY = 1;
 
 const currentAlbum = computed(() => albums.value.find((item) => item.id === selectedAlbumId.value));
 const transferAlbums = computed(() => albums.value.filter((item) => item.id !== selectedAlbumId.value));
@@ -257,6 +316,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  cropper?.destroy();
   revokeMediaUrls();
   revokeDetailUrl();
 });
@@ -287,7 +347,7 @@ async function loadMediaUrls() {
   const images = media.value.filter((item) => item.mediaType === 'IMAGE');
   await Promise.all(images.map(async (item) => {
     try {
-      const response: any = await PhotoAPI.content(item.id);
+      const response = await PhotoAPI.content(item.id);
       mediaUrls[item.id] = URL.createObjectURL(extractBlob(response));
     } catch {
       mediaUrls[item.id] = '';
@@ -354,7 +414,7 @@ async function removeAlbum() {
 
 async function exportCurrentAlbum() {
   if (!currentAlbum.value) return;
-  const response: any = await PhotoAPI.exportAlbum(currentAlbum.value.id);
+  const response = await PhotoAPI.exportAlbum(currentAlbum.value.id);
   const url = URL.createObjectURL(extractBlob(response));
   const link = document.createElement('a');
   link.href = url;
@@ -383,9 +443,9 @@ async function uploadFiles(files: File[]) {
       });
       item.progress = 100;
       item.status = 'done';
-    } catch (error: any) {
+    } catch (error: unknown) {
       item.status = 'error';
-      item.error = error?.message || '上传失败';
+      item.error = error instanceof Error ? error.message : '上传失败';
     }
   }
   await Promise.all([loadAlbums(), loadTags(), loadMedia()]);
@@ -450,8 +510,7 @@ async function openDetail(item: PhotoMedia) {
     displayName: detail.value.displayName, description: detail.value.description || '', locationName: detail.value.locationName || '', favorite: Boolean(detail.value.favorite)
   });
   detailVisible.value = true;
-  const response: any = await PhotoAPI.content(item.id);
-  detailUrl.value = URL.createObjectURL(extractBlob(response));
+  await loadDetailContent(item.id);
 }
 
 async function saveMediaDetail() {
@@ -467,13 +526,117 @@ async function saveMediaDetail() {
 }
 
 async function downloadMedia(item: PhotoMedia) {
-  const response: any = await PhotoAPI.download(item.id);
+  const response = await PhotoAPI.download(item.id);
   const url = URL.createObjectURL(extractBlob(response));
   const link = document.createElement('a');
   link.href = url;
   link.download = item.fileName || item.displayName;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function openImageEditor() {
+  if (!detail.value || detail.value.mediaType !== 'IMAGE' || !detailUrl.value) return;
+  aspectMode.value = 'free';
+  editorDialog.format = detail.value.contentType === 'image/png' ? 'image/png' : 'image/jpeg';
+  editorDialog.visible = true;
+  await nextTick();
+  if (!editorImageRef.value) return;
+  cropper?.destroy();
+  cropper = new Cropper(editorImageRef.value, {
+    viewMode: 1,
+    dragMode: 'move',
+    autoCropArea: 0.9,
+    background: false,
+    responsive: true,
+    restore: false,
+    checkOrientation: true
+  });
+  scaleX = 1;
+  scaleY = 1;
+}
+
+function changeAspectRatio(value: string | number | boolean) {
+  if (!cropper) return;
+  const mode = String(value);
+  const image = cropper.getImageData();
+  const ratios: Record<string, number> = {
+    original: image.naturalWidth / image.naturalHeight,
+    '1:1': 1,
+    '4:3': 4 / 3,
+    '16:9': 16 / 9
+  };
+  cropper.setAspectRatio(ratios[mode] ?? Number.NaN);
+}
+
+function rotateImage(degrees: number) {
+  cropper?.rotate(degrees);
+}
+
+function flipImage(direction: 'horizontal' | 'vertical') {
+  if (!cropper) return;
+  if (direction === 'horizontal') {
+    scaleX *= -1;
+    cropper.scaleX(scaleX);
+  } else {
+    scaleY *= -1;
+    cropper.scaleY(scaleY);
+  }
+}
+
+function resetImage() {
+  cropper?.reset();
+  aspectMode.value = 'free';
+  scaleX = 1;
+  scaleY = 1;
+}
+
+async function saveEditedImage() {
+  if (!cropper || !detail.value) return;
+  const mediaId = detail.value.id;
+  const type = editorDialog.format;
+  const canvas = cropper.getCroppedCanvas({
+    maxWidth: 8192,
+    maxHeight: 8192,
+    imageSmoothingEnabled: true,
+    imageSmoothingQuality: 'high',
+    ...(type === 'image/jpeg' ? { fillColor: '#ffffff' } : {})
+  });
+  if (!canvas) return ElMessage.error('无法生成编辑后的图片');
+
+  editorDialog.saving = true;
+  try {
+    const blob = await canvasToBlob(canvas, type);
+    const sourceName = detail.value.fileName || detail.value.displayName || 'image';
+    const baseName = sourceName.replace(/\.[^.]+$/, '');
+    const extension = type === 'image/png' ? 'png' : 'jpg';
+    const file = new File([blob], `${baseName}-edited.${extension}`, { type });
+    detail.value = await PhotoAPI.replaceImage(mediaId, file);
+    editorDialog.visible = false;
+    await Promise.all([loadDetailContent(mediaId), loadAlbums(), loadMedia()]);
+    ElMessage.success('图片内容已更新');
+  } finally {
+    editorDialog.saving = false;
+  }
+}
+
+function closeImageEditor() {
+  cropper?.destroy();
+  cropper = null;
+  scaleX = 1;
+  scaleY = 1;
+}
+
+async function loadDetailContent(mediaId: number) {
+  revokeDetailUrl();
+  const response = await PhotoAPI.content(mediaId);
+  detailUrl.value = URL.createObjectURL(extractBlob(response));
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, type: 'image/jpeg' | 'image/png') {
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('图片导出失败')), type, type === 'image/jpeg' ? 0.92 : undefined);
+  });
 }
 
 function closeDetail() {
@@ -486,8 +649,13 @@ function revokeDetailUrl() {
   detailUrl.value = '';
 }
 
-function extractBlob(response: any): Blob {
-  return response?.data instanceof Blob ? response.data : response;
+function extractBlob(response: unknown): Blob {
+  if (response instanceof Blob) return response;
+  if (typeof response === 'object' && response !== null && 'data' in response) {
+    const data = (response as { data?: unknown }).data;
+    if (data instanceof Blob) return data;
+  }
+  throw new Error('响应中没有可用的文件内容');
 }
 
 function formatBytes(value?: number) {
@@ -574,6 +742,13 @@ function formatDate(value?: string) {
 .detail-form { padding: 16px 0; border-top: 1px solid #e1e4e8; border-bottom: 1px solid #e1e4e8; }
 .metadata-grid { display: grid; grid-template-columns: 100px minmax(0, 1fr); row-gap: 10px; margin-top: 18px; font-size: 13px; }
 .metadata-grid dt { color: #7a838e; }.metadata-grid dd { margin: 0; overflow-wrap: anywhere; }
+.image-editor { display: grid; gap: 14px; }
+.editor-stage { height: min(62vh, 620px); min-height: 360px; overflow: hidden; background: #171a1f; }
+.editor-stage img { display: block; max-width: 100%; }
+.editor-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; padding: 12px; border: 1px solid #dfe3e8; background: #fafbfc; }
+.editor-tool-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.editor-tool-group > span { color: #69717d; font-size: 12px; font-weight: 700; }
+.editor-transforms { justify-content: center; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 820px) {
   .photo-page { grid-template-columns: 1fr; }
@@ -589,5 +764,8 @@ function formatDate(value?: string) {
   .selection-band > div { display: flex; flex-wrap: wrap; gap: 6px; }
   .media-area { padding: 16px; }
   .media-grid.medium { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+  .editor-stage { height: 52vh; min-height: 280px; }
+  .editor-toolbar { align-items: stretch; }
+  .editor-tool-group { width: 100%; }
 }
 </style>
