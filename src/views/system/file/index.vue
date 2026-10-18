@@ -222,17 +222,6 @@ function formatFileSize(bytes?: number) {
   return `${(bytes / 1024 ** index).toFixed(2).replace(/\.00$/, '')} ${units[index]}`;
 }
 
-async function handlePageSizeChange(pageSize: number) {
-  queryParams.pageSize = pageSize;
-  queryParams.pageNum = 1;
-  await loadData();
-}
-
-async function handlePageChange(pageNum: number) {
-  queryParams.pageNum = pageNum;
-  await loadData();
-}
-
 async function handleUploadSuccess() {
   await loadData();
 }

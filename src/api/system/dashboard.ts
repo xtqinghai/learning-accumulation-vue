@@ -68,20 +68,20 @@ export interface DashboardData {
 }
 
 // 后端响应格式
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   code: number;
   message: string;
   data: T;
 }
 
 // Dashboard API 响应类型
-export interface DashboardResponse extends ApiResponse<DashboardData> {}
+export type DashboardResponse = ApiResponse<DashboardData>;
 
 // 分页参数
 export interface PageParams {
   page: number;
   limit: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // 分页响应
@@ -98,5 +98,5 @@ export interface ChartOptions {
   showLegend?: boolean;
   showTooltip?: boolean;
   colorScheme?: string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }

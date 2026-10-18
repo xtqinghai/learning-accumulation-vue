@@ -85,6 +85,8 @@ import type { CategoryVO, CategoryQuery, CategoryForm } from '@/api/workflow/cat
 import { handleTree } from '@/utils/ruoyi';
 import type { FormInstance, TableInstance } from 'element-plus';
 
+defineOptions({ name: 'WorkflowCategory' });
+
 type CategoryOption = {
   categoryId: string | number;
   categoryName: string;

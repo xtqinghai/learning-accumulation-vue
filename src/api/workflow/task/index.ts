@@ -1,4 +1,3 @@
-// @ts-nocheck
 import request from '@/utils/request';
 import { TaskQuery, FlowTaskVO, TaskOperationBo } from '@/api/workflow/task/types';
 import { toDataResult, toTableResult, type WorkflowTableResult } from '@/api/workflow/helper';
@@ -17,7 +16,7 @@ function normalizeUser(user: any): UserVO {
 }
 
 export const pageByTaskWait = (query: TaskQuery): Promise<WorkflowTableResult<FlowTaskVO>> => {
-  return request({
+  return request<never, unknown>({
     url: '/workflow/task/pageByTaskWait',
     method: 'get',
     params: query
@@ -29,7 +28,7 @@ export const pageByTaskWait = (query: TaskQuery): Promise<WorkflowTableResult<Fl
  * @param query
  * @returns {*}
  */
-export const pageByTaskFinish = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> => {
+export const pageByTaskFinish = (query: TaskQuery): Promise<WorkflowTableResult<FlowTaskVO>> => {
   return request({
     url: '/workflow/task/pageByTaskFinish',
     method: 'get',
@@ -42,7 +41,7 @@ export const pageByTaskFinish = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> =
  * @param query
  * @returns {*}
  */
-export const pageByTaskCopy = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> => {
+export const pageByTaskCopy = (query: TaskQuery): Promise<WorkflowTableResult<FlowTaskVO>> => {
   return request({
     url: '/workflow/task/pageByTaskCopy',
     method: 'get',
@@ -55,7 +54,7 @@ export const pageByTaskCopy = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> => 
  * @param query
  * @returns {*}
  */
-export const pageByAllTaskWait = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> => {
+export const pageByAllTaskWait = (query: TaskQuery): Promise<WorkflowTableResult<FlowTaskVO>> => {
   return request({
     url: '/workflow/task/pageByAllTaskWait',
     method: 'get',
@@ -68,7 +67,7 @@ export const pageByAllTaskWait = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> 
  * @param query
  * @returns {*}
  */
-export const pageByAllTaskFinish = (query: TaskQuery): AxiosPromise<FlowTaskVO[]> => {
+export const pageByAllTaskFinish = (query: TaskQuery): Promise<WorkflowTableResult<FlowTaskVO>> => {
   return request({
     url: '/workflow/task/pageByAllTaskFinish',
     method: 'get',
@@ -121,7 +120,7 @@ export const backProcess = (data: any): any => {
  * @returns
  */
 export const getTask = (taskId: string) => {
-  return request({
+  return request<never, FlowTaskVO>({
     url: '/workflow/task/getTask/' + taskId,
     method: 'get'
   }).then((data) => toDataResult<FlowTaskVO>(data));

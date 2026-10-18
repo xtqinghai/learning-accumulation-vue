@@ -373,7 +373,11 @@ function selectTag(id?: number) {
 }
 
 function toggleSelected(id: number) {
-  selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id);
+  if (selectedIds.has(id)) {
+    selectedIds.delete(id);
+  } else {
+    selectedIds.add(id);
+  }
 }
 
 function toggleAll(value: unknown) {

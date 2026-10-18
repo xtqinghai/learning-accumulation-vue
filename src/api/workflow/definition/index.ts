@@ -1,7 +1,6 @@
-// @ts-nocheck
 import request from '@/utils/request';
-import { FlowDefinitionQuery, definitionXmlVO, FlowDefinitionForm, FlowDefinitionVo } from '@/api/workflow/definition/types';
-import { toDataResult, toTableResult, type WorkflowTableResult } from '@/api/workflow/helper';
+import { FlowDefinitionQuery, DefinitionXmlVO, FlowDefinitionForm, FlowDefinitionVo } from '@/api/workflow/definition/types';
+import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
 
 /**
  * 获取流程定义列表
@@ -34,11 +33,11 @@ export const unPublishList = (query: FlowDefinitionQuery): Promise<WorkflowTable
  * @param definitionId 流程定义id
  * @returns
  */
-export const definitionXml = (definitionId: string): AxiosPromise<definitionXmlVO> => {
-  return request({
+export const definitionXml = (definitionId: string): Promise<WorkflowDataResult<DefinitionXmlVO>> => {
+  return request<never, DefinitionXmlVO>({
     url: `/workflow/definition/definitionXml/${definitionId}`,
     method: 'get'
-  }).then((data) => toDataResult<definitionXmlVO>(data));
+  }).then((data) => toDataResult<DefinitionXmlVO>(data));
 };
 
 /**

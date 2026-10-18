@@ -108,20 +108,18 @@ export const selectDictLabels = (datas: any, value: any, separator: any) => {
 };
 
 // 字符串格式化(%s )
-export function sprintf(str: string) {
-  if (arguments.length !== 0) {
-    let flag = true,
-      i = 1;
-    str = str.replace(/%s/g, function () {
-      const arg = arguments[i++];
-      if (typeof arg === 'undefined') {
-        flag = false;
-        return '';
-      }
-      return arg;
-    });
-    return flag ? str : '';
-  }
+export function sprintf(str: string, ...args: unknown[]): string {
+  let valid = true;
+  let index = 0;
+  const result = str.replace(/%s/g, () => {
+    const arg = args[index++];
+    if (typeof arg === 'undefined') {
+      valid = false;
+      return '';
+    }
+    return String(arg);
+  });
+  return valid ? result : '';
 }
 
 // 转换字符串，undefined,null等转化为""
@@ -141,7 +139,7 @@ export const mergeRecursive = (source: any, target: any) => {
       } else {
         source[p] = target[p];
       }
-    } catch (e) {
+    } catch {
       source[p] = target[p];
     }
   }

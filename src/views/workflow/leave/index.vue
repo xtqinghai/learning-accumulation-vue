@@ -84,13 +84,14 @@
   </div>
 </template>
 
-<script setup name="LeaveList" lang="ts">
-// @ts-nocheck
+<script setup lang="ts">
 import { delLeave, listLeave } from '@/api/workflow/leave';
 import { cancelProcessApply } from '@/api/workflow/instance';
 import type { LeaveForm, LeaveQuery, LeaveVO } from '@/api/workflow/leave/types';
 import type { FormInstance } from 'element-plus';
 import { parseTime } from '@/utils/ruoyi';
+
+defineOptions({ name: 'WorkflowLeaveList' });
 
 const proxy = getCurrentInstance()!.proxy as any;
 const { wf_business_status } = toRefs<any>(proxy?.useDict('wf_business_status'));

@@ -96,11 +96,12 @@
   </div>
 </template>
 
-<script setup name="Spel" lang="ts">
-// @ts-nocheck
+<script setup lang="ts">
 import { listSpel, getSpel, delSpel, addSpel, updateSpel } from '@/api/workflow/spel';
 import type { SpelVO, SpelQuery, SpelForm } from '@/api/workflow/spel/types';
 import type { FormInstance } from 'element-plus';
+
+defineOptions({ name: 'WorkflowSpelList' });
 
 const proxy = getCurrentInstance()!.proxy as any;
 const { sys_normal_disable } = toRefs<any>(proxy?.useDict('sys_normal_disable'));

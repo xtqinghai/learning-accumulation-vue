@@ -117,16 +117,6 @@ async function handleDelete(row: RolePageRecord) {
   await loadData();
 }
 
-function handlePageSizeChange(value: number) {
-  queryParams.pageSize = value;
-  void loadData();
-}
-
-function handleCurrentChange(value: number) {
-  queryParams.pageNum = value;
-  void loadData();
-}
-
 onMounted(() => {
   void loadData();
 });

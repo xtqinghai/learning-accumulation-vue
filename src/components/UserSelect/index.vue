@@ -65,6 +65,8 @@ import { listUser } from '@/api/system/user';
 import type { UserQuery, UserRecord, UserVO } from '@/api/system/user/types';
 import DictLabel from '@/components/dict/DictLabel.vue';
 
+defineOptions({ name: 'UserSelectDialog' });
+
 interface Props {
   multiple?: boolean;
   data?: string | number | Array<string | number>;

@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus';
 
-const props = defineProps({
+defineProps({
   title: {
     type: String,
     default: '提示'

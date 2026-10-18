@@ -1,4 +1,5 @@
 import request from '@/utils/request';
+import type { AxiosResponse } from 'axios';
 
 const FILE_BASE_URL = '/v1/file';
 
@@ -58,13 +59,13 @@ const FileAPI = {
   },
 
   previewFile(id: number) {
-    return request.get(`${FILE_BASE_URL}/preview/${id}`, {
+    return request.get<never, AxiosResponse<Blob>>(`${FILE_BASE_URL}/preview/${id}`, {
       responseType: 'blob'
     });
   },
 
   downloadFile(id: number) {
-    return request.get(`${FILE_BASE_URL}/download/${id}`, {
+    return request.get<never, AxiosResponse<Blob>>(`${FILE_BASE_URL}/download/${id}`, {
       responseType: 'blob'
     });
   }

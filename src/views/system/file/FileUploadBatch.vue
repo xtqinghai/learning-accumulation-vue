@@ -59,7 +59,7 @@ const totalProgress = computed(() => {
 })
 
 // ✅ 修复：文件选择处理 - 只处理新增的文件
-const handleFileChange = (uploadFile: any, uploadFiles: any[]) => {
+const handleFileChange = (uploadFile: any) => {
   // 从上传组件的文件列表中找出新增的文件（还不在 fileList 中的）
   const newFile = uploadFile.raw
 

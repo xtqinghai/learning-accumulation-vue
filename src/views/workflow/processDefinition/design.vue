@@ -13,8 +13,10 @@
   </div>
 </template>
 
-<script setup name="WarmFlow" lang="ts">
+<script setup lang="ts">
 import { syncWarmFlowToken } from '@/utils/auth';
+
+defineOptions({ name: 'WorkflowDefinitionDesigner' });
 
 const proxy = getCurrentInstance()!.proxy as any;
 const iframeUrl = ref('');

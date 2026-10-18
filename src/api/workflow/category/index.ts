@@ -1,4 +1,3 @@
-// @ts-nocheck
 import request from '@/utils/request';
 import { CategoryVO, CategoryForm, CategoryQuery, CategoryTreeVO } from '@/api/workflow/category/types';
 import { toDataResult, type WorkflowDataResult } from '@/api/workflow/helper';
@@ -68,8 +67,8 @@ export const delCategory = (categoryId: string | number | Array<string | number>
  * @param query 流程实例id
  * @returns
  */
-export const categoryTree = (query?: CategoryForm): AxiosPromise<CategoryTreeVO[]> => {
-  return request({
+export const categoryTree = (query?: CategoryForm): Promise<WorkflowDataResult<CategoryTreeVO[]>> => {
+  return request<never, CategoryTreeVO[]>({
     url: '/workflow/category/categoryTree',
     method: 'get',
     params: query

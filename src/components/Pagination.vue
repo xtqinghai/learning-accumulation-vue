@@ -16,6 +16,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+defineOptions({ name: 'AppPagination' });
+
 interface Props {
   total: number | string;
   page: number | string;

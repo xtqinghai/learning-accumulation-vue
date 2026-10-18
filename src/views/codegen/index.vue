@@ -512,7 +512,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
 
 defineOptions({
   // eslint-disable-next-line vue/multi-word-component-names
@@ -538,8 +537,9 @@ import GeneratorAPI, {
 } from "@/api/codegen/codegen-api";
 import { ElLoading } from "element-plus";
 
-import { listDictType as DictAPI } from '@/api/system/dict'
+import { listDictType as DictAPI, type DictTypeRecord } from '@/api/system/dict'
 import { getMenuTree as MenuAPI } from '@/api/system/menu'
+import type { SysMenu } from '@/types/auth'
 
 interface TreeNode {
   label: string;
@@ -597,8 +597,8 @@ const total = ref(0);
 
 const formTypeOptions: Record<string, OptionType> = FormTypeEnum;
 const queryTypeOptions: Record<string, OptionType> = QueryTypeEnum;
-const dictOptions = ref<OptionType[]>();
-const menuOptions = ref<OptionType[]>([]);
+const dictOptions = ref<DictTypeRecord[]>([]);
+const menuOptions = ref<SysMenu[]>([]);
 const genConfigFormData = ref<GenConfigForm>({
   fieldConfigs: [],
   pageType: "classic",

@@ -179,14 +179,15 @@
   </div>
 </template>
 
-<script setup name="processDefinition" lang="ts">
-// @ts-nocheck
+<script setup lang="ts">
 import { listDefinition, deleteDefinition, active, importDef, unPublishList, publish, add, edit, getInfo, copy } from '@/api/workflow/definition';
 import { categoryTree } from '@/api/workflow/category';
 import type { CategoryTreeVO } from '@/api/workflow/category/types';
 import type { FlowDefinitionQuery, FlowDefinitionVo, FlowDefinitionForm } from '@/api/workflow/definition/types';
 import type { UploadRequestOptions, TabsPaneContext, FormRules, TreeInstance, FormInstance } from 'element-plus';
 import { ElMessageBox } from 'element-plus';
+
+defineOptions({ name: 'WorkflowDefinitionList' });
 
 const proxy = getCurrentInstance()!.proxy as any;
 
@@ -347,7 +348,7 @@ const handleUpdate = async (row?: FlowDefinitionVo) => {
   if (form.value.ext) {
     try {
       autoPass.value = Boolean(JSON.parse(String(form.value.ext)).autoPass);
-    } catch (error) {
+    } catch {
       autoPass.value = false;
     }
   }
@@ -406,7 +407,7 @@ const handleProcessDefState = async (row: FlowDefinitionVo, status: string | num
     await active(String(row.id), nextActive);
     proxy?.$modal.msgSuccess('操作成功');
     await loadList();
-  } catch (error) {
+  } catch {
     row.activityStatus = nextActive ? 0 : 1;
   }
 };

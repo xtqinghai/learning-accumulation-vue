@@ -300,7 +300,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
 import { ref, reactive, onMounted, onBeforeUnmount, shallowRef, nextTick } from 'vue'
 import Dict from '@/components/dict/DictSelect.vue'
 import DictLabel from '@/components/dict/DictLabel.vue'
@@ -318,6 +317,11 @@ import CmsContentAPI, {
   CmsContentForm,
   CmsContentPageQuery
 } from "@/api/system/cms-content-api"
+
+interface FileUploadResult {
+  id: string | number
+  url: string
+}
 
 defineOptions({
   name: "CmsContent",
@@ -398,7 +402,7 @@ const editorConfig = {
       maxNumberOfFiles: 10,
       allowedFileTypes: ['image/*'],
       // 自定义上传逻辑
-      async customUpload(file: File, insertFn: Function) {
+      async customUpload(file: File, insertFn: (url: string, alt?: string, href?: string) => void) {
         try {
           // 计算文件hash用于去重
           const hash = await calcHash(file)
@@ -408,7 +412,7 @@ const editorConfig = {
           form.append('fileName', file.name)
 
           // 调用上传接口
-          const res = await directUpload('/v1/file/upload', form)
+          const res = await directUpload<FileUploadResult>('/v1/file/upload', form)
 
           // 插入图片到编辑器：url, alt, href
           insertFn(res.url + '/' + res.id, file.name, res.url + '/' + res.id)
@@ -516,22 +520,6 @@ function handleQuery() {
 function handleResetQuery() {
   queryFormRef.value!.resetFields()
   queryParams.pageNum = 1
-  handleQuery()
-}
-
-/**
- * 分页大小改变
- */
-function handleSizeChange(val: number) {
-  queryParams.pageSize = val
-  handleQuery()
-}
-
-/**
- * 页码改变
- */
-function handlePageChange(val: number) {
-  queryParams.pageNum = val
   handleQuery()
 }
 

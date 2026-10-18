@@ -1,4 +1,3 @@
-// @ts-nocheck
 import request from '@/utils/request';
 import { SpelVO, SpelForm, SpelQuery } from '@/api/workflow/spel/types';
 import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
@@ -9,7 +8,7 @@ import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTabl
  * @returns {*}
  */
 
-export const listSpel = (query?: SpelQuery): AxiosPromise<SpelVO[]> => {
+export const listSpel = (query?: SpelQuery): Promise<WorkflowTableResult<SpelVO>> => {
   return request({
     url: '/workflow/spel/list',
     method: 'get',
@@ -21,8 +20,8 @@ export const listSpel = (query?: SpelQuery): AxiosPromise<SpelVO[]> => {
  * 查询流程spel表达式定义详细
  * @param id
  */
-export const getSpel = (id: string | number): AxiosPromise<SpelVO> => {
-  return request({
+export const getSpel = (id: string | number): Promise<WorkflowDataResult<SpelVO>> => {
+  return request<never, SpelVO>({
     url: '/workflow/spel/' + id,
     method: 'get'
   }).then((data) => toDataResult<SpelVO>(data));

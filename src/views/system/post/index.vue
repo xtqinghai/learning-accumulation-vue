@@ -1,9 +1,8 @@
 <script setup lang="ts">
-// @ts-nocheck
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import PostAPI, { type PostForm, type PostPageQuery, type PostPageVO } from '@/api/system/post';
-import { getDeptTree } from '@/api/system/dept';
+import { getDeptTree, type DeptTreeNode } from '@/api/system/dept';
 
 defineOptions({
   name: 'SysPost',
@@ -11,8 +10,8 @@ defineOptions({
 });
 
 type DeptNode = {
-  id: number | string;
-  parentId: number | string;
+  id: number;
+  parentId: number;
   name: string;
   children?: DeptNode[];
 };
@@ -88,7 +87,7 @@ const flattenDeptTree = (nodes: DeptNode[], bucket: DeptNode[] = []) => {
   return bucket;
 };
 
-const normalizeDeptTree = (nodes: DeptNode[]): DeptNode[] =>
+const normalizeDeptTree = (nodes: DeptTreeNode[]): DeptNode[] =>
   nodes.map((node) => ({
     ...node,
     id: Number(node.id),
@@ -130,22 +129,17 @@ const filterTree = (nodes: TreeNode[], keyword: string): TreeNode[] => {
     return nodes;
   }
   const normalizedKeyword = keyword.trim().toLowerCase();
-  return nodes
-    .map((node) => {
-      const children = filterTree(node.children || [], keyword);
-      const matchedSelf =
-        node.displayName.toLowerCase().includes(normalizedKeyword) ||
-        (node.postCode || '').toLowerCase().includes(normalizedKeyword) ||
-        (node.postCategory || '').toLowerCase().includes(normalizedKeyword);
-      if (matchedSelf || children.length) {
-        return {
-          ...node,
-          children
-        };
-      }
-      return null;
-    })
-    .filter((item): item is TreeNode => Boolean(item));
+  return nodes.reduce<TreeNode[]>((result, node) => {
+    const children = filterTree(node.children || [], keyword);
+    const matchedSelf =
+      node.displayName.toLowerCase().includes(normalizedKeyword) ||
+      (node.postCode || '').toLowerCase().includes(normalizedKeyword) ||
+      (node.postCategory || '').toLowerCase().includes(normalizedKeyword);
+    if (matchedSelf || children.length) {
+      result.push({ ...node, children });
+    }
+    return result;
+  }, []);
 };
 
 const treeData = computed<TreeNode[]>(() => {

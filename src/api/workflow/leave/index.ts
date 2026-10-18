@@ -1,4 +1,3 @@
-// @ts-nocheck
 import request from '@/utils/request';
 import { LeaveVO, LeaveQuery, LeaveForm } from '@/api/workflow/leave/types';
 import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
@@ -9,7 +8,7 @@ import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTabl
  * @returns {*}
  */
 
-export const listLeave = (query?: LeaveQuery): AxiosPromise<LeaveVO[]> => {
+export const listLeave = (query?: LeaveQuery): Promise<WorkflowTableResult<LeaveVO>> => {
   return request({
     url: '/workflow/leave/list',
     method: 'get',
@@ -21,8 +20,8 @@ export const listLeave = (query?: LeaveQuery): AxiosPromise<LeaveVO[]> => {
  * 查询请假详细
  * @param id
  */
-export const getLeave = (id: string | number): AxiosPromise<LeaveVO> => {
-  return request({
+export const getLeave = (id: string | number): Promise<WorkflowDataResult<LeaveVO>> => {
+  return request<never, LeaveVO>({
     url: '/workflow/leave/' + id,
     method: 'get'
   }).then((data) => toDataResult<LeaveVO>(data));
@@ -32,8 +31,8 @@ export const getLeave = (id: string | number): AxiosPromise<LeaveVO> => {
  * 新增请假
  * @param data
  */
-export const addLeave = (data: LeaveForm): AxiosPromise<LeaveVO> => {
-  return request({
+export const addLeave = (data: LeaveForm): Promise<WorkflowDataResult<LeaveVO>> => {
+  return request<LeaveForm, LeaveVO>({
     url: '/workflow/leave',
     method: 'post',
     data
@@ -44,8 +43,8 @@ export const addLeave = (data: LeaveForm): AxiosPromise<LeaveVO> => {
  * 提交请假并发起流程
  * @param data
  */
-export const submitAndFlowStart = (data: LeaveForm): AxiosPromise<LeaveVO> => {
-  return request({
+export const submitAndFlowStart = (data: LeaveForm): Promise<WorkflowDataResult<LeaveVO>> => {
+  return request<LeaveForm, LeaveVO>({
     url: '/workflow/leave/submitAndFlowStart',
     method: 'post',
     data
@@ -56,8 +55,8 @@ export const submitAndFlowStart = (data: LeaveForm): AxiosPromise<LeaveVO> => {
  * 修改请假
  * @param data
  */
-export const updateLeave = (data: LeaveForm): AxiosPromise<LeaveVO> => {
-  return request({
+export const updateLeave = (data: LeaveForm): Promise<WorkflowDataResult<LeaveVO>> => {
+  return request<LeaveForm, LeaveVO>({
     url: '/workflow/leave',
     method: 'put',
     data

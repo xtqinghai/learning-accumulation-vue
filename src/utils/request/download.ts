@@ -1,11 +1,12 @@
 // utils/request/download.ts
 import service from './core';
+import type { AxiosResponse } from 'axios';
 
 interface DownloadOptions {
   url: string;
   method?: 'get' | 'post';
-  params?: any;
-  data?: any;
+  params?: Record<string, unknown>;
+  data?: unknown;
   fileName?: string;
 }
 
@@ -18,13 +19,13 @@ export function download(options: DownloadOptions) {
     fileName
   } = options;
 
-  return service.request({
+  return service.request<Blob, AxiosResponse<Blob>>({
     url,
     method,
     params,
     data,
     responseType: 'blob'
-  }).then((res: any) => {
+  }).then((res) => {
     const disposition = res.headers['content-disposition'];
     const name =
       fileName ||

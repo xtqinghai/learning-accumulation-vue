@@ -140,7 +140,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
 import { pageByRunning, pageByFinish, deleteByInstanceIds, deleteHisByInstanceIds, instanceVariable, invalid, updateVariable } from '@/api/workflow/instance';
 import { categoryTree } from '@/api/workflow/category';
 import type { CategoryTreeVO } from '@/api/workflow/category/types';
@@ -151,6 +150,8 @@ import type { UserVO } from '@/api/system/user/types';
 import UserSelect from '@/components/UserSelect/index.vue';
 import DictTag from '@/components/DictTag.vue';
 import Pagination from '@/components/Pagination.vue';
+
+defineOptions({ name: 'WorkflowInstanceList' });
 import RightToolbar from '@/components/RightToolbar.vue';
 import { ElMessageBox, type FormInstance, type FormRules, type TabsPaneContext, type TreeInstance } from 'element-plus';
 
@@ -292,7 +293,7 @@ const handleInvalid = async (row: FlowInstanceVO) => {
     await invalid({ id: row.id, comment: value });
     proxy?.$modal.msgSuccess('操作成功');
     await loadList();
-  } catch (error) {
+  } catch {
     return;
   }
 };
@@ -338,7 +339,7 @@ const handleInstanceVariable = async (row: FlowInstanceVO) => {
 const formatJson = (data: string) => {
   try {
     return JSON.stringify(JSON.parse(data), null, 2);
-  } catch (error) {
+  } catch {
     return data;
   }
 };

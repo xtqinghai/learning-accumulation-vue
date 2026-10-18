@@ -43,7 +43,7 @@ const CmsContentAPI = {
      * @param id 系统内容管理ID
      * @param data 系统内容管理表单数据
      */
-     update(id: string, data: CmsContentForm) {
+     update(id: number, data: CmsContentForm) {
         return request({
             url: `${CMSCONTENT_BASE_URL}/${id}`,
             method: "put",
@@ -80,6 +80,8 @@ export interface CmsContentPageQuery extends PageQuery {
 
 /** 系统内容管理表单对象 */
 export interface CmsContentForm {
+    /** 主键 */
+    id?: number;
     /** 内容类型 */
     type?:  string;
     /** 标题 */
@@ -106,6 +108,8 @@ export interface CmsContentForm {
 
 /** 系统内容管理分页对象 */
 export interface CmsContentPageVO {
+    /** 主键 */
+    id?: number;
     /** 内容类型 */
     type?: string;
     /** 标题 */

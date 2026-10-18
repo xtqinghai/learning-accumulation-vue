@@ -1,14 +1,13 @@
-// @ts-nocheck
 import request from '@/utils/request';
 import { FlowInstanceQuery, FlowInstanceVO } from '@/api/workflow/instance/types';
-import { toDataResult, toTableResult, type WorkflowDataResult, type WorkflowTableResult } from '@/api/workflow/helper';
+import { toDataResult, toTableResult, type WorkflowTableResult } from '@/api/workflow/helper';
 
 /**
  * 查询运行中实例列表
  * @param query
  * @returns {*}
  */
-export const pageByRunning = (query: FlowInstanceQuery): AxiosPromise<FlowInstanceVO[]> => {
+export const pageByRunning = (query: FlowInstanceQuery): Promise<WorkflowTableResult<FlowInstanceVO>> => {
   return request({
     url: '/workflow/instance/pageByRunning',
     method: 'get',
@@ -21,7 +20,7 @@ export const pageByRunning = (query: FlowInstanceQuery): AxiosPromise<FlowInstan
  * @param query
  * @returns {*}
  */
-export const pageByFinish = (query: FlowInstanceQuery): AxiosPromise<FlowInstanceVO[]> => {
+export const pageByFinish = (query: FlowInstanceQuery): Promise<WorkflowTableResult<FlowInstanceVO>> => {
   return request({
     url: '/workflow/instance/pageByFinish',
     method: 'get',
@@ -44,7 +43,7 @@ export const flowHisTaskList = (businessId: string | number) => {
  * @param query
  * @returns {*}
  */
-export const pageByCurrent = (query: FlowInstanceQuery): AxiosPromise<FlowInstanceVO[]> => {
+export const pageByCurrent = (query: FlowInstanceQuery): Promise<WorkflowTableResult<FlowInstanceVO>> => {
   return request({
     url: '/workflow/instance/pageByCurrent',
     method: 'get',

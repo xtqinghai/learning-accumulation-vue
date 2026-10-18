@@ -20,5 +20,12 @@ export default defineConfigWithVueTs(
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
   ...pluginOxlint.configs['flat/recommended'],
+  {
+    name: 'app/type-migration',
+    rules: {
+      // Dynamic workflow payloads are migrated incrementally; keep each use visible without blocking the build.
+      '@typescript-eslint/no-explicit-any': 'warn',
+    },
+  },
   skipFormatting,
 )

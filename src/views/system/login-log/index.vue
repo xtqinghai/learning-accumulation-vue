@@ -91,16 +91,5 @@ async function handleResetQuery() {
   await loadData();
 }
 
-async function handlePageSizeChange(pageSize: number) {
-  queryParams.pageSize = pageSize;
-  queryParams.pageNum = 1;
-  await loadData();
-}
-
-async function handlePageChange(pageNum: number) {
-  queryParams.pageNum = pageNum;
-  await loadData();
-}
-
 onMounted(loadData);
 </script>

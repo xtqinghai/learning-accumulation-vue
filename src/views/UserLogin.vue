@@ -285,7 +285,7 @@ async function handleLogin() {
 
     failedAttempts.value = 0;
     ElMessage.success('登录成功');
-  } catch (error) {
+  } catch {
     increaseFailure('登录失败，请检查账号或密码');
     refreshCaptcha();
   } finally {

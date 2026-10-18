@@ -89,7 +89,7 @@ export function buildRoutesFromMenus(menus: SysMenu[]): RouteRecordRaw[] {
 
 function resolveComponent(componentPath: string): ViewModuleLoader {
   try {
-    let cleanPath = componentPath.replace(/^\.{1,2}\//, '');
+    const cleanPath = componentPath.replace(/^\.{1,2}\//, '');
     let fullPath = `/src/views/${cleanPath}`;
 
     if (!fullPath.endsWith('.vue')) {
