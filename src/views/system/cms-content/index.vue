@@ -260,9 +260,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="是否指定" prop="top">
+            <el-form-item label="是否置顶" prop="top">
               <el-switch
                 v-model="formData.top"
+                :active-value="1"
+                :inactive-value="0"
                 inline-prompt
                 active-text="是"
                 inactive-text="否"
@@ -613,7 +615,7 @@ async function handleOpenDialog(id?: number) {
       content: '',
       status: 1,
       sort: 0,
-      top: false
+      top: 0
     })
 
     await nextTick()
@@ -627,33 +629,39 @@ async function handleOpenDialog(id?: number) {
 /**
  * 提交表单
  */
-function handleSubmit() {
-  dataFormRef.value.validate((valid: boolean) => {
-    if (valid) {
-      loading.value = true
-      const id = formData.id
+async function handleSubmit() {
+  const valid = await dataFormRef.value?.validate().catch(() => false)
+  if (!valid) {
+    return
+  }
 
-      if (id) {
-        // 更新
-        CmsContentAPI.update(id, formData)
-          .then(() => {
-            ElMessage.success("修改成功")
-            handleCloseDialog()
-            handleResetQuery()
-          })
-          .finally(() => (loading.value = false))
-      } else {
-        // 新增
-        CmsContentAPI.create(formData)
-          .then(() => {
-            ElMessage.success("新增成功")
-            handleCloseDialog()
-            handleResetQuery()
-          })
-          .finally(() => (loading.value = false))
-      }
+  // 富文本编辑器的 HTML 以编辑器实例为准，避免 v-model 尚未刷新的内容丢失。
+  formData.content = editorRef.value?.getHtml() || formData.content || ''
+  if (!formData.content.trim()) {
+    ElMessage.warning('请输入正文内容')
+    return
+  }
+
+  const id = formData.id
+  const payload: CmsContentForm = {
+    ...formData,
+    top: Number(formData.top ?? 0)
+  }
+
+  loading.value = true
+  try {
+    if (id) {
+      await CmsContentAPI.update(id, payload)
+      ElMessage.success('修改成功')
+    } else {
+      await CmsContentAPI.create(payload)
+      ElMessage.success('新增成功')
     }
-  })
+    handleCloseDialog()
+    handleResetQuery()
+  } finally {
+    loading.value = false
+  }
 }
 
 /**
@@ -682,7 +690,8 @@ function handleCloseDialog() {
     summary: '',
     content: '',
     status: undefined,
-    sort: undefined
+    sort: undefined,
+    top: 0
   })
 }
 
