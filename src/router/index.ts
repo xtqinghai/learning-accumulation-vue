@@ -42,6 +42,18 @@ const staticRoutes: RouteRecordRaw[] = [
         meta: { title: '知识库', icon: 'Reading' }
       },
       {
+        path: 'productivity',
+        name: 'ProductivityWorkbench',
+        component: () => import('@/views/productivity/index.vue'),
+        meta: { title: '开发工作台', icon: 'Monitor' }
+      },
+      {
+        path: 'family-assets',
+        name: 'FamilyAssets',
+        component: () => import('@/views/family-assets/index.vue'),
+        meta: { title: '家庭资产', icon: 'FolderOpened' }
+      },
+      {
         path: '/workflow/leaveEdit/index',
         name: 'WorkflowLeaveEdit',
         component: () => import('@/views/workflow/leave/leaveEdit.vue'),

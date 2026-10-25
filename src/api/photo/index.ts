@@ -101,4 +101,5 @@ export const PhotoAPI = {
   setTags: (id: number, tags: string[]) => request.put<{ tags: string[] }, PhotoTag[]>(`${BASE_URL}/media/${id}/tags`, { tags }),
   content: (id: number) => request.get<never, BlobResponse>(`${BASE_URL}/media/${id}/content`, { responseType: 'blob', timeout: 0 }),
   download: (id: number) => request.get<never, BlobResponse>(`${BASE_URL}/media/${id}/download`, { responseType: 'blob', timeout: 0 })
+  ,poster: (id: number) => request.get<never, BlobResponse>(`${BASE_URL}/media/${id}/poster`, { responseType: 'blob', timeout: 0 })
 };

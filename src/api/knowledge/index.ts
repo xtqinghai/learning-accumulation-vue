@@ -69,6 +69,7 @@ export interface QaMessage {
   sessionId: number;
   role: 'user' | 'assistant';
   content: string;
+  citations?: QaCitation[];
   model?: string;
   createTime: string;
 }
@@ -78,6 +79,17 @@ export interface QaAnswer {
   messageId: number;
   answer: string;
   model: string;
+  citations: QaCitation[];
+}
+
+export interface QaCitation {
+  articleId: number;
+  title: string;
+  chunkId: number;
+  chunkNo: number;
+  charStart: number;
+  charEnd: number;
+  quotedText: string;
 }
 
 export type ImportTaskStatus =
@@ -219,6 +231,12 @@ export function getQaHistory(articleId: number, sessionId: number) {
   return request.get<never, { sessionId: number; messages: QaMessage[] }>(
     `${BASE_URL}/articles/${articleId}/qa/${sessionId}`
   );
+}
+
+export function askKnowledgeBase(data: { sessionId?: number; question: string }) {
+  return request.post<typeof data, QaAnswer>(`${BASE_URL}/qa`, data, {
+    timeout: 120000
+  });
 }
 
 export function uploadSourceFile(file: File) {

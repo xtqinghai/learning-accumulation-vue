@@ -5,7 +5,7 @@
         <div class="title-mark"><el-icon><Reading /></el-icon></div>
         <div>
           <h1>{{ space?.name || '我的知识库' }}</h1>
-          <p>{{ total }} 篇文章 · Markdown、批注与文章问答</p>
+          <p>{{ total }} 篇文章 · Markdown、批注与知识问答</p>
         </div>
       </div>
       <div class="header-actions">
@@ -225,13 +225,20 @@
           <el-tab-pane name="qa">
             <template #label><span><el-icon><ChatDotRound /></el-icon> 问答</span></template>
             <div v-if="currentArticle" class="qa-panel">
+              <div class="qa-mode-bar">
+                <el-radio-group v-model="qaMode" size="small">
+                  <el-radio-button value="global">全局知识库</el-radio-button>
+                  <el-radio-button value="article">当前文章</el-radio-button>
+                </el-radio-group>
+                <el-button v-if="qaMode === 'global'" link :icon="Plus" @click="resetGlobalQa">新会话</el-button>
+              </div>
               <div ref="qaMessagesRef" class="qa-messages">
-                <div v-if="qaMessages.length === 0" class="qa-empty">
+                <div v-if="visibleQaMessages.length === 0" class="qa-empty">
                   <el-icon :size="28"><MagicStick /></el-icon>
-                  <strong>针对《{{ currentArticle.title }}》提问</strong>
+                  <strong>{{ qaMode === 'global' ? '检索全库并回答，结果附原文引用' : `针对《${currentArticle.title}》提问` }}</strong>
                 </div>
                 <div
-                  v-for="message in qaMessages"
+                  v-for="message in visibleQaMessages"
                   :key="message.id"
                   class="qa-message"
                   :class="`is-${message.role}`"
@@ -243,8 +250,18 @@
                   >
                     {{ message.content }}
                   </div>
+                  <div v-if="message.role === 'assistant' && message.citations?.length" class="qa-citations">
+                    <button
+                      v-for="citation in message.citations"
+                      :key="`${message.id}-${citation.chunkId}`"
+                      type="button"
+                      @click="selectArticle(citation.articleId)"
+                    >
+                      [{{ citation.title }}]
+                    </button>
+                  </div>
                   <el-button
-                    v-if="message.role === 'assistant' && message.id > 0"
+                    v-if="message.role === 'assistant' && message.id > 0 && qaMode === 'article'"
                     link
                     size="small"
                     :icon="CollectionTag"
@@ -253,7 +270,9 @@
                     {{ qaSelections[message.id] ? '批注选中内容' : '添加为批注' }}
                   </el-button>
                 </div>
-                <div v-if="qaLoading" class="qa-thinking">正在阅读文章并回答...</div>
+                <div v-if="qaLoading" class="qa-thinking">
+                  {{ qaMode === 'global' ? '正在检索知识库并回答...' : '正在阅读文章并回答...' }}
+                </div>
               </div>
               <div class="qa-composer">
                 <el-input
@@ -262,7 +281,7 @@
                   :autosize="{ minRows: 2, maxRows: 4 }"
                   resize="none"
                   maxlength="4000"
-                  placeholder="针对当前文章提问"
+                  :placeholder="qaMode === 'global' ? '向整个知识库提问' : '针对当前文章提问'"
                   @keydown.enter.exact.prevent="submitQuestion"
                 />
                 <el-button
@@ -276,7 +295,36 @@
                 />
               </div>
             </div>
-            <el-empty v-else description="选择文章后开始问答" :image-size="70" />
+            <el-empty v-else-if="qaMode === 'article'" description="选择文章后开始问答" :image-size="70" />
+            <div v-else class="qa-panel">
+              <div class="qa-mode-bar">
+                <el-radio-group v-model="qaMode" size="small">
+                  <el-radio-button value="global">全局知识库</el-radio-button>
+                  <el-radio-button value="article" disabled>当前文章</el-radio-button>
+                </el-radio-group>
+                <el-button link :icon="Plus" @click="resetGlobalQa">新会话</el-button>
+              </div>
+              <div class="qa-messages">
+                <div v-if="globalQaMessages.length === 0" class="qa-empty">
+                  <el-icon :size="28"><MagicStick /></el-icon>
+                  <strong>检索全库并回答，结果附原文引用</strong>
+                </div>
+                <div v-for="message in globalQaMessages" :key="message.id" class="qa-message" :class="`is-${message.role}`">
+                  <span>{{ message.role === 'assistant' ? 'AI' : '你' }}</span>
+                  <div class="qa-bubble">{{ message.content }}</div>
+                  <div v-if="message.role === 'assistant' && message.citations?.length" class="qa-citations">
+                    <button v-for="citation in message.citations" :key="`${message.id}-${citation.chunkId}`" type="button" @click="selectArticle(citation.articleId)">
+                      [{{ citation.title }}]
+                    </button>
+                  </div>
+                </div>
+                <div v-if="qaLoading" class="qa-thinking">正在检索知识库并回答...</div>
+              </div>
+              <div class="qa-composer">
+                <el-input v-model="question" type="textarea" :autosize="{ minRows: 2, maxRows: 4 }" resize="none" maxlength="4000" placeholder="向整个知识库提问" @keydown.enter.exact.prevent="submitQuestion" />
+                <el-button type="primary" :icon="Promotion" circle :loading="qaLoading" :disabled="!question.trim()" aria-label="发送问题" @click="submitQuestion" />
+              </div>
+            </div>
           </el-tab-pane>
 
           <el-tab-pane name="versions">
@@ -300,6 +348,39 @@
               </div>
             </div>
             <el-empty v-else description="选择文章后查看版本" :image-size="70" />
+          </el-tab-pane>
+
+          <el-tab-pane name="organize">
+            <template #label><span><el-icon><CollectionTag /></el-icon> 归档</span></template>
+            <div v-if="currentArticle" class="organize-panel">
+              <el-form label-position="top">
+                <el-form-item label="分类">
+                  <el-select v-model="articleMetaForm.categoryId" clearable placeholder="未分类">
+                    <el-option v-for="category in knowledgeCategories" :key="category.id" :label="category.name" :value="category.id" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="标签">
+                  <el-select v-model="articleMetaForm.tagIds" multiple filterable placeholder="选择标签">
+                    <el-option v-for="tag in knowledgeTags" :key="tag.id" :label="tag.name" :value="tag.id">
+                      <span :style="{ color: tag.color || undefined }">{{ tag.name }}</span>
+                    </el-option>
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="关联文章">
+                  <el-select v-model="articleMetaForm.relatedArticleIds" multiple filterable placeholder="选择关联文章">
+                    <el-option v-for="article in selectableRelatedArticles" :key="article.id" :label="article.title" :value="article.id" />
+                  </el-select>
+                </el-form-item>
+                <el-button type="primary" :loading="metaSaving" @click="saveArticleOrganization">保存归档</el-button>
+              </el-form>
+              <div v-if="relatedArticles.length" class="related-list">
+                <span>已关联</span>
+                <el-button v-for="article in relatedArticles" :key="article.id" link type="primary" @click="selectArticle(article.id)">
+                  {{ article.title }}
+                </el-button>
+              </div>
+            </div>
+            <el-empty v-else description="选择文章后设置归档" :image-size="70" />
           </el-tab-pane>
         </el-tabs>
       </aside>
@@ -417,6 +498,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import {
   askArticle,
+  askKnowledgeBase,
   createAnnotation,
   createAnnotationFromQa,
   createArticle,
@@ -447,6 +529,7 @@ import {
   type QaMessage,
   type SourcePreview
 } from '@/api/knowledge';
+import { productivityApi, type Category, type Tag } from '@/api/productivity';
 
 defineOptions({ name: 'KnowledgeWorkspace' });
 
@@ -458,6 +541,13 @@ const versions = ref<ArticleVersion[]>([]);
 const sourceFile = ref<KnowledgeSourceFile>();
 const sourcePreview = ref<SourcePreview>();
 const qaMessages = ref<QaMessage[]>([]);
+const globalQaMessages = ref<QaMessage[]>([]);
+const globalQaSessionId = ref<number>();
+const qaMode = ref<'global' | 'article'>('global');
+const knowledgeCategories = ref<Category[]>([]);
+const knowledgeTags = ref<Tag[]>([]);
+const relatedArticles = ref<Array<{ id: number; title: string }>>([]);
+const metaSaving = ref(false);
 const qaSelections = reactive<Record<number, string>>({});
 const searchKeyword = ref('');
 const statusFilter = ref<'' | ArticleStatus>('');
@@ -492,16 +582,23 @@ const articleForm = reactive<ArticleSave>({
   content: '',
   status: 'DRAFT'
 });
+const articleMetaForm = reactive<{ categoryId?: number; tagIds: number[]; relatedArticleIds: number[] }>({
+  categoryId: undefined,
+  tagIds: [],
+  relatedArticleIds: []
+});
 
 const articleHtml = computed(() => renderMarkdown(currentArticle.value?.content || ''));
 const editorPreviewHtml = computed(() => renderMarkdown(articleForm.content));
 const keywordTags = computed(() => splitKeywords(currentArticle.value?.keywords));
+const selectableRelatedArticles = computed(() => articles.value.filter(article => article.id !== currentArticle.value?.id));
 const currentVersionNo = computed(() =>
   versions.value.find((item) => item.id === currentArticle.value?.currentVersionId)?.versionNo || 1
 );
 const isImportRunning = computed(() =>
   Boolean(importTask.value && !['READY', 'FAILED'].includes(importTask.value.status))
 );
+const visibleQaMessages = computed(() => (qaMode.value === 'global' ? globalQaMessages.value : qaMessages.value));
 
 onBeforeUnmount(() => {
   if (importPollTimer) window.clearTimeout(importPollTimer);
@@ -547,7 +644,7 @@ async function selectArticle(id: number) {
     selectedQuote.value = '';
     annotationDraft.value = '';
     resetQa();
-    await Promise.all([loadAnnotations(), loadVersions(), loadSourceFile()]);
+    await Promise.all([loadAnnotations(), loadVersions(), loadSourceFile(), loadArticleOrganization()]);
   } catch (error) {
     showError(error, '文章加载失败');
   }
@@ -650,6 +747,45 @@ async function loadSourceFile() {
     return;
   }
   sourceFile.value = await getArticleSourceFile(currentArticle.value.id);
+}
+
+async function loadArticleOrganization() {
+  if (!currentArticle.value) return;
+  try {
+    const [categories, tags, meta, tagIds, related] = await Promise.all([
+      productivityApi.categories('KNOWLEDGE'),
+      productivityApi.tags(),
+      productivityApi.articleMeta(currentArticle.value.id),
+      productivityApi.articleTagIds(currentArticle.value.id),
+      productivityApi.relatedArticles(currentArticle.value.id)
+    ]);
+    knowledgeCategories.value = categories;
+    knowledgeTags.value = tags;
+    articleMetaForm.categoryId = meta?.categoryId;
+    articleMetaForm.tagIds = tagIds;
+    articleMetaForm.relatedArticleIds = related.map(article => article.id);
+    relatedArticles.value = related;
+  } catch (error) {
+    showError(error, '文章归档信息加载失败');
+  }
+}
+
+async function saveArticleOrganization() {
+  if (!currentArticle.value) return;
+  metaSaving.value = true;
+  try {
+    await productivityApi.saveArticleMeta(currentArticle.value.id, {
+      categoryId: articleMetaForm.categoryId,
+      tagIds: articleMetaForm.tagIds,
+      relatedArticleIds: articleMetaForm.relatedArticleIds
+    });
+    relatedArticles.value = await productivityApi.relatedArticles(currentArticle.value.id);
+    ElMessage.success('文章归档已保存');
+  } catch (error) {
+    showError(error, '文章归档保存失败');
+  } finally {
+    metaSaving.value = false;
+  }
 }
 
 function chooseImportFile(event: Event) {
@@ -835,11 +971,12 @@ async function removeAnnotationItem(annotation: KnowledgeAnnotation) {
 
 async function submitQuestion() {
   const content = question.value.trim();
-  if (!currentArticle.value || !content || qaLoading.value) return;
+  if (!content || qaLoading.value || (qaMode.value === 'article' && !currentArticle.value)) return;
   const temporaryId = -Date.now();
-  qaMessages.value.push({
+  const targetMessages = qaMode.value === 'global' ? globalQaMessages : qaMessages;
+  targetMessages.value.push({
     id: temporaryId,
-    sessionId: qaSessionId.value || 0,
+    sessionId: (qaMode.value === 'global' ? globalQaSessionId.value : qaSessionId.value) || 0,
     role: 'user',
     content,
     createTime: new Date().toISOString()
@@ -848,22 +985,29 @@ async function submitQuestion() {
   qaLoading.value = true;
   await scrollQaToBottom();
   try {
-    const response = await askArticle(currentArticle.value.id, {
-      sessionId: qaSessionId.value,
-      question: content
-    });
-    qaSessionId.value = response.sessionId;
-    qaMessages.value.push({
+    const response = qaMode.value === 'global'
+      ? await askKnowledgeBase({ sessionId: globalQaSessionId.value, question: content })
+      : await askArticle(currentArticle.value!.id, {
+          sessionId: qaSessionId.value,
+          question: content
+        });
+    if (qaMode.value === 'global') {
+      globalQaSessionId.value = response.sessionId;
+    } else {
+      qaSessionId.value = response.sessionId;
+    }
+    targetMessages.value.push({
       id: response.messageId,
       sessionId: response.sessionId,
       role: 'assistant',
       content: response.answer,
+      citations: response.citations,
       model: response.model,
       createTime: new Date().toISOString()
     });
   } catch (error) {
     qaMessages.value = qaMessages.value.filter((item) => item.id !== temporaryId);
-    showError(error, '文章问答失败');
+    showError(error, qaMode.value === 'global' ? '知识库问答失败' : '文章问答失败');
   } finally {
     qaLoading.value = false;
     await scrollQaToBottom();
@@ -875,6 +1019,12 @@ function captureQaSelection(message: QaMessage) {
   if (selected && message.content.includes(selected)) {
     qaSelections[message.id] = selected.slice(0, 5000);
   }
+}
+
+function resetGlobalQa() {
+  globalQaMessages.value = [];
+  globalQaSessionId.value = undefined;
+  question.value = '';
 }
 
 async function addQaAnswerAsAnnotation(message: QaMessage) {
@@ -929,6 +1079,7 @@ function resetArticleForm() {
 function resetQa() {
   qaMessages.value = [];
   qaSessionId.value = undefined;
+  resetGlobalQa();
   question.value = '';
   Object.keys(qaSelections).forEach((key) => delete qaSelections[Number(key)]);
 }
@@ -1141,6 +1292,21 @@ function showError(error: any, fallback: string) {
 .is-user .qa-bubble { color: #ffffff; border-color: #2563eb; border-radius: 7px 3px 7px 7px; background: #2563eb; }
 .qa-thinking { color: #64748b; font-size: 12px; }
 .qa-composer { gap: 8px; padding: 10px; border-top: 1px solid #e5e7eb; }
+.qa-mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 0; }
+.qa-citations { display: flex; flex-wrap: wrap; gap: 4px; max-width: 92%; margin-top: 5px; }
+.qa-citations button {
+  max-width: 100%;
+  padding: 2px 6px;
+  overflow: hidden;
+  color: #2563eb;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  cursor: pointer;
+}
 .qa-composer .el-textarea { min-width: 0; }
 
 .version-list { padding: 8px 14px; }
@@ -1148,6 +1314,12 @@ function showError(error: any, fallback: string) {
 .version-item > div { display: grid; gap: 2px; }
 .version-item strong { font-size: 13px; }
 .version-item span, .version-item time { color: #94a3b8; font-size: 11px; }
+
+.organize-panel { padding: 14px; }
+.organize-panel :deep(.el-select) { width: 100%; }
+.related-list { display: grid; gap: 6px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+.related-list > span { color: #64748b; font-size: 12px; }
+.related-list .el-button { justify-content: flex-start; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-width: 1280px) {
   .knowledge-workbench { grid-template-columns: 260px minmax(420px, 1fr) 320px; }

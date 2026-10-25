@@ -103,7 +103,7 @@
         <div v-else-if="viewMode !== 'detail'" :class="['media-grid', viewMode]">
           <article v-for="item in media" :key="item.id" :class="['media-tile', { selected: selectedIds.has(item.id) }]">
             <button class="media-preview" @click="openDetail(item)">
-              <img v-if="item.mediaType === 'IMAGE' && mediaUrls[item.id]" :src="mediaUrls[item.id]" :alt="item.displayName" />
+              <img v-if="mediaUrls[item.id]" :src="mediaUrls[item.id]" :alt="item.displayName" />
               <div v-else-if="item.mediaType === 'VIDEO'" class="video-placeholder">
                 <el-icon><VideoPlay /></el-icon><span>{{ formatDuration(item.durationMs) }}</span>
               </div>
@@ -122,7 +122,7 @@
           <article v-for="item in media" :key="item.id" :class="['media-row', { selected: selectedIds.has(item.id) }]">
             <el-checkbox :model-value="selectedIds.has(item.id)" @change="toggleSelected(item.id)" />
             <button class="row-thumb" @click="openDetail(item)">
-              <img v-if="item.mediaType === 'IMAGE' && mediaUrls[item.id]" :src="mediaUrls[item.id]" :alt="item.displayName" />
+              <img v-if="mediaUrls[item.id]" :src="mediaUrls[item.id]" :alt="item.displayName" />
               <el-icon v-else><VideoPlay /></el-icon>
             </button>
             <button class="row-name" @click="openDetail(item)"><strong>{{ item.displayName }}</strong><span>{{ item.relativePath || '直接上传' }}</span></button>
@@ -344,10 +344,10 @@ async function loadMedia() {
 
 async function loadMediaUrls() {
   revokeMediaUrls();
-  const images = media.value.filter((item) => item.mediaType === 'IMAGE');
-  await Promise.all(images.map(async (item) => {
+    const previewable = media.value;
+    await Promise.all(previewable.map(async (item) => {
     try {
-      const response = await PhotoAPI.content(item.id);
+      const response = item.mediaType === 'VIDEO' ? await PhotoAPI.poster(item.id) : await PhotoAPI.content(item.id);
       mediaUrls[item.id] = URL.createObjectURL(extractBlob(response));
     } catch {
       mediaUrls[item.id] = '';
