@@ -1,29 +1,50 @@
 <template>
   <div class="login-page">
+    <div class="login-glow login-glow-primary" />
+    <div class="login-glow login-glow-secondary" />
     <div class="login-shell">
       <section class="intro-panel">
-        <div class="intro-mark">H</div>
-        <span class="intro-kicker">H-BOOT PRACTICE FRAMEWORK</span>
-        <h1>一个更适合长期使用的简洁入口</h1>
+        <div class="brand-line">
+          <div class="intro-mark">H</div>
+          <div>
+            <strong>H-BOOT</strong>
+            <span>PERSONAL WORKSPACE</span>
+          </div>
+        </div>
+
+        <span class="intro-kicker">A QUIET PLACE TO BUILD</span>
+        <h1>把每一次练习，<br /><em>沉淀成自己的能力。</em></h1>
         <p>
-          这个框架会逐步承担组件练习、项目文档、知识整理和内容记录等任务。
-          登录页先保持简单、安静、稳定，把重点留给后续真正要沉淀的内容。
+          从组件练习到项目文档，从知识笔记到内容归档，<br />
+          在一个清晰的工作台里持续积累。
         </p>
 
         <div class="intro-list">
-          <div v-for="item in introItems" :key="item.title" class="intro-item">
-            <strong>{{ item.title }}</strong>
-            <span>{{ item.description }}</span>
+          <div v-for="(item, index) in introItems" :key="item.title" class="intro-item">
+            <div class="intro-item-index">0{{ index + 1 }}</div>
+            <div>
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.description }}</span>
+            </div>
           </div>
+        </div>
+
+        <div class="intro-footer">
+          <span class="online-dot" />
+          <span>本地工作台 · 随时准备开始</span>
         </div>
       </section>
 
       <section class="form-panel">
         <el-card class="login-card" shadow="never">
+          <div class="form-topline">
+            <span class="form-badge">SECURE ACCESS</span>
+            <span class="form-version">v1.0</span>
+          </div>
+
           <div class="login-header">
-            <span>Welcome Back</span>
-            <h2>登录系统</h2>
-            <p>请输入账号、密码和验证码进入平台。</p>
+            <h2>欢迎回来</h2>
+            <p>登录你的 H-Boot 工作台，继续今天的工作。</p>
           </div>
 
           <el-alert
@@ -31,7 +52,7 @@
             type="info"
             :closable="false"
             show-icon
-            title="验证码为本地校验，连续失败过多会短暂冷却。"
+            title="验证码为本地校验，连续失败 5 次将暂时锁定。"
           />
 
           <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="login-form">
@@ -90,7 +111,7 @@
 
             <div class="login-tools">
               <el-checkbox v-model="rememberUsername">记住用户名</el-checkbox>
-              <span>失败次数：{{ failedAttempts }}</span>
+              <span class="attempts-hint">安全验证 · {{ failedAttempts }}/5</span>
             </div>
 
             <el-form-item class="submit-item">
@@ -106,6 +127,11 @@
               </el-button>
             </el-form-item>
           </el-form>
+
+          <div class="login-footer">
+            <span>H-Boot Personal Workspace</span>
+            <span>© 2026</span>
+          </div>
         </el-card>
       </section>
     </div>
@@ -315,89 +341,188 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .login-page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 24%),
-    radial-gradient(circle at bottom right, rgba(15, 118, 110, 0.12), transparent 22%),
-    linear-gradient(135deg, #f7f9fc 0%, #eef3f9 100%);
+  overflow: hidden;
+  background: #eef3f8;
+}
+
+.login-page::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  content: '';
+  mask-image: linear-gradient(to bottom, #000, transparent 78%);
+}
+
+.login-glow {
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.login-glow-primary {
+  top: -250px;
+  left: -160px;
+  background: rgba(37, 99, 235, 0.18);
+}
+
+.login-glow-secondary {
+  right: -180px;
+  bottom: -260px;
+  background: rgba(13, 148, 136, 0.12);
 }
 
 .login-shell {
-  width: min(1160px, calc(100% - 40px));
-  min-height: 100vh;
+  width: min(1180px, calc(100% - 56px));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
-  gap: 44px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(390px, 450px);
+  gap: clamp(48px, 8vw, 110px);
   align-items: center;
+  padding: 48px 0;
   margin: 0 auto;
-  padding: 36px 0;
 }
 
 .intro-panel {
+  position: relative;
   color: var(--app-text);
 }
 
-.intro-mark {
-  width: 72px;
-  height: 72px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 22px;
-  border-radius: 22px;
-  background: linear-gradient(145deg, #172033 0%, #2563eb 100%);
-  color: #ffffff;
-  font-size: 34px;
-  font-weight: 800;
-  box-shadow: 0 18px 44px rgba(37, 99, 235, 0.2);
+.brand-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 68px;
 }
 
-.intro-kicker,
-.login-header span {
+.intro-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #0f172a 0%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.24);
+}
+
+.brand-line strong,
+.brand-line span {
+  display: block;
+}
+
+.brand-line strong {
+  color: var(--app-text);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.brand-line span {
+  margin-top: 3px;
+  color: var(--app-text-placeholder);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.intro-kicker {
+  display: inline-flex;
   color: var(--app-primary);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.18em;
 }
 
 .intro-panel h1 {
   max-width: 680px;
-  margin: 14px 0 14px;
-  font-size: clamp(30px, 4vw, 44px);
-  line-height: 1.16;
+  margin: 18px 0 20px;
+  color: #0f172a;
+  font-size: clamp(36px, 5vw, 62px);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+
+.intro-panel h1 em {
+  color: var(--app-primary);
+  font-style: normal;
 }
 
 .intro-panel p {
   max-width: 720px;
   margin: 0;
   color: var(--app-text-secondary);
-  font-size: 16px;
-  line-height: 1.9;
+  font-size: 15px;
+  line-height: 1.85;
 }
 
 .intro-list {
   display: grid;
-  gap: 14px;
-  margin-top: 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 42px;
 }
 
 .intro-item {
-  padding: 16px 18px;
-  border: 1px solid rgba(219, 228, 240, 0.84);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.7);
+  min-height: 124px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.035);
+  backdrop-filter: blur(10px);
+}
+
+.intro-item-index {
+  margin-bottom: 18px;
+  color: var(--app-primary);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .intro-item strong {
   display: block;
   color: var(--app-text);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .intro-item span {
   display: block;
-  margin-top: 6px;
+  margin-top: 5px;
   color: var(--app-text-secondary);
-  line-height: 1.7;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.intro-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 36px;
+  color: var(--app-text-placeholder);
+  font-size: 12px;
+}
+
+.online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
 }
 
 .form-panel {
@@ -407,31 +532,60 @@ onBeforeUnmount(() => {
 
 .login-card {
   width: 100%;
-  border: 1px solid rgba(219, 228, 240, 0.92);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.12);
-  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+.form-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 42px;
+}
+
+.form-badge {
+  color: var(--app-primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.form-version {
+  color: var(--app-text-placeholder);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .login-header {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .login-header h2 {
-  margin: 8px 0;
+  margin: 0 0 8px;
   color: var(--app-text);
-  font-size: 30px;
+  font-size: 32px;
+  letter-spacing: -0.04em;
 }
 
 .login-header p {
   margin: 0;
   color: var(--app-text-secondary);
+  font-size: 13px;
 }
 
 .login-alert {
-  margin-bottom: 18px;
-  border-radius: 14px;
+  margin-bottom: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #eff6ff;
+}
+
+:deep(.login-alert .el-alert__title) {
+  color: #31527d;
+  font-size: 12px;
 }
 
 .captcha-row {
@@ -484,9 +638,13 @@ onBeforeUnmount(() => {
 }
 
 .login-tools {
-  margin: 6px 0 20px;
+  margin: 7px 0 22px;
   color: var(--app-text-placeholder);
   font-size: 13px;
+}
+
+.attempts-hint {
+  font-size: 12px;
 }
 
 .submit-item {
@@ -495,15 +653,30 @@ onBeforeUnmount(() => {
 
 .login-btn {
   width: 100%;
-  height: 48px;
+  height: 50px;
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, #172033 0%, #2563eb 100%);
-  box-shadow: 0 16px 34px rgba(37, 99, 235, 0.2);
+  background: linear-gradient(135deg, #172033 0%, #2563eb 82%);
+  box-shadow: 0 16px 34px rgba(37, 99, 235, 0.24);
+}
+
+.login-btn:hover {
+  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 82%);
+  box-shadow: 0 18px 38px rgba(37, 99, 235, 0.3);
+}
+
+.login-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text-placeholder);
+  font-size: 11px;
 }
 
 :deep(.el-card__body) {
-  padding: 30px;
+  padding: 30px 32px 24px;
 }
 
 :deep(.el-input__wrapper) {
@@ -515,6 +688,14 @@ onBeforeUnmount(() => {
     grid-template-columns: 1fr;
     width: min(760px, calc(100% - 28px));
     gap: 28px;
+  }
+
+  .brand-line {
+    margin-bottom: 40px;
+  }
+
+  .intro-panel h1 {
+    font-size: clamp(34px, 7vw, 52px);
   }
 }
 
@@ -534,8 +715,26 @@ onBeforeUnmount(() => {
     align-items: flex-start;
   }
 
+  .intro-panel {
+    display: none;
+  }
+
+  .login-shell {
+    display: block;
+    padding: 20px 0;
+  }
+
+  .form-panel {
+    min-height: calc(100vh - 40px);
+    align-items: center;
+  }
+
   :deep(.el-card__body) {
-    padding: 22px 18px;
+    padding: 24px 18px 20px;
+  }
+
+  .form-topline {
+    margin-bottom: 34px;
   }
 }
 </style>

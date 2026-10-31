@@ -2,29 +2,76 @@
   <div class="page-container dashboard-page">
     <section class="hero-section">
       <div class="hero-copy">
-        <span class="hero-kicker">H-BOOT FRAMEWORK</span>
-        <h1>一个适合练手、沉淀知识，也能继续接项目的个人框架</h1>
+        <div class="hero-topline">
+          <span class="hero-kicker">PERSONAL WORKSPACE</span>
+          <span class="hero-status"><i />系统运行正常</span>
+        </div>
+        <h1>今天，继续把想法<br /><em>变成可以复用的成果。</em></h1>
         <p>
-          这里不只放后台页面，也会逐步整理组件练习、项目文档、知识笔记，以及日记、新闻、图片相册、音视频等内容模块，
-          把学习记录和工程实践慢慢沉淀成自己的长期资产。
+          欢迎回到 H-Boot 工作台。把代码、文档、知识和内容放在一起，<br />
+          让每一次记录都能在下一次工作中派上用场。
         </p>
+
+        <div class="hero-actions">
+          <el-button type="primary" size="large" @click="openProductivity">
+            <el-icon><Lightning /></el-icon>
+            开始工作
+          </el-button>
+          <el-button size="large" plain @click="openKnowledge">
+            <el-icon><Reading /></el-icon>
+            查看知识库
+          </el-button>
+        </div>
       </div>
 
       <div class="hero-summary">
-        <div class="summary-card">
-          <span>当前目标</span>
-          <strong>先做简洁稳定，再做持续扩展</strong>
+        <div class="summary-card summary-card-main">
+          <div class="summary-card-icon"><el-icon :size="20"><TrendCharts /></el-icon></div>
+          <div>
+            <span>工作台状态</span>
+            <strong>持续建设中</strong>
+          </div>
+          <small>保持记录，持续迭代</small>
         </div>
         <div class="summary-grid">
           <div>
-            <span>定位</span>
-            <strong>练手框架</strong>
+            <strong>04</strong>
+            <span>核心方向</span>
           </div>
           <div>
-            <span>方向</span>
-            <strong>知识与内容平台</strong>
+            <strong>03</strong>
+            <span>推进阶段</span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="quick-section">
+      <div class="section-heading quick-heading">
+        <div>
+          <h2>快捷入口</h2>
+          <p>从最常用的地方开始，快速进入工作状态。</p>
+        </div>
+        <span class="quick-heading-note">EXPLORE YOUR SPACE</span>
+      </div>
+
+      <div class="quick-grid">
+        <button
+          v-for="item in quickActions"
+          :key="item.title"
+          type="button"
+          class="quick-card"
+          @click="openRoute(item.route)"
+        >
+          <span class="quick-card-icon" :class="`tone-${item.tone}`">
+            <el-icon :size="21"><component :is="item.icon" /></el-icon>
+          </span>
+          <span class="quick-card-copy">
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.description }}</small>
+          </span>
+          <el-icon class="quick-card-arrow"><ArrowRight /></el-icon>
+        </button>
       </div>
     </section>
 
@@ -139,7 +186,19 @@
 </template>
 
 <script lang="ts" setup>
-import { Collection, Cpu, Document, PictureRounded, Reading } from '@element-plus/icons-vue';
+import {
+  ArrowRight,
+  ChatDotRound,
+  Collection,
+  Cpu,
+  Document,
+  FolderOpened,
+  Lightning,
+  Monitor,
+  PictureRounded,
+  Reading,
+  TrendCharts
+} from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
 
 defineOptions({
@@ -149,6 +208,37 @@ defineOptions({
 type TagType = 'danger' | 'primary' | 'success' | 'warning' | 'info';
 
 const router = useRouter();
+
+const quickActions = [
+  {
+    title: '开发工作台',
+    description: '片段、文档与任务集中管理',
+    route: '/productivity',
+    icon: Monitor,
+    tone: 'blue'
+  },
+  {
+    title: '个人知识库',
+    description: '记录想法，整理长期知识',
+    route: '/knowledge',
+    icon: Reading,
+    tone: 'violet'
+  },
+  {
+    title: '家庭资产',
+    description: '文件、相册与家庭资料归档',
+    route: '/family-assets',
+    icon: FolderOpened,
+    tone: 'orange'
+  },
+  {
+    title: 'AI 助手',
+    description: '随时获得思路与内容支持',
+    route: '/ai/chat',
+    icon: ChatDotRound,
+    tone: 'green'
+  }
+];
 
 const directions = [
   {
@@ -265,14 +355,26 @@ function getStatusType(status: string): TagType {
   return typeMap[status] || 'info';
 }
 
+function openRoute(route: string) {
+  void router.push(route);
+}
+
+function openProductivity() {
+  openRoute('/productivity');
+}
+
+function openKnowledge() {
+  openRoute('/knowledge');
+}
+
 function openAiChat() {
-  void router.push('/ai/chat');
+  openRoute('/ai/chat');
 }
 </script>
 
 <style scoped>
 .dashboard-page {
-  gap: 18px;
+  gap: 24px;
 }
 
 .ai-robot-button {
@@ -319,14 +421,28 @@ function openAiChat() {
 .hero-section {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(280px, 360px);
-  gap: 18px;
-  padding: 30px;
-  border: 1px solid rgba(37, 99, 235, 0.1);
-  border-radius: var(--app-radius-lg);
+  gap: 28px;
+  min-height: 330px;
+  padding: clamp(26px, 4vw, 42px);
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  border-radius: 26px;
   background:
-    radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 24%),
-    linear-gradient(135deg, #ffffff 0%, #f6f9ff 100%);
-  box-shadow: var(--app-shadow-md);
+    radial-gradient(circle at 87% 16%, rgba(37, 99, 235, 0.14), transparent 26%),
+    radial-gradient(circle at 12% 100%, rgba(14, 165, 233, 0.08), transparent 25%),
+    linear-gradient(135deg, #ffffff 0%, #f5f8ff 100%);
+  box-shadow: 0 22px 50px rgba(37, 99, 235, 0.09);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-topline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .hero-kicker {
@@ -340,12 +456,36 @@ function openAiChat() {
   letter-spacing: 0.12em;
 }
 
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--app-success);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hero-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+}
+
 .hero-copy h1 {
   max-width: 760px;
-  margin: 16px 0 12px;
+  margin: 20px 0 14px;
   color: var(--app-text);
-  font-size: clamp(28px, 3.8vw, 40px);
-  line-height: 1.2;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+
+.hero-copy h1 em {
+  color: var(--app-primary);
+  font-style: normal;
 }
 
 .hero-copy p {
@@ -354,6 +494,18 @@ function openAiChat() {
   color: var(--app-text-secondary);
   font-size: 15px;
   line-height: 1.9;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.hero-actions :deep(.el-button) {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
 }
 
 .hero-summary {
@@ -365,8 +517,25 @@ function openAiChat() {
 .summary-card {
   padding: 20px;
   border-radius: 20px;
-  background: #172033;
+  background: linear-gradient(145deg, #172033 0%, #273b66 100%);
   box-shadow: var(--app-shadow-md);
+}
+
+.summary-card-main {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.summary-card-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: #bfdbfe;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .summary-card span {
@@ -377,10 +546,18 @@ function openAiChat() {
 
 .summary-card strong {
   display: block;
-  margin-top: 8px;
+  margin-top: 4px;
   color: #ffffff;
-  font-size: 20px;
+  font-size: 19px;
   line-height: 1.5;
+}
+
+.summary-card small {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 12px;
 }
 
 .summary-grid {
@@ -404,9 +581,125 @@ function openAiChat() {
 
 .summary-grid strong {
   display: block;
-  margin-top: 6px;
+  margin-bottom: 2px;
   color: var(--app-text);
-  font-size: 15px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.quick-section {
+  display: grid;
+  gap: 14px;
+}
+
+.quick-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.quick-heading-note {
+  color: var(--app-text-placeholder);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quick-card {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  color: inherit;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: var(--app-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick-card:hover {
+  border-color: rgba(37, 99, 235, 0.3);
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.1);
+  transform: translateY(-2px);
+}
+
+.quick-card:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.2);
+  outline-offset: 2px;
+}
+
+.quick-card-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+
+.tone-blue {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.tone-violet {
+  color: #7c3aed;
+  background: #ede9fe;
+}
+
+.tone-orange {
+  color: #ea580c;
+  background: #ffedd5;
+}
+
+.tone-green {
+  color: #059669;
+  background: #d1fae5;
+}
+
+.quick-card-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.quick-card-copy strong {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-card-copy small {
+  overflow: hidden;
+  color: var(--app-text-secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-card-arrow {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--app-text-placeholder);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.quick-card:hover .quick-card-arrow {
+  color: var(--app-primary);
+  transform: translateX(3px);
 }
 
 .section-block {
@@ -535,6 +828,10 @@ function openAiChat() {
   .dual-grid {
     grid-template-columns: 1fr;
   }
+
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
@@ -549,8 +846,24 @@ function openAiChat() {
     padding: 22px;
   }
 
+  .hero-topline,
+  .quick-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hero-copy p br {
+    display: none;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+  }
+
   .direction-grid,
-  .summary-grid {
+  .summary-grid,
+  .quick-grid {
     grid-template-columns: 1fr;
   }
 
@@ -560,7 +873,9 @@ function openAiChat() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ai-robot-button {
+  .ai-robot-button,
+  .quick-card,
+  .quick-card-arrow {
     transition: none;
   }
 }
