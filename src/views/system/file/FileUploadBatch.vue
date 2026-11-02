@@ -207,7 +207,7 @@ const uploadSingleFile = async (fileItem: UploadFileItem) => {
     fileItem.progress = 100
   } catch (error: any) {
     fileItem.status = FileStatus.ERROR
-    fileItem.error = error.message || '上传失败'
+    fileItem.error = error?.response?.data?.message || error?.message || '上传失败'
     fileItem.progress = 0
     console.error('文件上传失败:', fileItem.name, error)
   }
