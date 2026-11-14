@@ -44,7 +44,7 @@ export interface FlowTaskVO {
   applyNode?: boolean;
   buttonList?: ButtonList[];
   copyList?: FlowCopyVo[];
-  varList?: Record<string, string>;
+  varList?: Record<string, any>;
   businessCode?: string;
   businessTitle?: string;
   categoryName?: string;

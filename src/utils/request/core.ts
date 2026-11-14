@@ -75,8 +75,14 @@ service.interceptors.response.use(
     return Promise.reject(payload);
   },
   (error) => {
-    if (error?.response?.status === 401) {
+    const status = error?.response?.status;
+    if (status === 401) {
       redirectToLogin(error.response?.data?.message || '登录状态已过期，请重新登录');
+    } else if (!axios.isCancel(error)) {
+      const message =
+        error?.response?.data?.message ||
+        (error?.code === 'ECONNABORTED' ? '请求超时，请稍后重试' : '请求失败，请稍后重试');
+      ElMessage.error(message);
     }
     return Promise.reject(error);
   }

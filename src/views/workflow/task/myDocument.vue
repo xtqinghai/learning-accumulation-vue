@@ -190,7 +190,6 @@ const handleCancelProcessApply = async (businessId: string) => {
 const handleOpen = (row: FlowInstanceVO, type: string) => {
   const routerJumpVo: RouterJumpVo = {
     businessId: String(row.businessId || ''),
-    taskId: row.id,
     type,
     formCustom: row.formCustom || '',
     formPath: row.formPath || '',

@@ -30,6 +30,7 @@ export interface FlowDefinitionForm {
   formPath?: string;
   formCustom?: string;
   modelValue?: string;
+  activityStatus?: number;
 }
 
 export interface DefinitionXmlVO {

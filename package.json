@@ -18,6 +18,9 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@form-create/designer": "^3.4.0",
+    "@form-create/element-ui": "^3.2.37",
+    "@tresjs/core": "^1.6.2",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
     "axios": "^1.13.2",
@@ -32,6 +35,7 @@
     "pinia": "^3.0.4",
     "sortablejs": "^1.15.6",
     "spark-md5": "^3.0.2",
+    "three": "^0.150.1",
     "vue": "^3.5.25",
     "vue-draggable-next": "^2.3.0",
     "vue-router": "^4.6.3"
@@ -44,6 +48,7 @@
     "@types/node": "^24.10.1",
     "@types/sortablejs": "^1.15.9",
     "@types/spark-md5": "^3.0.5",
+    "@types/three": "^0.150.0",
     "@vitejs/plugin-vue": "^6.0.2",
     "@vitejs/plugin-vue-jsx": "^5.1.2",
     "@vue/eslint-config-prettier": "^10.2.0",

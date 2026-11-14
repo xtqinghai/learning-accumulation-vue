@@ -16,6 +16,7 @@ export interface FlowInstanceVO extends BaseEntity {
   flowCode?: string;
   version?: string | number;
   businessId?: string;
+  nodeCode?: string;
   nodeName?: string;
   activityStatus?: number;
   isSuspended?: boolean;
@@ -33,4 +34,6 @@ export interface FlowInstanceVO extends BaseEntity {
   categoryName?: string;
   formCustom?: string;
   formPath?: string;
+  taskId?: string | number;
+  variables?: Record<string, any>;
 }

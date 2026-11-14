@@ -29,6 +29,16 @@ export const pageByFinish = (query: FlowInstanceQuery): Promise<WorkflowTableRes
 };
 
 /**
+ * 通过业务id获取流程实例、表单绑定、变量和当前待办任务信息
+ */
+export const getFormInfo = (businessId: string | number) => {
+  return request<never, FlowInstanceVO>({
+    url: `/workflow/instance/formInfo/${encodeURIComponent(String(businessId))}`,
+    method: 'get'
+  }).then((data) => toDataResult<FlowInstanceVO>(data));
+};
+
+/**
  * 通过业务id获取历史流程图
  */
 export const flowHisTaskList = (businessId: string | number) => {

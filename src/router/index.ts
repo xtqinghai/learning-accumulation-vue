@@ -48,6 +48,12 @@ const staticRoutes: RouteRecordRaw[] = [
         meta: { title: '开发工作台', icon: 'Monitor' }
       },
       {
+        path: 'tres',
+        name: 'TresDemo',
+        component: () => import('@/views/tres/index.vue'),
+        meta: { title: 'TresJS 示例', icon: 'Picture' }
+      },
+      {
         path: 'family-assets',
         name: 'FamilyAssets',
         component: () => import('@/views/family-assets/index.vue'),
@@ -58,6 +64,18 @@ const staticRoutes: RouteRecordRaw[] = [
         name: 'WorkflowLeaveEdit',
         component: () => import('@/views/workflow/leave/leaveEdit.vue'),
         meta: { title: '请假申请', hidden: true }
+      },
+      {
+        path: '/workflow/form/design/index',
+        name: 'WorkflowFormDesign',
+        component: () => import('@/views/workflow/form/design.vue'),
+        meta: { title: '动态表单设计', hidden: true }
+      },
+      {
+        path: '/workflow/generic/index',
+        name: 'WorkflowGenericForm',
+        component: () => import('@/views/workflow/generic/index.vue'),
+        meta: { title: '动态表单办理', hidden: true }
       }
     ]
   },
@@ -75,7 +93,9 @@ const staticRoutes: RouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/404'
+    name: 'CatchAll',
+    component: () => import('@/views/404.vue'),
+    meta: { title: '404', hidden: true }
   }
 ];
 
@@ -120,7 +140,7 @@ router.beforeEach(async (to, from, next) => {
   }
 
   if (isLoading) {
-    setTimeout(() => next({ ...to, replace: true }), 100);
+    setTimeout(() => next(to.fullPath), 100);
     return;
   }
 
@@ -151,11 +171,9 @@ router.beforeEach(async (to, from, next) => {
     isDynamicRoutesAdded = true;
     isLoading = false;
 
-    if (from.path === '/' && to.path === '/404') {
-      next('/dashboard');
-    } else {
-      next({ ...to, replace: true });
-    }
+    // Resolve the location again by URL. Spreading `to` keeps the CatchAll
+    // route name that matched before the dynamic routes were registered.
+    next({ path: to.path, query: to.query, hash: to.hash, replace: true });
   } catch (error) {
     console.error('[Router] 动态路由注册失败:', error);
     isLoading = false;

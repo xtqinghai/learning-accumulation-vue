@@ -1,8 +1,8 @@
 export interface RouterJumpVo {
   businessId: string;
-  taskId: string | number;
+  taskId?: string | number;
   type: string;
-  formCustom: string;
+  formCustom?: string;
   formPath: string;
   tabTitle?: string;
 }

@@ -301,7 +301,6 @@ const handleInvalid = async (row: FlowInstanceVO) => {
 const handleView = (row: FlowInstanceVO) => {
   const routerJumpVo: RouterJumpVo = {
     businessId: String(row.businessId || ''),
-    taskId: row.id,
     type: 'view',
     formCustom: (row as any).formCustom,
     formPath: (row as any).formPath,

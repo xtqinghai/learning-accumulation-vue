@@ -66,34 +66,57 @@
             <el-tab-pane label="未发布" name="1" />
           </el-tabs>
 
-          <el-table v-loading="loading" border :data="processDefinitionList" @selection-change="handleSelectionChange">
+          <el-table
+            v-loading="loading"
+            border
+            table-layout="fixed"
+            :data="processDefinitionList"
+            @selection-change="handleSelectionChange"
+          >
             <el-table-column type="selection" width="55" align="center" />
-            <el-table-column prop="flowName" label="流程名称" min-width="160" show-overflow-tooltip />
-            <el-table-column prop="flowCode" label="流程编码" min-width="140" show-overflow-tooltip />
-            <el-table-column prop="categoryName" label="流程分类" min-width="120" show-overflow-tooltip />
-            <el-table-column label="版本" align="center" width="90">
+            <el-table-column prop="flowName" label="流程名称" min-width="130" show-overflow-tooltip />
+            <el-table-column prop="flowCode" label="流程编码" min-width="115" show-overflow-tooltip />
+            <el-table-column prop="categoryName" label="流程分类" min-width="100" show-overflow-tooltip />
+            <el-table-column label="版本" align="center" width="75">
               <template #default="{ row }">v{{ row.version }}.0</template>
             </el-table-column>
-            <el-table-column label="激活状态" align="center" width="120">
+            <el-table-column label="激活状态" align="center" width="100">
               <template #default="{ row }">
-                <el-switch v-model="row.activityStatus" :active-value="1" :inactive-value="0" @change="(status) => handleProcessDefState(row, status)" />
+                <el-switch
+                  v-model="row.activityStatus"
+                  :active-value="1"
+                  :inactive-value="0"
+                  :disabled="row.isPublish !== 1"
+                  @change="(status) => handleProcessDefState(row, status)"
+                />
               </template>
             </el-table-column>
-            <el-table-column label="发布状态" align="center" width="100">
+            <el-table-column label="发布状态" align="center" width="90">
               <template #default="{ row }">
                 <el-tag v-if="row.isPublish === 1" type="success">已发布</el-tag>
                 <el-tag v-else-if="row.isPublish === 0" type="warning">未发布</el-tag>
                 <el-tag v-else type="danger">已失效</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="操作" align="center" width="350" fixed="right">
+            <el-table-column label="操作" align="center" width="250" fixed="right">
               <template #default="{ row }">
-                <el-button link type="primary" icon="Edit" @click="handleUpdate(row)">编辑</el-button>
-                <el-button link type="danger" icon="Delete" @click="handleDelete(row)">删除</el-button>
-                <el-button link type="primary" icon="CopyDocument" @click="handleCopyDef(row)">复制</el-button>
-                <el-button v-if="row.isPublish === 0" link type="primary" icon="Pointer" @click="design(row)">设计</el-button>
-                <el-button v-else link type="primary" icon="View" @click="designView(row)">查看</el-button>
-                <el-button v-if="row.isPublish !== 1" link type="success" icon="CircleCheck" @click="handlePublish(row)">发布</el-button>
+                <el-button v-if="row.activityStatus === 1" link type="primary" icon="View" @click="designView(row)">查看</el-button>
+                <el-button v-else link type="primary" icon="Pointer" @click="design(row)">设计</el-button>
+                <el-button v-if="row.activityStatus !== 1" link type="primary" icon="Edit" @click="handleUpdate(row)">编辑</el-button>
+                <el-dropdown trigger="click" @command="(command) => handleOperationCommand(command, row)">
+                  <el-button link type="primary">
+                    更多
+                    <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                  </el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item command="copy" icon="CopyDocument">复制</el-dropdown-item>
+                      <el-dropdown-item v-if="row.isPublish !== 1" command="publish" icon="CircleCheck">发布</el-dropdown-item>
+                      <el-dropdown-item v-if="row.isPublish === 1" command="unpublish" icon="SwitchButton">取消发布</el-dropdown-item>
+                      <el-dropdown-item command="delete" icon="Delete" divided>删除</el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
               </template>
             </el-table-column>
           </el-table>
@@ -163,12 +186,27 @@
         </el-form-item>
         <el-form-item label="是否动态表单" prop="formCustom">
           <el-radio-group v-model="form.formCustom">
-            <el-radio value="Y" border disabled>是</el-radio>
+            <el-radio value="Y" border>是</el-radio>
             <el-radio value="N" border>否</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="表单路径" prop="formPath">
-          <el-input v-model="form.formPath" maxlength="120" show-word-limit placeholder="例如：/workflow/leaveEdit/index" />
+          <el-select
+            v-if="form.formCustom === 'Y'"
+            v-model="form.formPath"
+            filterable
+            allow-create
+            default-first-option
+            placeholder="请选择已发布动态表单"
+          >
+            <el-option
+              v-for="item in dynamicFormOptions"
+              :key="item.id"
+              :label="`${item.formName} (${item.formCode})`"
+              :value="`form:${item.formCode}`"
+            />
+          </el-select>
+          <el-input v-else v-model="form.formPath" maxlength="120" show-word-limit placeholder="例如：/workflow/leaveEdit/index" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -176,12 +214,34 @@
         <el-button type="primary" @click="handleSubmit">保存</el-button>
       </template>
     </el-dialog>
+
+    <el-drawer
+      v-model="designer.visible"
+      :title="designer.title"
+      size="92%"
+      append-to-body
+      destroy-on-close
+      :close-on-click-modal="false"
+      class="workflow-designer-drawer"
+    >
+      <iframe
+        v-if="designer.visible && designer.url"
+        :key="designer.url"
+        :src="designer.url"
+        frameborder="0"
+        class="designer-frame"
+        allowfullscreen
+      />
+    </el-drawer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { listDefinition, deleteDefinition, active, importDef, unPublishList, publish, add, edit, getInfo, copy } from '@/api/workflow/definition';
+import { syncWarmFlowToken } from '@/utils/auth';
+import { listDefinition, deleteDefinition, active, importDef, unPublishList, publish, unPublish, add, edit, getInfo, copy } from '@/api/workflow/definition';
 import { categoryTree } from '@/api/workflow/category';
+import { listForms } from '@/api/workflow/form';
+import type { FlwFormVO } from '@/api/workflow/form/types';
 import type { CategoryTreeVO } from '@/api/workflow/category/types';
 import type { FlowDefinitionQuery, FlowDefinitionVo, FlowDefinitionForm } from '@/api/workflow/definition/types';
 import type { UploadRequestOptions, TabsPaneContext, FormRules, TreeInstance, FormInstance } from 'element-plus';
@@ -206,10 +266,20 @@ const processDefinitionList = ref<FlowDefinitionVo[]>([]);
 const categoryOptions = ref<CategoryTreeVO[]>([]);
 const categoryName = ref('');
 const ids = ref<Array<string | number>>([]);
+const selectedRows = ref<FlowDefinitionVo[]>([]);
 const flowCodeList = ref<string[]>([]);
 const autoPass = ref(false);
 const selectCategory = ref<string | number>();
 const activeName = ref('0');
+const dynamicFormOptions = ref<FlwFormVO[]>([]);
+const selectionHasActive = computed(() => selectedRows.value.some((item) => item.activityStatus === 1));
+const selectionHasPublished = computed(() => selectedRows.value.some((item) => item.isPublish === 1));
+const warmFlowBaseUrl = import.meta.env.VITE_WARM_FLOW_BASE || '/warm-flow-ui';
+const designer = reactive({
+  visible: false,
+  title: '',
+  url: ''
+});
 
 const uploadDialog = reactive<DialogOption>({
   visible: false,
@@ -229,7 +299,8 @@ const initFormData: FlowDefinitionForm = {
   ext: '',
   formPath: '',
   formCustom: 'N',
-  modelValue: 'CLASSICS'
+  modelValue: 'CLASSICS',
+  activityStatus: 0
 };
 
 const queryParams = ref<FlowDefinitionQuery>({
@@ -243,6 +314,7 @@ const queryParams = ref<FlowDefinitionQuery>({
 const form = ref<FlowDefinitionForm>({ ...initFormData });
 
 const rules: FormRules = {
+  formPath: [{ required: true, message: '请选择表单路径', trigger: 'change' }],
   category: [{ required: true, message: '请选择流程分类', trigger: 'change' }],
   flowName: [{ required: true, message: '请输入流程名称', trigger: 'blur' }],
   flowCode: [{ required: true, message: '请输入流程编码', trigger: 'blur' }],
@@ -276,6 +348,7 @@ const handleNodeClick = (data: CategoryTreeVO) => {
 };
 
 const handleSelectionChange = (selection: FlowDefinitionVo[]) => {
+  selectedRows.value = selection;
   ids.value = selection.map((item) => item.id);
   flowCodeList.value = selection.map((item) => String(item.flowCode || ''));
   single.value = selection.length !== 1;
@@ -331,8 +404,14 @@ const reset = () => {
   autoPass.value = false;
 };
 
+const loadDynamicForms = async () => {
+  const res = await listForms({ pageNum: 1, pageSize: 100, isPublish: 1 });
+  dynamicFormOptions.value = res.rows || [];
+};
+
 const handleAdd = () => {
   reset();
+  loadDynamicForms();
   form.value.category = queryParams.value.category || '';
   form.value.modelValue = 'CLASSICS';
   form.value.formCustom = 'N';
@@ -341,7 +420,13 @@ const handleAdd = () => {
 };
 
 const handleUpdate = async (row?: FlowDefinitionVo) => {
+  const target = row || selectedRows.value[0];
+  if (target?.activityStatus === 1) {
+    proxy?.$modal.msgWarning('流程已激活，请先挂起后再编辑');
+    return;
+  }
   reset();
+  loadDynamicForms();
   const id = row?.id || ids.value[0];
   const res = await getInfo(id);
   Object.assign(form.value, res.data || {});
@@ -372,6 +457,7 @@ const handleSubmit = async () => {
       } else {
         await add(form.value);
         activeName.value = '1';
+        queryParams.value.pageNum = 1;
       }
       proxy?.$modal.msgSuccess('操作成功');
       modelDialog.visible = false;
@@ -383,19 +469,65 @@ const handleSubmit = async () => {
 };
 
 const handleDelete = async (row?: FlowDefinitionVo) => {
+  if (row?.isPublish === 1 || (!row && selectionHasPublished.value)) {
+    proxy?.$modal.msgWarning('已发布的流程不能删除，请先取消发布');
+    return;
+  }
+  if (row?.activityStatus === 1 || (!row && selectionHasActive.value)) {
+    proxy?.$modal.msgWarning('已激活的流程不能删除，请先挂起');
+    return;
+  }
   const targetIds = row ? [row.id] : ids.value;
   const targetCodes = row ? [row.flowCode] : flowCodeList.value;
-  await proxy?.$modal.confirm(`确认删除流程 ${targetCodes.join('、')} 吗？`);
-  await deleteDefinition(targetIds as string[]);
+  try {
+    await proxy?.$modal.confirm(`确认删除流程 ${targetCodes.join('、')} 吗？`);
+  } catch {
+    return;
+  }
+  try {
+    await deleteDefinition(targetIds as string[]);
+  } catch {
+    return;
+  }
   proxy?.$modal.msgSuccess('删除成功');
   await loadList();
+  if (processDefinitionList.value.length === 0 && total.value > 0 && queryParams.value.pageNum > 1) {
+    queryParams.value.pageNum -= 1;
+    await loadList();
+  }
 };
 
 const handlePublish = async (row: FlowDefinitionVo) => {
-  await proxy?.$modal.confirm(`确认发布流程 ${row.flowName || row.flowCode} v${row.version}.0 吗？`);
-  await publish(String(row.id));
+  try {
+    await proxy?.$modal.confirm(`确认发布流程 ${row.flowName || row.flowCode} v${row.version}.0 吗？`);
+  } catch {
+    return;
+  }
+  try {
+    await publish(String(row.id));
+  } catch {
+    return;
+  }
   activeName.value = '0';
+  queryParams.value.pageNum = 1;
   proxy?.$modal.msgSuccess('发布成功');
+  await loadList();
+};
+
+const handleUnPublish = async (row: FlowDefinitionVo) => {
+  try {
+    await proxy?.$modal.confirm(`确认取消发布流程 ${row.flowName || row.flowCode} v${row.version}.0 吗？`);
+  } catch {
+    return;
+  }
+  try {
+    await unPublish(String(row.id));
+  } catch {
+    return;
+  }
+  activeName.value = '1';
+  queryParams.value.pageNum = 1;
+  proxy?.$modal.msgSuccess('取消发布成功，流程已回到可设计、可删除状态');
   await loadList();
 };
 
@@ -430,6 +562,7 @@ const handlerImportDefinition = (options: UploadRequestOptions) => {
       proxy?.$modal.msgSuccess('导入成功');
       uploadDialog.visible = false;
       activeName.value = '1';
+      queryParams.value.pageNum = 1;
       await loadList();
     })
     .finally(() => {
@@ -438,31 +571,35 @@ const handlerImportDefinition = (options: UploadRequestOptions) => {
   return undefined as any;
 };
 
-const design = (row: FlowDefinitionVo) => {
-  proxy.$router.push({
-    path: '/workflow/design/index',
-    query: {
-      definitionId: row.id,
-      disabled: false,
-      activeName: activeName.value,
-      returnPath: proxy.$route.fullPath,
-      tabTitle: `流程设计-${row.flowName || row.flowCode || row.id}`
-    }
+const openDesigner = (row: FlowDefinitionVo, disabled = false) => {
+  const bearerToken = syncWarmFlowToken();
+  const params = new URLSearchParams({
+    id: String(row.id ?? ''),
+    onlyDesignShow: 'true',
+    disabled: String(disabled),
+    t: String(Date.now())
   });
+  if (bearerToken) {
+    params.set('Authorization', bearerToken);
+  }
+  if (import.meta.env.VITE_APP_CLIENT_ID) {
+    params.set('clientid', import.meta.env.VITE_APP_CLIENT_ID);
+  }
+
+  designer.title = `${disabled ? '流程查看' : '流程设计'} - ${row.flowName || row.flowCode || row.id}`;
+  designer.url = `${warmFlowBaseUrl}/index.html?${params.toString()}`;
+  designer.visible = true;
 };
 
-const designView = (row: FlowDefinitionVo) => {
-  proxy.$router.push({
-    path: '/workflow/design/index',
-    query: {
-      definitionId: row.id,
-      disabled: true,
-      activeName: activeName.value,
-      returnPath: proxy.$route.fullPath,
-      tabTitle: `流程查看-${row.flowName || row.flowCode || row.id}`
-    }
-  });
+const design = (row: FlowDefinitionVo) => {
+  if (row.activityStatus === 1) {
+    designView(row);
+    return;
+  }
+  openDesigner(row, false);
 };
+
+const designView = (row: FlowDefinitionVo) => openDesigner(row, true);
 
 const handleCopyDef = async (row: FlowDefinitionVo) => {
   await ElMessageBox.confirm(`确认复制流程 ${row.flowCode} v${row.version}.0 吗？`, '提示', {
@@ -470,8 +607,27 @@ const handleCopyDef = async (row: FlowDefinitionVo) => {
   });
   await copy(String(row.id));
   activeName.value = '1';
+  queryParams.value.pageNum = 1;
   proxy?.$modal.msgSuccess('复制成功');
   await loadList();
+};
+
+const handleOperationCommand = (command: string, row: FlowDefinitionVo) => {
+  if (command === 'copy') {
+    handleCopyDef(row);
+    return;
+  }
+  if (command === 'publish') {
+    handlePublish(row);
+    return;
+  }
+  if (command === 'unpublish') {
+    handleUnPublish(row);
+    return;
+  }
+  if (command === 'delete') {
+    handleDelete(row);
+  }
 };
 
 const handleExportDef = () => {
@@ -487,3 +643,19 @@ onMounted(async () => {
   await loadList();
 });
 </script>
+
+<style scoped>
+.designer-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: none;
+  background: #fff;
+}
+
+:global(.workflow-designer-drawer .el-drawer__body) {
+  padding: 0;
+  overflow: hidden;
+}
+</style>

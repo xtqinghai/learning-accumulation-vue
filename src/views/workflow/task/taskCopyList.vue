@@ -104,7 +104,6 @@ const resetQuery = () => {
 const handleView = (row: FlowTaskVO) => {
   const routerJumpVo: RouterJumpVo = {
     businessId: String(row.businessId || ''),
-    taskId: row.id,
     type: 'view',
     formCustom: row.formCustom || '',
     formPath: row.formPath || '',

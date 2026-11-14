@@ -3,6 +3,10 @@ import './assets/main.css';
 import { createApp, reactive } from 'vue';
 import { createPinia } from 'pinia';
 import ElementPlus, { ElMessage, ElMessageBox } from 'element-plus';
+import FcDesigner from '@form-create/designer';
+import Tres from '@tresjs/core';
+import '@tresjs/core/dist/style.css';
+
 import * as ElementPlusIconsVue from '@element-plus/icons-vue';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import 'element-plus/dist/index.css';
@@ -165,6 +169,9 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 app.use(createPinia());
 app.use(router);
 app.use(ElementPlus, { locale: zhCn });
+app.use(Tres);
+app.use(FcDesigner);
+app.use(FcDesigner.formCreate);
 app.directive('perm', permission);
 app.directive('hasPermi', permission);
 startIdleSessionWatcher();
