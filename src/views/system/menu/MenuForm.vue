@@ -34,7 +34,14 @@
         </el-form-item>
 
         <el-form-item label="图标" prop="icon">
-          <el-input v-model="form.icon" placeholder="示例：Setting" />
+          <el-input v-model="form.icon" clearable placeholder="请选择或输入图标名称">
+            <template v-if="form.icon" #prefix>
+              <el-icon><component :is="form.icon" /></el-icon>
+            </template>
+            <template #append>
+              <el-button icon="Grid" @click="openIconPicker">选择图标</el-button>
+            </template>
+          </el-input>
         </el-form-item>
       </template>
 
@@ -50,6 +57,8 @@
       </el-form-item>
     </el-form>
 
+    <IconPicker ref="iconPickerRef" @select="selectIcon" />
+
     <template #footer>
       <el-button @click="visible = false">取消</el-button>
       <el-button type="primary" @click="submit">确定</el-button>
@@ -61,6 +70,7 @@
 import { reactive, ref } from 'vue';
 import type { FormInstance, FormItemRule, FormRules } from 'element-plus';
 import { addMenu, getMenu, getMenuTree, updateMenu, type MenuFormData } from '@/api/system/menu';
+import IconPicker from '@/components/IconPicker/index.vue';
 import type { SysMenu } from '@/types/auth';
 
 defineOptions({
@@ -78,6 +88,7 @@ const emit = defineEmits<{
 const visible = ref(false);
 const isEdit = ref(false);
 const formRef = ref<FormInstance>();
+const iconPickerRef = ref<InstanceType<typeof IconPicker>>();
 const menuTree = ref<MenuTreeOption[]>([]);
 
 const createDefaultForm = (): MenuFormData => ({
@@ -117,6 +128,14 @@ const rules: FormRules<MenuFormData> = {
   path: [{ validator: pathValidator, trigger: 'blur' }],
   component: [{ validator: componentValidator, trigger: 'blur' }]
 };
+
+function openIconPicker() {
+  iconPickerRef.value?.open(form.icon);
+}
+
+function selectIcon(icon: string) {
+  form.icon = icon;
+}
 
 function resetForm() {
   Object.assign(form, createDefaultForm());
