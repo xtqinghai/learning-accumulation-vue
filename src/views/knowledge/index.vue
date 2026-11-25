@@ -222,7 +222,7 @@
             <el-empty v-else description="选择文章后查看批注" :image-size="70" />
           </el-tab-pane>
 
-          <el-tab-pane name="qa">
+          <el-tab-pane name="qa" class="qa-tab-pane">
             <template #label><span><el-icon><ChatDotRound /></el-icon> 问答</span></template>
             <div v-if="currentArticle" class="qa-panel">
               <div class="qa-mode-bar">
@@ -400,14 +400,14 @@
         @click="importFileInput?.click()"
       >
         <el-icon :size="32"><UploadFilled /></el-icon>
-        <strong>{{ importFile?.name || '选择 md、txt、pdf、docx 或 pptx 文件' }}</strong>
-        <span>.doc 和 .ppt 请先另存为新版格式</span>
+        <strong>{{ importFile?.name || '选择 md、txt、csv、PDF、Word、PPT 或 Excel 文件' }}</strong>
+        <span>支持 .md .txt .csv .pdf .doc .docx .ppt .pptx .xls .xlsx</span>
       </button>
       <input
         ref="importFileInput"
         class="visually-hidden"
         type="file"
-        accept=".md,.txt,.pdf,.docx,.pptx,.doc,.ppt"
+        accept=".md,.txt,.csv,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
         @change="chooseImportFile"
       />
 
@@ -793,13 +793,8 @@ function chooseImportFile(event: Event) {
   const file = input.files?.[0];
   if (!file) return;
   const extension = file.name.split('.').pop()?.toLowerCase() || '';
-  if (extension === 'doc' || extension === 'ppt') {
-    ElMessage.warning('当前仅支持 docx 和 pptx，请先在本地另存为对应格式后再上传。');
-    input.value = '';
-    return;
-  }
-  if (!['md', 'txt', 'pdf', 'docx', 'pptx'].includes(extension)) {
-    ElMessage.warning('仅支持 md、txt、pdf、docx 和 pptx 文件');
+  if (!['md', 'txt', 'csv', 'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'].includes(extension)) {
+    ElMessage.warning('仅支持 md、txt、csv、pdf、doc、docx、ppt、pptx、xls 和 xlsx 文件');
     input.value = '';
     return;
   }
@@ -869,7 +864,7 @@ function closeImportDialog() {
 async function previewOriginalFile() {
   if (!sourceFile.value) return;
   try {
-    if (['pdf', 'md', 'txt'].includes(sourceFile.value.fileExt)) {
+    if (['pdf', 'md', 'txt', 'csv'].includes(sourceFile.value.fileExt)) {
       const response = await getSourceFileBlob(sourceFile.value.id);
       const url = URL.createObjectURL(response.data);
       window.open(url, '_blank', 'noopener,noreferrer');
@@ -1267,6 +1262,7 @@ function showError(error: any, fallback: string) {
 .context-sidebar :deep(.el-tabs__header) { margin: 0; padding: 0 8px; }
 .context-sidebar :deep(.el-tabs__content), .context-sidebar :deep(.el-tab-pane) { min-height: 0; height: 100%; }
 .context-sidebar :deep(.el-tab-pane) { overflow-y: auto; }
+.context-sidebar :deep(.qa-tab-pane) { overflow: hidden; }
 .context-sidebar :deep(.el-tabs__item span) { display: inline-flex; align-items: center; gap: 4px; }
 .annotation-panel { padding: 14px; }
 .annotation-submit { width: 100%; margin-top: 8px; }
@@ -1282,17 +1278,42 @@ function showError(error: any, fallback: string) {
 .annotation-item p { margin: 8px 0; white-space: pre-wrap; line-height: 1.65; }
 .annotation-actions { gap: 5px; }
 
-.qa-panel { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; min-height: 0; }
+.qa-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
 .qa-messages { min-height: 0; overflow-y: auto; padding: 14px; background: #f8fafc; }
-.qa-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 10px; color: #64748b; text-align: center; }
+.qa-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 100%; padding: 24px 10px; color: #64748b; text-align: center; }
 .qa-message { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 14px; }
 .qa-message.is-user { align-items: flex-end; }
 .qa-message > span { margin-bottom: 4px; color: #94a3b8; font-size: 11px; }
 .qa-bubble { max-width: 92%; padding: 9px 11px; white-space: pre-wrap; line-height: 1.65; border: 1px solid #dbe3ec; border-radius: 3px 7px 7px 7px; background: #ffffff; }
 .is-user .qa-bubble { color: #ffffff; border-color: #2563eb; border-radius: 7px 3px 7px 7px; background: #2563eb; }
 .qa-thinking { color: #64748b; font-size: 12px; }
-.qa-composer { gap: 8px; padding: 10px; border-top: 1px solid #e5e7eb; }
-.qa-mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 0; }
+.qa-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+.qa-mode-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+.qa-mode-bar :deep(.el-radio-group) { display: flex; min-width: 0; }
+.qa-mode-bar :deep(.el-radio-button) { flex: 1; }
+.qa-mode-bar :deep(.el-radio-button__inner) { width: 100%; padding-right: 6px; padding-left: 6px; }
 .qa-citations { display: flex; flex-wrap: wrap; gap: 4px; max-width: 92%; margin-top: 5px; }
 .qa-citations button {
   max-width: 100%;
