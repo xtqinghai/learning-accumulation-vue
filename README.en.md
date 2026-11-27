@@ -1,10 +1,10 @@
-# h-boot-admin
+# learning-accumulation-admin
 
 English | [简体中文](README.md)
 
-`h-boot-admin` is the Vue 3 administration client for [h-boot](https://gitee.com/438704315/h-boot). It provides interfaces for dynamic menus, RBAC, workflow, the knowledge base, AI chat, file management, and photo albums.
+`learning-accumulation-admin` is the Vue 3 administration client for [learning-accumulation](https://gitee.com/438704315/learning-accumulation). It provides interfaces for dynamic menus, RBAC, workflow, the knowledge base, AI chat, file management, and photo albums.
 
-> The project is under active development. Review the backend [production readiness checklist](https://gitee.com/438704315/h-boot/blob/master/docs/production-readiness-checklist.md) before production deployment.
+> The project is under active development. Review the backend [production readiness checklist](https://gitee.com/438704315/learning-accumulation/blob/master/docs/production-readiness-checklist.md) before production deployment.
 
 ## Features
 
@@ -36,13 +36,13 @@ See [package.json](package.json) for exact versions.
 
 - Node.js `^20.19.0` or `>=22.12.0`
 - npm
-- A running [h-boot backend](https://gitee.com/438704315/h-boot)
+- A running [learning-accumulation backend](https://gitee.com/438704315/learning-accumulation)
 
 ## Quick Start
 
 ```bash
-git clone https://gitee.com/438704315/h-boot-admin.git
-cd h-boot-admin
+git clone https://gitee.com/438704315/learning-accumulation-vue.git
+cd learning-accumulation-vue
 npm install
 npm run dev
 ```

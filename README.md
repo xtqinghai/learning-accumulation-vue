@@ -2,9 +2,9 @@
 
 [English](README.en.md) | 简体中文
 
-`h-boot-admin` 是 [h-boot](https://gitee.com/438704315/h-boot) 的 Vue 3 管理端，提供动态菜单、权限管理、工作流、知识库、AI 助手、文件中心和家庭相册等交互界面。
+`h-boot-admin` 是 [learning-accumulation](https://gitee.com/438704315/learning-accumulation) 的 Vue 3 管理端，提供动态菜单、权限管理、工作流、知识库、AI 助手、文件中心和家庭相册等交互界面。
 
-> 项目处于积极开发阶段。生产部署前，请结合后端的[生产就绪检查清单](https://gitee.com/438704315/h-boot/blob/master/docs/production-readiness-checklist.md)完成安全与发布评估。
+> 项目处于积极开发阶段。生产部署前，请结合后端的[生产就绪检查清单](https://gitee.com/438704315/learning-accumulation/blob/master/docs/production-readiness-checklist.md)完成安全与发布评估。
 
 ## 已实现功能
 
@@ -36,13 +36,13 @@
 
 - Node.js `^20.19.0` 或 `>=22.12.0`
 - npm
-- 已启动的 [h-boot 后端](https://gitee.com/438704315/h-boot)
+- 已启动的 [learning-accumulation 后端](https://gitee.com/438704315/learning-accumulation)
 
 ## 快速开始
 
 ```bash
-git clone https://gitee.com/438704315/h-boot-admin.git
-cd h-boot-admin
+git clone https://gitee.com/438704315/learning-accumulation-vue.git
+cd learning-accumulation-vue
 npm install
 npm run dev
 ```
